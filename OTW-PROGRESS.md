@@ -486,3 +486,4 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   uid=5005 verified). The original 60+ minutes of rejections were the lab's
   source-based lockout persisting across what should have been enough quiet.
   L4 Rule-4b replay re-opened and running; operator item withdrawn.
+- Blackbox re-probe (2026-11-29 ~22:50-23:25Z): 12 more spaced attempts - 10 kex-resets/closures + 2 auth-OK exec-channel refusals (same shape). The 2225 sshd remains unusable; parks stand.
