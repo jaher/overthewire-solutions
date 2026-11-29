@@ -263,6 +263,7 @@ BLACKBOX L2 SOLVED + L3 ATTACK STATE (2026-11-28, same pass):
   python2; gcc needs TMPDIR=/dev/shm because /tmp simfs is full).
 - GOTCHA (new): hammering an S2S host's sshd with frequent checks after an
   exec storm = kex resets for the IP; space checks minutes apart.
+- BLACKBOX cast gap (noted 2026-11-29): L2/L4 are login-verified solves (PassFor2/BashingSh) but have NO casts in recordings/blackbox/ - the sshd's exec-channel failure blocks recording them; queue cast+replay for both once a session holds (L2 = login1 -> login2 hint run + level2 verify; L4 = login4 + the /dev/shm/l4_9z artifact read + level4 verify).
 BLACKBOX L4 SOLVED + L5 RECON (2026-11-28, same pass):
 - L4: /home/level4/password = BashingSh (login-verified as level4, uid=1004).
   The password leaked by a prior player's artifact /dev/shm/l4_9z (level4:gamers
