@@ -488,3 +488,4 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   source-based lockout persisting across what should have been enough quiet.
   L4 Rule-4b replay re-opened and running; operator item withdrawn.
 - Blackbox re-probe (2026-11-29 ~22:50-23:25Z): 12 more spaced attempts - 10 kex-resets/closures + 2 auth-OK exec-channel refusals (same shape). The 2225 sshd remains unusable; parks stand.
+- Blackbox re-probe (2026-11-30 ~00:20-00:55Z): 12 more attempts - 10 kex-resets/closures + 2 auth-OK exec-channel refusals. The 2225 sshd exec-channel failure persists into the new day; parks stand. Vortex kernel re-checked (7.0.0-1014-aws); blowfish L3 unchanged; logic down; tux up (rate-limited, tunnel works - see the Tux L0 re-probe entry); amateria web up, service hardening unchanged.
