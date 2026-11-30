@@ -490,3 +490,57 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
 - Blackbox re-probe (2026-11-29 ~22:50-23:25Z): 12 more spaced attempts - 10 kex-resets/closures + 2 auth-OK exec-channel refusals (same shape). The 2225 sshd remains unusable; parks stand.
 - Blackbox re-probe (2026-11-30 ~00:20-00:55Z): 12 more attempts - 10 kex-resets/closures + 2 auth-OK exec-channel refusals. The 2225 sshd exec-channel failure persists into the new day; parks stand. Vortex kernel re-checked (7.0.0-1014-aws); blowfish L3 unchanged; logic down; tux up (rate-limited, tunnel works - see the Tux L0 re-probe entry); amateria web up, service hardening unchanged.
 - Blackbox re-probe (2026-11-30 ~01:40-02:15Z): 12 more spaced attempts - 11 connection failures + 1 auth-OK exec-channel refusal. The 2225 sshd exec-channel failure continues (3rd consecutive pass, 36+ failed attempts over ~4h). Also closed this pass: Tux post-registration OPER (491 host-based, before the password check). All parks stand.
+
+## DRIFTER L1 SOLVED (2026-11-30 ~21:15Z, live-solved + login-verified; cast/JSON replay pending)
+- Recon: /drifter/drifter1 = setuid drifter1 C++ QuickTime-atom parser; source
+  world-readable (/drifter/drifter1_src/drifter1.cc + md5.c). Password files =
+  /etc/drifter_pass/drifterN (r-------- drifterN). Box: ASLR OFF
+  (randomize_va_space=0), libc 32-bit base 0xf7abb000 constant, gcc modern.
+- Format reverse-engineered live: [len][tag] atoms looped by CheckHash until
+  tag=="HASH" && ntohl(len)==20, then 16-byte MD5, lseek(0), Process() re-reads
+  [len][MOOV] + subatoms. Accounting traps: the hash-loop reads len-4 payload
+  bytes while HandleMOOV's atoms occupy tlen+4 disk bytes each; the MOOV atom
+  doubles as the first hash-section atom; the [len=20][HASH][md5] must be
+  EMBEDDED inside the last atom's payload at file offset 8+len0 (digest read
+  from the following 16 bytes; file truncated there).
+- Bugs: (1) FRDT/FRNM branch: chain element = new FRNM + SetBuffer(buf, tlen)
+  memcpy(Buffer[512], buf, tlen) = heap overflow (next +0x204, child +0x208);
+  (2) FRNM prints p/buf heap addresses; (3) DEBUG=1 -> DebugTree virtual calls
+  [[obj]] (DOUBLE deref: [obj] = vtable ptr, [vtable] = function).
+- Exploit (all inside one 520-byte FRDT payload; element = 0x08052400, buf4 =
+  0x08052610, both no-ASLR-stable; leaked via a probe run with FRNM in the
+  FRDT slot): fake chain T1 (real FRNM vtable, harmless print) -> T1.child = T2
+  (same) -> T1.next = TC: [[TC]] = V3 -> open@libc (0xf7bd8b80) with TC as the
+  path: the path string = the V3 POINTER BYTES ("h%\x05\x08") + "/etc/drifter_
+  pass/drifter1" - the vtable-pointer bytes double as a RELATIVE path prefix
+  resolved through an attacker-created /tmp symlink farm
+  (/tmp/h%<05><08>/etc/drifter_pass/drifter1 -> the real file); flags = the
+  stack leftover 0xffffdb38 = O_RDONLY (O_TRUNC/O_EXCL ignored under O_RDONLY)
+  => the password file opens as fd 4 in the euid-19001 process. TC.next = TS:
+  [[TS]] = V2 -> system@libc (0xf7b0ece0) with TS = "<@%..bytes>;cat <&4":
+  dash drops euid to 19000 (cat on the file directly = EACCES - verified), but
+  fd 4 is ALREADY OPEN (permission checked at open time by euid 19001) and is
+  inherited through system/fork: 'cat <&4' prints the password.
+- Dead ends documented: chmod@libc with the garbage mode contexts (mode =
+  [esp+8] leftover = 0xffffdb38&07777 = 0xb38 = owner-rw only; tried the
+  /tmp-chmod test - the binary's euid only owns drifterN files); direct
+  read/write calls get fd = the obj pointer (the virtual call passes obj as
+  arg1); shellcode impossible (GNU_STACK RW); system('cat file') fails EACCES
+  (dash drops); one-level vtable slots crash (DebugTree double-deref).
+- Password CImXIyb1IoCPtJGx0SBY1DCZt97xANJl verified: ssh login as drifter1
+  (uid=19001) live. Cast + Rule-4b JSON replay + narration = PENDING (the
+  attack needs the /tmp symlink farm + multi-step staging; queue a full
+  standard-v2 recording session).
+- 2026-11-30 ~20:04-20:38Z blackbox re-probe: 12 spaced attempts (4th
+  consecutive sweep): 11 failures (7 kex-resets/closures + 4 empty-return
+  "OTHER" shapes) + 0 holds; the 2225 sshd exec-channel failure persists.
+- 2026-11-30 park re-probes: vortex13 login THROTTLED (Permission denied on
+  a fresh askpass attempt - lockout class, kernel not re-verified this pass);
+  logic host UP AGAIN (2227: level3/PIZIPMWKEC auths fine, uid=602; /levels/
+  level3 still EMPTY, mtime 2022-08-04 unchanged => L4 gate still closed; the
+  host being reachable is itself the state change); tux 2226 kex-resets
+  (rate-limit, unchanged); amateria 54321 service up, hardening unchanged
+  (global reduce = 'fail :(', plain pickles still answer); blowfish L3
+  unchanged (/levels/level3 gone; /var/opt/.level3_backdoor exists but lost
+  suid - runs as level2, useless); amateria :89/level1.py still the stale
+  bare-cPickle source.
