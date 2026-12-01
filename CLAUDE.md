@@ -419,6 +419,25 @@ terminal screen, it does not belong in `out` — no matter how useful it is.
     (Rule 4 post-solve verbatim replay, audit, README sync) on its next
     turn before treating that level as done.
 
+## Standing rule — driver hardening (user 2026-12-01, drifter L2 rounds 1-4)
+- ptyrun2 gotchas fixed at the driver level in this session; do not regress them:
+  (a) @viend now VERIFIES the `written` save marker and retries once, aborting
+  (exit 3) if vim never saved - a failed :wq leaves insert mode open and the
+  driver then types the REST OF THE SCRIPT (incl. the login2 password) into the
+  buffer (rounds 1-2: chain.py's session swallowed the whole tail; forensics
+  signature: script-tail lines at vim buffer line numbers, zero `written`
+  markers, and a `oet3UAY...: command not found`-class echo from the password).
+  A drain that "ends" on a prompt-lookalike inside vim is indistinguishable
+  from a real prompt - only the marker proves the save.
+  (b) The typed ssh option set is env-overridable (PTYRUN2_SSH_OPTS): lab
+  backends differ in ssh client version - gibson-0 runs a newer ssh that
+  REJECTS `HostKeyAlgorithms=+ssh-rsa,ssh-dss` ("Bad key types", rc=255) on
+  ANY leg including the mid-cast @login2, after which the password lands at
+  the remote shell prompt. Modern-default options (PTYRUN2_SSH_OPTS="") work
+  on the current backends; keep the legacy default only for backends that
+  need it, and treat "Bad key types" as a backend-version fingerprint, not a
+  credential or driver-timing problem.
+
 ## Standing rule — keep README.md in sync with solved levels (user 2026-11-28)
 - Every level (or game) that is completed, or whose blocker state changes
   (solved, parked, re-opened, unblocked), updates the status row in

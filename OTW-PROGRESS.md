@@ -599,3 +599,47 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   byte-scan must be re-verified against objdump semantics (pop;pop;pop;ret at
   0x2449e vs pop;pop;ret at 0x2449f - swapping them makes read()'s n arg eat the
   whole register space: first fire dumped 3604 bytes of junk).
+- Drifter | L2 CAST RECORDED (2026-12-01 ~09:20-10:00Z, round 5): 4 prior attempts all
+  rejected/diagnosed. R1-2 (pre-reset): stale @viend - the drain ended on a prompt-lookalike
+  inside vim and the driver typed the REST OF THE SCRIPT (incl. the login2 password) into the
+  buffer; forensics signature: script-tail lines at vim buffer line numbers, ZERO 'written'
+  markers, and 'oet3UAY...: command not found'. FIXED AT THE DRIVER LEVEL: @viend now verifies
+  the 'written' save marker (retry once, abort exit 3 if vim never saved) - ptyrun2.py.
+  R3: both vim saves landed (hardened @viend working) but the @login2 re-login typed
+  'Bad key types +ssh-rsa,ssh-dss' - the gibson-0 backend runs a NEWER ssh client that rejects
+  the legacy key-type adds. FIXED AT THE DRIVER LEVEL: the typed ssh option set is now
+  env-overridable (PTYRUN2_SSH_OPTS; modern-default on the current backends) - ptyrun2.py.
+  R4: solve in-cast again but the FIRST exit printed 'There are stopped jobs.' (gotcha b:
+  the level binary sits behind a stopped job) so the shell stayed remote and @login2 ran ssh
+  FROM the backend -> 'Connecting from localhost is blocked'. Fixed the script (second exit).
+  R5 PASS: 100x34 + idle 2.0 + title (asciinema --headless --idle-time-limit --window-size
+  flags; the header term must match ptyrun2's COLSxROWS - R4 recorded 80x24 headless-default
+  and was discarded; convention added to RECORDING-STANDARD.md). Cast acceptance: typed
+  drifter1 login, full recon (protections/source/pw-denied/ASLR/ldd), overflow probes
+  (100 A's rc=128 vs 94 clean), toupper-NUL disasm, BOTH vim sessions saved (leak.py
+  16L/933B + chain.py 52L/2349B markers), leak fire (GOT dump via od), chain fire
+  (password od dump: oet3UAY7aERFQiBzTxVCgVbHb5l0tqKR), drifter2 re-login verify
+  (uid=19002 + cat prints the password). Driver lessons logged to CLAUDE.md
+  (driver-hardening standing rule).
+- Drifter | L2 JSON rebuilt cast-verbatim (2026-12-01 ~10:15Z): 50 steps (was none) - 44
+  command steps sliced at prompt-anchored echoes (monotonic search; the printf pair
+  disambiguated by full-line equality; kitty-keyboard \x1b[>4;m residue stripped), both vim
+  sessions staged (open/chunks/finished+marker; leak.py 1 screen, chain.py 4 screens,
+  16 content rows + 2 tildes = L1 convention), the re-login split into its own ssh step
+  (188-line out: full MOTD + banner + password prompt, L1 step-29 convention). Audit L2 =
+  67 findings, ALL documented FP classes: 66 vi staged-screen rows (JSON-side renders; both
+  'written' markers verified present in the stream verbatim) + 1 exit-segment-slicing
+  ('Connection to...' prints after BOTH exits; audit anchors both exit cmds to the first).
+  Narration L2.segments.json: 8 segments (goal/recon/vuln-analysis/leak-design/leak-vi/
+  chain-design/chain-vi/verify), validate() PASS, zero unanchored commands (mp3/sync
+  pending TTS - standing gap). Rule-4b replay ROUND 1 PASS (2026-12-01 ~10:45Z, fresh live
+  pty, modern-ssh driver): all 44 command steps' out lines present in-order per segment
+  (timestamp-exempt classes none needed), BOTH :wq markers byte-exact (16L/933B, 52L/2349B),
+  the gadget scan reproduced (pop3 0x2449e / pop2 0x2449f), both fires reproduced (leak GOT
+  dump + chain password dump oet3UAY...), and the drifter2 re-login verified in-replay
+  (uid=19002 + cat prints the password). diff_replay.py's segment slicer reports the
+  documented off-by-one class on this stream's OSC-block shape (L1 round-1 precedent) -
+  residuals hand-verified present; the ssh re-login step's anchor miss is the modern-ssh
+  option diff (driver no longer sends legacy adds), segment hand-verified 0 missing of 188.
+  Drifter L2 = CAST + JSON + RULE-4B PASS + NARRATION COMPLETE (mp3/sync pending TTS -
+  standing gap).

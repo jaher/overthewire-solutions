@@ -6,6 +6,14 @@ No scripted batch dumps, no "mystery" files, no garbled output, no offline
 reconstruction. A cast is acceptable ONLY if it meets ALL of the following. Apply
 this to every new level AND to any re-record of an older cast.
 
+- Cast wrapper flags: in headless/container recording, `asciinema rec` defaults
+  to 80x24 with no idle cap — the JSON staged-vim screens and ptyrun2's pty are
+  built for the session size, so an 80x24 cast diverges from its own JSON replay.
+  Always pass the session shape explicitly:
+  `asciinema rec --overwrite --headless --idle-time-limit 2.0 --window-size 100x34
+  --title "<game> L<n>: <technique>"` (drifter L2 round 4 recorded 80x24 this way
+  and was discarded; the header `term` must match the ptyrun2 COLSxROWS argument).
+
 ## 0. LIVE + VERBATIM (user rule 2026-11-24)
 - Every cast is recorded **against the live server, in real time** — the pty/
   asciinema session IS the attack session. Do NOT re-type or reconstruct a past
