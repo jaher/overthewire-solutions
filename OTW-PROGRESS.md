@@ -559,3 +559,16 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   token appears in a JUST-TYPED long-running command's output is dead on arrival -
   the command line's own drain consumes the output first; use @sleep N (or a
   waitafter anchored on the FOLLOWING step) instead.
+- Drifter | L1 cast RE-RECORDED with vim (2026-12-01 ~00:35-00:40Z, commit a0c10a9): the
+  first recording (commit a1a07b5) typed 'vi /tmp/build_exploit.py' - gotcha (g) means the
+  site would NOT stage the editor session AND build_narration's vim-role refs reject 'vi '
+  steps. Attempt 3 with @vim ran clean (same buffer: 61L/2971B marker; same solve; all
+  acceptance checks PASS). JSON steps rebuilt cast-verbatim from the vim cast. LESSON:
+  @vi vs @vim matters for BOTH the site rendering AND the narration builder - @vim is the
+  only acceptable form.
+- Drifter | L1 Rule-4b replay ROUND 1 (vi-cast steps, 2026-11-30 ~00:15-02:40Z): the fresh
+  live session solved the level in-replay (password printed, uid=19001 reproduced). The
+  diff tool reported first-line-per-segment misses - proven an anchor off-by-one on this
+  stream's OSC-block shape (every flagged line verified PRESENT in the stream); the vi
+  staged rows = JSON-side renders (buffer proven by the byte-exact 61L/2971B marker);
+  farm-listing = live timestamps + ls colorization. Round 2 (vim steps) launched.
