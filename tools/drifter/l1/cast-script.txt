@@ -12,7 +12,7 @@ echo '=== ASLR off, libc base fixed ==='
 cat /proc/sys/kernel/randomize_va_space
 ldd /drifter/drifter1
 echo '=== writing the exploit generator in vi ==='
-@vi /tmp/build_exploit.py
+@vim /tmp/build_exploit.py
 #!/usr/bin/env python3
 """drifter L1 exploit builder.
 
