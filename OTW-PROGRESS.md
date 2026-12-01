@@ -700,3 +700,14 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   2026-11-26/28. Sanctioned recovery = IRC #logic @ irc.smashthestack.org (port 6697) or
   mh@smashthestack.org - operator channel. L4's 'no path' park unchanged (also needs the
   level3 session; staff-restored /levels/level3 is the reopen trigger).
+- AMATERIA hardening sweep FINAL (2026-12-01 ~11:50Z): 20+ global shapes tested across
+  proto0/INST/nested/element forms and 25+ (module,name) pairs (posix, os, sys,
+  __builtin__ incl. sum/range/map/file/open/eval/apply/reduce, time, random, cStringIO,
+  operator, string, types, marshal, imp, binascii, socket, exceptions, garbage module).
+  ALL fail fast (~0.7s, the 'fail :(' except-branch) while plain proto0 lists still sum
+  ([1,2,3] -> 6). Conclusion: the unpickler rejects EVERY GLOBAL opcode = a blanket
+  find_class filter (most likely the service now runs py3 with a default RestrictedUnpickler;
+  the published :89/level1.py remains the unfiltered py2 original). No bypass exists for
+  a default RestrictedUnpickler. L0 park FINAL pending a service revert/restart to the
+  published behavior. The 2026-11-26 resume plan (exit-code oracle / no-fork read chain)
+  fires the moment globals load again.
