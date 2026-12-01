@@ -643,3 +643,23 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   option diff (driver no longer sends legacy adds), segment hand-verified 0 missing of 188.
   Drifter L2 = CAST + JSON + RULE-4B PASS + NARRATION COMPLETE (mp3/sync pending TTS -
   standing gap).
+- Drifter | L3 PARKED (2026-12-01 ~11:30Z, 14 live probes as drifter2 on gibson-0):
+  the level is a UDP-loopback heap daemon (/drifter/drifter3, binds 127.0.0.1:13482,
+  packet protocol ops 0-4 with a client_info UAF/double-free surface + XOR-obfuscated
+  heap pointers, embedded old ptmalloc with chunk_free/chunk_alloc) - but the deployed
+  binary has NO setuid bit (-r-xr-x--- drifter3:drifter2, mode 550, no fscaps, getcap
+  -r /drifter clean) while every pass file is 0400 owner-only, and the source's
+  dropprivs()/daemon() calls are commented out. Running the daemon ourselves executes
+  as euid drifter2 (verified live) - code exec in it CANNOT read drifter3's pass.
+  Attack surface re-audit: no setuid-drifter3 binary anywhere (find / -perm -4000
+  -user drifter3 = 0), no sudo, no caps, no cron/systemd/xinetd/profile launcher
+  (grep -rl 13482 /etc = empty), per-session PID namespace (5 PIDs: only our sshd
+  tree), nothing listening on 13482 before we start it, /home/drifter3 empty stock,
+  pass dir root-owned 755. Internet research: no public drifter writeups exist
+  (OTW page has no level hints; GitHub/DDG/Bing searches empty). External blocker =
+  lab-deployment defect: the setuid bit is stripped from the level binary and no
+  daemon launcher exists in the container template. RE-PROBE on each queue pass:
+  (a) stat /drifter/drifter3 for a restored setuid bit, (b) ss -lnup for a drifter3
+  daemon on 13482 at login, (c) new launcher under /etc. The heap exploit itself
+  (UAF -> old-ptmalloc attack -> code exec) remains designed-in and would fire
+  immediately once the privilege path exists.
