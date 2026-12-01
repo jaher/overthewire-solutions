@@ -724,3 +724,16 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   per game (blackbox 2225, tux 2226, logic 2227) - a revert reopens all lines including
   the blackbox L3 sweep (win.txt check) and the L2/L4 cast queue. Patient-probe script
   reusable: /tmp/bb_patient.sh pattern (12 x 180s).
+- QUEUE PASS COMPLETE (2026-12-01 ~12:45Z): every parked line re-probed this pass with
+  current evidence - drifter L3 (setuid still missing, no daemon, no launcher: park
+  stands), blackbox/tux/logic (credential rotation confirmed host-wide; one spaced auth
+  probe each per pass; IRC/email = operator recovery channel), amateria (hardening final:
+  blanket GLOBAL filter, py3-RestrictedUnpickler class), blowfish L3 (:2224 still
+  firewalled per-port), vortex L13 (kernel 7.0.0-1014, argc==0 gate closed), manpage L5
+  (binary md5 baselined). No level changed state; no new solves were possible this pass
+  (all blockers external: lab deployment defect, credential rotation, service hardening,
+  per-port firewall, kernel). TTS still missing from the container (mp3/sync gaps stand
+  across drifter L0-L2 and the pre-TTS levels). NEXT: the moment any trigger fires -
+  S2S creds revert (blackbox L3 sweep via /tmp/bb_patient.sh + brute4.c, L2/L4 casts,
+  tux L0, logic L4), amateria service revert (exit-code oracle), drifter3 setuid restored,
+  or :2224 unblocks (blowfish L3 re-verify).
