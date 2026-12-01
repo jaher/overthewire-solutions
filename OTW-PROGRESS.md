@@ -694,3 +694,9 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   a 2225 session holds; brute4.c re-drafted locally (tools/blackbox/l3/) for on-box vi
   re-staging; L2 cast script drafted (tools/blackbox/l2/). Tux: retry queued behind the
   blackbox patient probe (one live session per host at a time).
+- LOGIC credential rotation confirmed (2026-12-01 ~11:15Z): level3/PIZIPMWKEC AND
+  level2/ach3sa6F both rejected pre- and post-cool-down (4 spaced attempts total, 2227
+  connects fine, MOTD + web hint print). The whole logic password set rotated since
+  2026-11-26/28. Sanctioned recovery = IRC #logic @ irc.smashthestack.org (port 6697) or
+  mh@smashthestack.org - operator channel. L4's 'no path' park unchanged (also needs the
+  level3 session; staff-restored /levels/level3 is the reopen trigger).
