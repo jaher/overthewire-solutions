@@ -1,0 +1,16 @@
+@sleep 2
+id
+ls -la /home/level1/
+cat /home/level1/login2.c 2>/dev/null || echo 'no source; strings:'
+strings /home/level1/login2 | head -20
+echo '=== run the hint dispenser: strncmp(buf,"PassFor2",4) -> system("/bin/sh") ==='
+echo 'PassFor2' | /home/level1/login2
+@sleep 2
+exit
+@sleep 2
+exit
+@login2
+@sleep 2
+id
+echo '=== level2 access code verified: the password IS the strncmp prefix ==='
+exit

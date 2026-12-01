@@ -677,3 +677,20 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   gate stays closed; documented-blocked stands. (Probe note: vortex12's LOGIN password is
   L11's output YufVIb8Mo per the chain convention - gotcha j; one wrong guess fired the
   gotcha-h lockout class, second attempt with the right pw passed. No rapid retries.)
+- S2S RE-OPENED (2026-12-01 ~10:25Z, operator probe): host 84.22.114.35 back up, per-port
+  state UNEVEN - our own probes: 2225 (blackbox) OPEN but kex-resets/clean-closes on every
+  attempt (incl. after a 10-min quiet; same sshd-sickness pattern as 2026-11-29, patient
+  probe 12x180s launched), 2226 (tux) kex-reset on first attempt, 2227 (logic) connects
+  and negotiates, 2229 (amateria) connects, 2224 (blowfish) still "No route to host"
+  (per-port firewall - operator confirmed same). Findings this pass: LOGIC level3/
+  PIZIPMWKEC REJECTED twice (pre and post cool-down) = credential state changed since
+  the 2026-11-26 verification - the level3 ssh password no longer works (rotation, not
+  lockout; gotcha-h ruled out by the spaced retry). AMATERIA pickle service: fresh
+  hardening state #3 - plain-data pickles still sum ([1,2,3] -> 6) but EVERY global path
+  (proto0 REDUCE/INST/nested-element, posix/os/sys/__builtin__/cposix/socket) fails FAST
+  (~0.7s, the except-branch 'fail :(') = a code-level GLOBAL filter (RestrictedUnpickler
+  class); the published :89/level1.py remains the ORIGINAL unfiltered source. BLOWFISH
+  L3 re-verify still blocked (2224 unreachable). BLACKBOX: win.txt check impossible until
+  a 2225 session holds; brute4.c re-drafted locally (tools/blackbox/l3/) for on-box vi
+  re-staging; L2 cast script drafted (tools/blackbox/l2/). Tux: retry queued behind the
+  blackbox patient probe (one live session per host at a time).
