@@ -663,3 +663,13 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   daemon on 13482 at login, (c) new launcher under /etc. The heap exploit itself
   (UAF -> old-ptmalloc attack -> code exec) remains designed-in and would fire
   immediately once the privilege path exists.
+- S2S QUEUE-PASS RE-PROBE (2026-12-01 ~11:45Z): the ENTIRE SmashTheStack host
+  84.22.114.35 is DOWN (TCP "no route to host" on 2224/2225 + amateria ports; DNS
+  resolves all S2S game names to the same IP). Last known up: 2026-11-28 evening
+  (blowfish L13 replay). Affected parked lines: Logic L4 (host down), Blackbox L3
+  (sweep can't run; the earlier '2225-only kex-reset' theory is superseded - the
+  fault is host-wide), Tux L0, Amateria L0 (unreachable, not just patched),
+  Blowfish L3 re-verify (can't reach the box). Re-probe: single TCP connect to
+  blowfish.smashthestack.org:2224 on each queue pass; any change reopens all lines.
+  Drifter L3 parked separately (drifter.labs host UP, deployment defect - see its
+  own entry).
