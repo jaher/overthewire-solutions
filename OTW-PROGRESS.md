@@ -572,3 +572,11 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   stream's OSC-block shape (every flagged line verified PRESENT in the stream); the vi
   staged rows = JSON-side renders (buffer proven by the byte-exact 61L/2971B marker);
   farm-listing = live timestamps + ls colorization. Round 2 (vim steps) launched.
+- Drifter | L1 Rule-4b replay ROUND 2 PASS (vim-cast steps, 2026-12-01 ~00:40-03:15Z):
+  fresh live session, every non-vi step's output present sequentially; the vi buffer proven
+  byte-exact by the :wq marker (61L/2971B); the exploit chain fired in-replay ('sh: 1: @%
+  \x05\x08: not found' + the password) and the drifter1 re-login verified (uid=19001).
+  Residuals = documented FP classes only: vi staged rows are JSON-side renders; step-24
+  farm listing carries the replay's own timestamps + ls colorization (live-difference
+  class). Drifter L1 = CAST + JSON + RULE-4B PASS + NARRATION COMPLETE (mp3/sync pending
+  the missing TTS - standing gap).
