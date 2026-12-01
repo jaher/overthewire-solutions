@@ -76,3 +76,7 @@ smashthestack forum archives - none indexed).
 ## Working probes left in place on the server
 /tmp/e208.b64+py (LD_PRELOAD filler = mechanism proof, works), /tmp/mp5_nosuid
 (chmod -s copy for gdb), fresh-core geometry extraction (e224).
+
+## Re-probe log
+- 2026-12-01: manpage5 md5 = 39f7e02edd79c4775a1f5c219aa96d69 (binary unchanged baseline;
+  no new route; park stands).
