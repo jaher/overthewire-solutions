@@ -1,0 +1,172 @@
+{
+  "segments": [
+    {
+      "title": "Goal",
+      "text": "Drifter, level 1. We're drifter0 on port 2230, and the target is /drifter/drifter1 - a setuid drifter1 binary. Its full C++ source is world-readable in /drifter/drifter1_src, and the prize is /etc/drifter_pass/drifter1: thirty-three bytes, readable only by euid drifter1. So the whole level is: get code execution inside that binary's process. The box has ASLR off - randomize_va_space is zero - which matters later.",
+      "lines": [
+        {
+          "step": 0,
+          "role": "out",
+          "from": 0,
+          "to": 91
+        },
+        {
+          "step": 1,
+          "role": "out",
+          "from": 0,
+          "to": 0
+        },
+        {
+          "step": 2,
+          "role": "out",
+          "from": 0,
+          "to": 5
+        }
+      ]
+    },
+    {
+      "title": "Reading the source: an atom parser with a vtable",
+      "text": "drifter1.cc parses a QuickTime-like atom file. CheckHash walks [length][tag] atoms until it finds one tagged HASH with length twenty, feeding everything before it into an MD5, then compares the next sixteen bytes. Process() rewinds and expects the MOOV atom, HandleMOOV walks its sub-atoms: FRNM and FRDT each allocate a heap object and SetBuffer() a payload of attacker-chosen length into a fixed 512-byte buffer - memcpy with no bounds check. Objects carry a vtable pointer at offset zero, next at 0x204, child at 0x208, and the FRNM branch prints the object and buffer heap addresses. With DEBUG set, main calls DebugTree, which walks next/child and calls the object's virtual PrintBuffer - a double dereference: the object's first dword is a vtable pointer, the vtable's first entry is the function.",
+      "lines": [
+        {
+          "step": 4,
+          "role": "out",
+          "from": 0,
+          "to": 350
+        },
+        {
+          "step": 6,
+          "role": "out",
+          "from": 0,
+          "to": 391
+        }
+      ]
+    },
+    {
+      "title": "The gate: what we can reach",
+      "text": "The password file itself denies us - cat as drifter0 fails with Permission denied. But ASLR is off and ldd pins libc at 0xf7abb000, so open, system, every libc address is constant. The binary is setuid, so its process runs with euid drifter1 - anything that runs inside it can open that file. The plan: overflow the heap, corrupt the object chain, and steer those virtual calls.",
+      "lines": [
+        {
+          "step": 8,
+          "role": "out",
+          "from": 0,
+          "to": 17
+        },
+        {
+          "step": 9,
+          "role": "out",
+          "from": 0,
+          "to": 0
+        },
+        {
+          "step": 11,
+          "role": "out",
+          "from": 0,
+          "to": 0
+        },
+        {
+          "step": 12,
+          "role": "out",
+          "from": 0,
+          "to": 5
+        }
+      ]
+    },
+    {
+      "title": "The file format trap",
+      "text": "The parser is picky about accounting. The hash loop reads length-minus-four payload bytes per atom, but each atom occupies tlen-plus-four bytes on disk; the MOOV atom doubles as the first hash-section atom, and HandleMOOV's length counter must land exactly on zero or it wanders off the end. The trick that closes every gap: put the HASH atom itself inside the last FRDT payload - at file offset eight plus the accounting length - with the MD5 digest in the sixteen bytes that follow, and end the file right there. The generator we're about to write implements exactly that layout.",
+      "lines": [
+        {
+          "step": 13,
+          "role": "cmd"
+        }
+      ]
+    },
+    {
+      "title": "The exploit builder, in vi",
+      "text": "build_exploit.py, typed in vi. One FRDT atom with a 520-byte payload overflows the fourth chain object - its address 0x08052400 and the payload buffer at 0x08052610 are stable with ASLR off. The overflow forges the walk: element next points at T1, a fake object whose vtable slot holds the REAL FRNM vtable so DebugTree just prints it; T1's child is T2, same trick; T1's next is TC, the payload's payload. TC's vtable slot holds V3 - an address whose four bytes are chosen so that, read as a string, they form a harmless path prefix - and V3's own first dword is open@libc. So the walk calls open with TC as the path: the vtable bytes ARE the first characters of the path. That's why a /tmp symlink farm named with those exact bytes matters: the relative path h-percent-etc resolves through our symlink to /etc/drifter_pass/drifter1. The open flags come from stack leftovers - 0xffffdb38, which is O_RDONLY plus bits the kernel ignores under read-only access - so the password file opens as fd 4 inside the euid-drifter1 process. TC's next is TS, whose vtable chain ends at system@libc, and TS's string runs a shell command: the vtable bytes are an unbalanced junk word - dash prints 'not found' and moves on - then semicolon cat with the fd-four redirect.",
+      "lines": [
+        {
+          "step": 14,
+          "role": "vim"
+        },
+        {
+          "step": 15,
+          "role": "vim"
+        },
+        {
+          "step": 18,
+          "role": "vim"
+        }
+      ]
+    },
+    {
+      "title": "Why 'cat <&4' and not 'cat file'",
+      "text": "Here's the privilege subtlety. system() runs /bin/sh, and dash checks euid against uid at startup: inside the shell the saved euid is gone - dropped to 19000. So 'cat /etc/drifter_pass/drifter1' under system() gets Permission denied even though the binary itself could read it. But the file descriptor we opened is already open - the permission check happened at open time, with euid drifter1 - and system's child inherits every descriptor. cat <&4 dup2s fd four onto stdin and reads the already-open file: no new permission check anywhere. That redirection is the actual win condition of this exploit.",
+      "lines": [
+        {
+          "step": 19,
+          "role": "out",
+          "from": 0,
+          "to": 0
+        },
+        {
+          "step": 22,
+          "role": "cmd"
+        },
+        {
+          "step": 23,
+          "role": "cmd"
+        }
+      ]
+    },
+    {
+      "title": "Build the farm, fire the chain",
+      "text": "The generator writes d1x23.bin - 752 bytes with the embedded HASH marker and matching MD5. The farm is two real commands: mkdir -p through printf's byte escapes, then a symlink from the farm path to the real password file. Then cd /tmp - the exploit path is relative - and DEBUG=1 /drifter/drifter1 with the file. The output shows the parse: the FRNM address leaks, y0y0 from the MOOV, our frame names printing, the fake T1 and T2 rendering as empty Frame Names, the junk word failing - and then the password, in clean text: CImXIyb1IoCPtJGx0SBY1DCZt97xANJl.",
+      "lines": [
+        {
+          "step": 19,
+          "role": "out",
+          "from": 0,
+          "to": 0
+        },
+        {
+          "step": 24,
+          "role": "out",
+          "from": 0,
+          "to": 3
+        },
+        {
+          "step": 27,
+          "role": "out",
+          "from": 0,
+          "to": 14
+        }
+      ]
+    },
+    {
+      "title": "Verify",
+      "text": "Exit, log back in as drifter1 with that password - the banner accepts it, and id confirms uid 19001, drifter1 itself. Reading the password file as its own owner shows the same string the exploit printed. Drifter 1 done.",
+      "lines": [
+        {
+          "step": 29,
+          "role": "out",
+          "from": 0,
+          "to": 92
+        },
+        {
+          "step": 30,
+          "role": "out",
+          "from": 0,
+          "to": 0
+        },
+        {
+          "step": 31,
+          "role": "out",
+          "from": 0,
+          "to": 0
+        }
+      ]
+    }
+  ]
+}
