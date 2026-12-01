@@ -544,3 +544,18 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   unchanged (/levels/level3 gone; /var/opt/.level3_backdoor exists but lost
   suid - runs as level2, useless); amateria :89/level1.py still the stale
   bare-cPickle source.
+- Drifter | L1 CAST RECORDED (2026-11-30 ~23:52-00:07Z, commit a1a07b5): 2 attempts.
+  Attempt 1 STUCK: the @waitfor placed AFTER the 'DEBUG=1 /drifter/drifter1 ...' run
+  line never fired - the bare-line drain (maxwait=180, wait_prompt) had already
+  CONSUMED the run output (including the waitfor's token) before the waitfor's
+  fresh buffer started, so it idled toward its 2400s deadline while the cast sat
+  frozen at the post-run prompt (the driver was in poll). Attempt 2 with @sleep 8
+  replacing the @waitfor ran clean end-to-end: typed login + MOTD, full source
+  recon (drifter1.cc + md5.c + /etc/drifter_pass listing), vi /tmp/build_exploit.py
+  (61L/2971B marker; 67-line source with the driver's blanks-drop), generator run
+  (wrote /tmp/d1x23.bin 752), symlink farm via printf-byte paths, DEBUG=1 run
+  (leaks + 'sh: 1: @%: not found' + password in clean text), exit, @login2 as
+  drifter1, uid=19001 verify, logout. LESSON (extends gotcha l): a @waitfor whose
+  token appears in a JUST-TYPED long-running command's output is dead on arrival -
+  the command line's own drain consumes the output first; use @sleep N (or a
+  waitafter anchored on the FOLLOWING step) instead.
