@@ -711,3 +711,16 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   a default RestrictedUnpickler. L0 park FINAL pending a service revert/restart to the
   published behavior. The 2026-11-26 resume plan (exit-code oracle / no-fork read chain)
   fires the moment globals load again.
+- S2S CREDENTIAL ROTATION (2026-12-01 ~11:20Z, survey complete): the rotation covers the
+  WHOLE host, not one game - blackbox level1/level1 DENIED at the auth layer (patient
+  probe 12 attempts: 9 handshake resets/closes + 3 clean handshakes -> 'Permission denied
+  (publickey,password)'; the sshd answers auth sometimes, so the resets and the rejection
+  are both real), tux pfwd/pfwd DENIED (handshake clean this time - the earlier 2226 reset
+  was the known rate-limit), logic level2+level3 DENIED (2227 healthy throughout). Only
+  amateria is unaffected (remote-only L0, no ssh creds involved; pickle hardening final).
+  This is the 2026-11-26 rotation event repeating (that one reverted after ~2 days).
+  Blocked on operator channels: IRC #<game> @ irc.smashthestack.org (port 6697) or
+  staff@smashthestack.org. Re-probe on each queue pass: one single spaced auth attempt
+  per game (blackbox 2225, tux 2226, logic 2227) - a revert reopens all lines including
+  the blackbox L3 sweep (win.txt check) and the L2/L4 cast queue. Patient-probe script
+  reusable: /tmp/bb_patient.sh pattern (12 x 180s).
