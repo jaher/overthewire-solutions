@@ -673,3 +673,7 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   blowfish.smashthestack.org:2224 on each queue pass; any change reopens all lines.
   Drifter L3 parked separately (drifter.labs host UP, deployment defect - see its
   own entry).
+- Vortex L13 re-probe (2026-12-01): lab kernel still 7.0.0-1014-aws - the argc==0 ret2libc
+  gate stays closed; documented-blocked stands. (Probe note: vortex12's LOGIN password is
+  L11's output YufVIb8Mo per the chain convention - gotcha j; one wrong guess fired the
+  gotcha-h lockout class, second attempt with the right pw passed. No rapid retries.)
