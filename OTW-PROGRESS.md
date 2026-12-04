@@ -792,3 +792,10 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   record time). No NEW findings - the distributions match the record-time resolutions
   (Rule 4d documented per level). The game remains audit-clean under the documented
   FP classes.
+- PUSH STATUS (2026-12-04 ~09:45Z, user directive to push): push attempted again - still
+  BLOCKED. The container restart destroyed ~/.ssh (no id_ed25519_overthewire-dgx1, no gh
+  CLI, no fallback credentials in the image). 16 commits queued locally
+  (1ec51f9..e323ac1 + d4a4986), all intact and pushed the moment EITHER (a) the operator
+  runs the host-side push (standing arrangement), OR (b) a fresh deploy key is provisioned
+  to ~/.ssh/id_ed25519_overthewire-dgx1 in this container. Every subsequent commit
+  accumulates; nothing is lost. Re-attempt push each cycle in case credentials reappear.
