@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "A setuid binary hides in the dot trash directory, owned by leviathan five, and the goal is to run it to get leviathan five's password.",
+   "text": "The goal is the leviathan5 password from an encoding level. The class this level teaches is encoded-secret recovery: a program that prints the credential in an encoded form - here space-separated binary bytes. The concept in plain terms: encoding is not encryption; base64, hex, binary, and rot13 are all reversible transformations with no key. A secret that is merely encoded is a secret that is printed - the decoding is homework, not a barrier.",
    "lines": [
     {
      "step": -1,
@@ -19,31 +19,16 @@
    ]
   },
   {
-   "text": "I log in as leviathan four, on port 2223.",
+   "text": "The session: the home directory hides a .trash directory, group-readable, containing a binary. Running it prints ten groups of eight binary digits - ASCII codes in base two. Decoding each group: 01000010 is sixty-six, capital B; the groups spell out the password directly. The lesson within the lesson: the file was hidden, not protected - findable by directory enumeration, and its output decodes with any tool.",
    "lines": [
     {
      "step": 0,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I list dot trash, and it holds a single file, bin, setuid to leviathan five.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
     },
-    {
-     "step": 1,
-     "role": "out",
-     "from": 3
-    }
-   ]
-  },
-  {
-   "text": "I run dot trash slash bin, and it prints eleven eight-bit binary numbers, one per character of the password, ending with the newline group, zero zero zero zero one zero one zero.",
-   "lines": [
     {
      "step": 2,
      "role": "cmd"
@@ -51,21 +36,37 @@
     {
      "step": 2,
      "role": "out",
-     "from": 0
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "Each eight-bit group is one ASCII character, so reading them off in order reconstructs the leviathan five password, and the level is solved.",
+   "text": "The transferable checklist for encoded secrets: one - enumerate hidden directories: dot-files, trash, backups; group-readable means intended for you. Two - recognize the encodings on sight: eight-bit groups are binary, two-char groups are hex, four-char patterns are base64. Three - decode mechanically; no key means no barrier. Four - the program's own output IS the leak: it decoded for you at print time. Five - the same applies to logs, dumps, and error messages that print encoded data.",
    "lines": [
     {
      "step": 2,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level four solved: the leviathan5 password is Bub9gZ3BGU.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }

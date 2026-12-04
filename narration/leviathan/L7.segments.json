@@ -1,7 +1,7 @@
 {
  "segments": [
   {
-   "text": "Leviathan, level seven, the final level.",
+   "text": "Leviathan, level seven - the finale.",
    "lines": [
     {
      "step": -1,
@@ -10,26 +10,12 @@
    ]
   },
   {
-   "text": "There is no leviathan eight, so the goal is simply to confirm the game is complete.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "I log in as leviathan seven with the password from the previous level, on port 2223.",
+   "text": "No binary: the victory lap. Login with the previous level's password, read the CONGRATULATIONS file - Well Done, now try something more serious - and note the spoiler request, which this project honors by keeping detailed solutions in the repo rather than public posts.",
    "lines": [
     {
      "step": 0,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I read the congratulations file in the home directory, and it says well done, you seem to have used a Unix system before, now try something more serious. It also asks players not to post writeups, solutions, or spoilers.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
@@ -43,17 +29,31 @@
    ]
   },
   {
-   "text": "That message is the end of the game, and Leviathan is complete.",
+   "text": "The whole-game summary: L0 readable-file recon, L1 ltrace strcmp recovery, L2 access-then-shell injection, L3 decoy strings versus runtime evidence, L4 encoded secrets, L5 fixed-path symlink redirection, L6 hardcoded constants. Eight levels, eight distinct recon-and-abuse shapes, all solved with the same discipline: enumerate what is readable, trace what executes, and exploit the gap between check and use.",
    "lines": [
     {
      "step": 1,
      "role": "out",
      "from": 0,
-     "to": 1
-    },
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Game complete: leviathan is finished, all eight levels zero through seven.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }

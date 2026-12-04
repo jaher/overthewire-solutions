@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The setuid binary leviathan six takes a four-digit code, and if the code is right it spawns a shell as leviathan seven.",
+   "text": "The goal is the leviathan7 password from a numeric comparison. The class is hardcoded-constant recovery: the program compares input against a literal embedded in the code, and the disassembly shows the literal. The concept in plain terms: any check against a constant is a check the attacker can read - constants live in the instructions, and the mov-immediate that loads them is visible in the first screenful of the comparison function.",
    "lines": [
     {
      "step": -1,
@@ -19,16 +19,7 @@
    ]
   },
   {
-   "text": "I log in as leviathan six, on port 2223.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Instead of trying all ten thousand codes, I disassemble leviathan six and grep for zero x one b d three, and the one matching line stores that constant as the code to compare against.",
+   "text": "The disassembly: the grep for the comparison lands on mov dword ptr ebp-minus-0xc, 0x1bd3 - the constant seven thousand fifty-one loaded into the local that the input is compared against. The exploit is to pass 7123 as the argument; the comparison passes and the program prints the pass file.",
    "lines": [
     {
      "step": 1,
@@ -37,30 +28,47 @@
     {
      "step": 1,
      "role": "out",
-     "from": 0
-    }
-   ]
-  },
-  {
-   "text": "Zero x one b d three is seven thousand, one hundred and twenty-three in decimal, so I run leviathan six with seven one two three, piping in a cat of the leviathan seven password file.",
-   "lines": [
+     "from": 0,
+     "to": 0
+    },
     {
      "step": 2,
      "role": "cmd"
+    },
+    {
+     "step": 2,
+     "role": "out",
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "The shell runs the cat and prints the leviathan seven password, so the level is solved.",
+   "text": "The transferable checklist for hardcoded constants: one - cmp and mov-immediate instructions near the input handling ARE the secret; grep the disassembly for immediates. Two - the constant's base matters: 0x1bd3 is decimal 7123 - read the number system the compare actually uses. Three - a constant check on the stack (mov to a local) is even simpler than a global: no relocation, no indirection. Four - the same class covers magic values, PIN checks, and license keys: all are immediates in the code. Five - modern hardening reads constants from files or derives them - which is why the derivation path (the earlier games) matters more than the recovery path.",
    "lines": [
     {
-     "step": 2,
+     "step": 1,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level six solved: the leviathan7 password is 3zrlkaPTfH.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }

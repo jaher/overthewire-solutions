@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The setuid binary leviathan five, owned by leviathan six, reads a fixed file and prints it, then deletes it, and the goal is to make it read leviathan six's password.",
+   "text": "The goal is the leviathan6 password from a path-following reader. The class this level teaches is symlink redirection of a fixed path: a privileged program that opens a known path and prints what it finds will read ANYTHING the attacker places there first. The concept in plain terms: open follows symlinks at call time; whoever controls the path's inode controls the read. There is no race here at all - the program never creates the file, it only reads it, so the attacker simply creates it first.",
    "lines": [
     {
      "step": -1,
@@ -19,16 +19,7 @@
    ]
   },
   {
-   "text": "I log in as leviathan five, on port 2223.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I run strings on leviathan five and grep for tmp, fopen, and unlink, and the output names the fixed path, slash tmp slash file dot log, the fopen and unlink calls that work on it, and the error it prints when the file is missing.",
+   "text": "The recon: strings shows fopen, unlink, and the fixed path tmp-file-log. The exploit is one command: symlink the pass file onto tmp-file-log before running the program. The program opens the path - the symlink resolves to the pass file - reads and prints it: the password appears directly.",
    "lines": [
     {
      "step": 1,
@@ -38,22 +29,12 @@
      "step": 1,
      "role": "out",
      "from": 0,
-     "to": 3
-    }
-   ]
-  },
-  {
-   "text": "Since slash tmp is world writable and the path is fixed, I link slash tmp slash file dot log to the leviathan six password file.",
-   "lines": [
+     "to": 2
+    },
     {
      "step": 2,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I run leviathan five, and it follows the link with its own privileges and prints the leviathan six password, then unlinks the link.",
-   "lines": [
+    },
     {
      "step": 3,
      "role": "cmd"
@@ -61,21 +42,43 @@
     {
      "step": 3,
      "role": "out",
-     "from": 0
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "The leviathan six password is printed, and the level is solved.",
+   "text": "The transferable checklist for fixed-path redirection: one - strings for fixed paths; fopen-of-known-path is a redirectable read. Two - distinguish create-then-use (a race) from use-only (a plain redirect): no create means no window, just plant it. Three - the unlink import hints the program cleans up after itself - which never matters if the read happens first. Four - plant with ln-sf to overwrite any existing file atomically enough for a one-shot run. Five - the same class covers config files, log paths, and lock files any privileged tool reads from shared directories.",
    "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 2,
+     "to": 2
+    },
     {
      "step": 3,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level five solved: the leviathan6 password is JRGj9iWNOb.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
