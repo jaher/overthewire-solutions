@@ -43,3 +43,15 @@ Blackbox is BLOCKED-pending-operator until the box accepts the documented entry 
 2. Email staff@smashthestack.org / ask in IRC for the current Blackbox entry credentials.
 3. Re-probe after any admin activity window (the box restarts lighttpd every 12h;
    /etc/lighttpd error log shows root-driven restarts on the 0th and 12th hour).
+
+## 2026-12-04 ~18:25Z — window-7 port-state CHANGE, still kex-reset
+
+Window 6 (12 hourly probes, 06:39Z-17:39Z): all 12 "Connection reset" (sshd
+reset BEFORE TCP completed). Window 7 probe 1 (18:20Z): **CONNECTED** — the
+TCP handshake now completes, the first non-reset state since the rotation.
+Patient auth probe x3 (18:20-18:23Z, 90s spacing, paramiko): every attempt
+accepts TCP then resets during the BANNER read (Error reading SSH protocol
+banner, errno 104) — the kex-reset sickness pattern of the 2026-11-29 phase:
+sshd half-alive, no banner, no auth possible yet. NOT a revert: no auth
+attempt has been possible. The hourly watch continues; the revert test is
+level1/level1 via paramiko the moment a banner survives.
