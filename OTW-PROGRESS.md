@@ -839,4 +839,8 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   banner still resets - kex-reset sickness, not a revert; paramiko auth impossible until a banner
   survives. (f) Logic 2227: banner OK (old OpenSSH 4.3); credentials remain rotated (recovery path =
   IRC #logic only). Vortex L13/vortex14: park + full port-classification evidence committed
-  (2f1749b); levers = IRC admin, kernel change, 0-day.
+  (2f1749b); levers = IRC admin, kernel change, 0-day. (g) Manpage 2222: TWO login attempts as
+  manpage4 (19:44-19:50Z) hung past the ssh banner - no password prompt, rc=124 both times with
+  the typed lines echoing at the client shell - the same sshd-sickness family as tux/blackbox.
+  No rapid retries (gotcha h); re-probe after a quiet period. Manpage L5 park itself unchanged
+  (residue-frame blocker is kernel/glibc-side, not connectivity).
