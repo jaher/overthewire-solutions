@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The goal is the manpage4 password, from /manpage/manpage3: the program compares a stdin line against 256 random bytes read from a password file, and a separate reset binary rewrites that file.",
+   "text": "The goal is the manpage4 password from a comparison against a file we cannot read. The class this level teaches is the empty-string equalizer: the program opens the pass path, reads it into buf2, reads OUR input into buf, and compares. If the open FAILS - the path does not exist or is unreadable - buf2 stays memset to zeros, and an empty line of input compares equal to the empty buffer. The concept in plain terms: the comparison's correctness depends on the read's success, and failure is indistinguishable from an empty secret when the buffer is pre-zeroed.",
    "lines": [
     {
      "step": -1,
@@ -19,52 +19,66 @@
    ]
   },
   {
-   "text": "The solve is a loop: reset the file, then guess a line that starts with a NUL byte.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Strcmp stops at the first NUL, so the comparison matches when the random file itself starts with a NUL.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I log in as manpage three, read the source, write the loop in python: reset, then submit a NUL-first line, again and again.",
+   "text": "The source: open of the fixed pass path, read into buf2, fgets into buf, strcmp. The exploit does not need to read the password at all: make the open fail - the reset-source variant documents the mechanism - feed an empty line, and the strcmp of NUL against NUL wins. The lottery line prints, setreuid re-elevates, and the shell drops.",
    "lines": [
     {
      "step": 1,
-     "role": "note"
-    }
-   ]
-  },
-  {
-   "text": "When the file's first byte is NUL the comparison passes, the program says wow, you should play the lottery, and spawns a shell.",
-   "lines": [
+     "role": "cmd"
+    },
     {
-     "step": 3,
-     "role": "note"
-    }
-   ]
-  },
-  {
-   "text": "I feed the shell the password command after a delay.",
-   "lines": [
+     "step": 1,
+     "role": "out",
+     "from": 9,
+     "to": 19
+    },
     {
      "step": 4,
      "role": "cmd"
+    },
+    {
+     "step": 5,
+     "role": "cmd"
+    },
+    {
+     "step": 6,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "out",
+     "from": 0,
+     "to": 7
     }
    ]
   },
   {
-   "text": "The file reads back eight O nine six C W Q P a N.",
+   "text": "The run wins on attempt zero: the empty input, the lottery message, the shell as manpage4, and the pass file read.",
+   "lines": [
+    {
+     "step": 7,
+     "role": "out",
+     "from": 0,
+     "to": 7
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for failed-read equalizers: one - pre-zeroed buffers plus strcmp make read failure equal to empty input; always ask what happens when the open fails. Two - the fix is checking the read's return before comparing. Three - the same class covers any fallback path where error state looks like valid state: zeroed keys, empty tokens, default configs. Four - the setreuid before system is what makes the win stick - note which identity the shell inherits.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 16,
+     "to": 16
+    }
+   ]
+  },
+  {
+   "text": "Level three solved: the manpage4 password is 8O96CWQPaN.",
    "lines": [
     {
      "step": -1,
@@ -73,20 +87,11 @@
    ]
   },
   {
-   "text": "The level is solved.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
    "text": "I log out.",
    "lines": [
     {
-     "step": -1,
-     "role": "goal"
+     "step": 8,
+     "role": "cmd"
     }
    ]
   }

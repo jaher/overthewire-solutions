@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The goal is the manpage5 password. /manpage/manpage4 is a patched Hunt the Wumpus: when you win, log_winner prints your firstname and lastname through an sprintf into a 256-byte stack buffer.",
+   "text": "The goal is the manpage5 password from a patched game binary. The class this level teaches is patch-diff exploitation: the diff file shows exactly what the level added to a stock game - and the addition is the vulnerability. The concept in plain terms: log-winner reads firstname and lastname with sscanf percent-100s into 256-byte buffers, builds a message with sprintf - unbounded concatenation of two hundred characters plus the timestamp into a 256-byte buffer - and writes it out. The sprintf overflow is the bug the patch introduced, and the diff tells you it exists before any reversing.",
    "lines": [
     {
      "step": -1,
@@ -19,70 +19,74 @@
    ]
   },
   {
-   "text": "The patched source shows the bug: fgets reads the name, sscanf splits it with percent-100-s percent-100-s, and sprintf writes ctime plus firstname plus lastname into buf. With a no-space name the second token never matches, so lastname keeps whatever the stack held before - and sprintf writes past the buffer's end.",
+   "text": "The diff read: the log-winner function is new, called on WIN; its sprintf concatenates the ctime string and both names into buf of 256 bytes - two hundred characters of names plus the timestamp prefix overflow it. The gdb frame work locates the return address relative to buf; the symlink step prepares the LOGFILE target - dev-null in the patch, redirected through the exploit's argument handling. The exploit in vi builds the overflow: filler to the saved frame, the return address aimed at a stack landing measured in the live environment - the sweep discipline again - and the shellcode follows.",
    "lines": [
     {
-     "step": 1,
+     "step": 0,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The disassembly confirms the layout: buf sits at ebp minus 0x100, firstname at ebp minus 0x200, lastname at ebp minus 0x300, and the frame has no stack canary - just leave and ret.",
-   "lines": [
+    },
+    {
+     "step": 0,
+     "role": "out",
+     "from": 10,
+     "to": 39
+    },
+    {
+     "step": 3,
+     "role": "cmd"
+    },
     {
      "step": 4,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The stale lastname is the key. lastname lives 1300 bytes above getnum's 2048-byte input buffer, which still holds my 1602-byte ROOM# line: the line's bytes from offset 1304 become the lastname string. That makes the sprintf output about 403 bytes - past the saved ebp and the return address at output 260.",
-   "lines": [
-    {
-     "step": 1,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The payload: the ROOM# line carries the NOP sled and the return value at line offset 1417, which lands exactly in the return-address slot. The name line carries 52 NOPs plus 48 bytes of shellcode, which sscanf copies into firstname at ebp minus 0x200 - below the overflowed frame, so the return value just has to point into that sled.",
-   "lines": [
-    {
-     "step": 6,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The shellcode needs no setresuid: the game is already setuid manpage5, so its euid can read the password file directly. It opens slash-tmp-slash-x - a symlink to the password file created first - reads 100 bytes onto the stack and writes them to file descriptor one. Exit code one marks that the shellcode ran.",
-   "lines": [
+    },
     {
      "step": 5,
      "role": "cmd"
+    },
+    {
+     "step": 6,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "out",
+     "from": 0,
+     "to": 1
     }
    ]
   },
   {
-   "text": "One practical discovery: with a pty on stdin the overflow never reaches the return address - the game exits cleanly. Driven through a pipe, the sprintf writes its full output and E I P is hijacked. The exploit feeds the whole game session through a pipe and sweeps the return value from 0xffffc800 to 0xffffdc00 until the process exits with code one - the shellcode's own exit.",
+   "text": "The run lands at the swept stack address and prints the password - the patch's own logging path delivered the exploit.",
    "lines": [
     {
-     "step": 9,
-     "role": "cmd"
+     "step": 8,
+     "role": "out",
+     "from": 1,
+     "to": 1
     }
    ]
   },
   {
-   "text": "The sweep lands at 0xffffd0b8, and the shellcode dumps the password: v2ltdizZfm.",
+   "text": "The transferable checklist for patch-diff exploitation: one - the diff IS the recon: added functions in security-sensitive paths are the audit surface. Two - sprintf of user-controlled fragments into fixed buffers is the classic unbounded-concat bug; percent-s width limits in sscanf do not protect the LATER sprintf. Three - the win-path hook (log-winner on WIN) means the exploit needs to reach the win state first - read the game logic for the trigger. Four - the same method applies to every patched daemon and mod: diff, find the new sinks, exploit the newest bug.",
    "lines": [
     {
-     "step": 9,
-     "role": "cmd"
+     "step": 0,
+     "role": "out",
+     "from": 21,
+     "to": 21
     }
    ]
   },
   {
-   "text": "Level four solved - the login as manpage5 works.",
+   "text": "Level four solved: the manpage5 password is v2ltdizZfm.",
    "lines": [
     {
      "step": -1,
