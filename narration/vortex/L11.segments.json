@@ -291,6 +291,23 @@
      "role": "cmd"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 34,
+     "role": "cmd"
+    },
+    {
+     "step": 16,
+     "role": "vim"
+    },
+    {
+     "step": 17,
+     "role": "vim"
+    }
+   ],
+   "text": "The transferable checklist for custom-cipher reversal: one - extract the cipher's constants and operations from the disassembly, not from guessed source; two - identify the transformation's structure (substitution? permutation? Feistel?) - each class has a standard inversion; three - patch the binary or LD_PRELOAD a tracer to dump intermediate state when static reading stalls; four - implement the forward function first and verify it matches observed outputs bit-for-bit before writing the inverse; five - reuse the binary itself as an oracle for every intermediate step you are unsure of. Custom ciphers are inverted by structure, never by brute force."
   }
  ]
 }

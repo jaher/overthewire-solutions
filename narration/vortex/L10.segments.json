@@ -253,6 +253,39 @@
      "role": "cmd"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 27,
+     "role": "cmd"
+    },
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "vim"
+    },
+    {
+     "step": 13,
+     "role": "vim"
+    },
+    {
+     "step": 20,
+     "role": "vim"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    }
+   ],
+   "text": "The transferable checklist for seed-recovery: one - confirm the RNG is glibc's rand with a KNOWN seed source (time, a leaked value, the PID) before attacking; two - collect enough consecutive outputs to test candidate seeds offline at full CPU speed; three - replicate the exact generator (glibc's TYPE_3 additive-feedback rand, not libc rand reimplementation guesses) and validate against a few observed outputs first; four - search the seed space smartly (time windows shrink it to seconds; PID spaces to tens of thousands); five - when the seed is random per-connection, distinguish run-to-run variables from exploit-variables in your replay so a differing value is not marked a defect. Any weak-seeded RNG falls to this routine."
   }
  ]
 }

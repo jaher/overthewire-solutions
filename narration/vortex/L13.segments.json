@@ -19,6 +19,15 @@
    ]
   },
   {
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ],
+   "text": "The vulnerability class this level was built around: ARGUMENT-COUNT-GATED execution plus a format-string bug behind it. The concept to understand first: on Linux, argc comes from the kernel's argv walk at exec time, and before kernel 5.18 an execve with an empty argv array gave argc equals zero - a state no normal program ever sees, which is exactly why the gate trusts it. Behind the gate sits a printf on an allowlisted buffer (the format-string class: attacker-controlled format bytes become arbitrary memory writes through %n), and the kernel leaves the exec path string at the stack bottom, so a symlink with a crafted basename plants the payload. The level teaches that a gate on 'impossible state' is only as strong as the kernel's promise."
+  },
+  {
    "text": "I log in as vortex13.",
    "lines": [
     {
@@ -214,6 +223,63 @@
      "role": "cmd"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 42,
+     "role": "cmd"
+    },
+    {
+     "step": 18,
+     "role": "vim"
+    },
+    {
+     "step": 20,
+     "role": "cmd"
+    },
+    {
+     "step": 24,
+     "role": "vim"
+    },
+    {
+     "step": 25,
+     "role": "vim"
+    },
+    {
+     "step": 26,
+     "role": "vim"
+    },
+    {
+     "step": 27,
+     "role": "vim"
+    },
+    {
+     "step": 28,
+     "role": "vim"
+    },
+    {
+     "step": 29,
+     "role": "vim"
+    },
+    {
+     "step": 35,
+     "role": "vim"
+    },
+    {
+     "step": 36,
+     "role": "vim"
+    },
+    {
+     "step": 37,
+     "role": "vim"
+    },
+    {
+     "step": 38,
+     "role": "vim"
+    }
+   ],
+   "text": "The transferable checklist for kernel-gated levels: one - re-derive the gate's exact semantics from disassembly, never from the writeup; two - test EVERY exec path yourself (execve variants, execveat, fexecve, posix_spawn) with strace counting stdin reads - a gate that exits before the first read is proven closed; three - audit pre-main execution (init_array, IRELATIVE resolvers, ld.so) for any code that runs before the gate; four - enumerate external control (ptrace, process_vm, cron, trusted-dir injection, userland loaders) and test the permission rule that applies to the setuid posture specifically; five - when a kernel fix closes the premise, verify the binary's md5 for a rebuild and the kernel version for a change on every pass - those are the only reopen triggers. This is the full audit routine for 'impossible state' gates."
   }
  ]
 }

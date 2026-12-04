@@ -247,6 +247,47 @@
      "role": "cmd"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 30,
+     "role": "cmd"
+    },
+    {
+     "step": 13,
+     "role": "vim"
+    },
+    {
+     "step": 15,
+     "role": "cmd"
+    },
+    {
+     "step": 18,
+     "role": "vim"
+    },
+    {
+     "step": 19,
+     "role": "cmd"
+    },
+    {
+     "step": 25,
+     "role": "cmd"
+    },
+    {
+     "step": 31,
+     "role": "cmd"
+    },
+    {
+     "step": 9,
+     "role": "cmd"
+    },
+    {
+     "step": 24,
+     "role": "cmd"
+    }
+   ],
+   "text": "The transferable checklist for setuid-race levels: one - read the disassembly for the exact window (the instructions between setresgid and setresuid) and confirm what the kernel enforces there; two - the process-wide credential race wins only over exec channels (fork+exec by a supervisor), not pty sessions - test both transports and never assume one transfers; three - when a helper loops calling system(), export PATH with the CWD first and verify the lookup with sh -c; four - feed the parked loop through a waitfor on its own output token so follow-up commands never type into the running process; five - fingerprint the leaked artifact's owner (uid:gid pairs expose the exact window that opened). Any between-setresgid-and-setresuid window falls to this pattern."
   }
  ]
 }
