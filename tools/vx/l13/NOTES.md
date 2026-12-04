@@ -413,3 +413,15 @@ argc=1 on every empty-argv exec path, every pre-main/helper/ptrace/loader route 
 closed (six prior attempts), the lab has not rebuilt the binary, and no public
 technique addresses the fix. Reopen trigger: lab kernel < 5.18, or a rebuilt
 /vortex/vortex13 (md5 change), or a new public bypass of the empty-argv fix.**
+
+## Eighth cycle (2026-12-04 ~07:30Z): sibling-account sweep
+
+- Logged in as vortex11 (uid 5011, correct chain pw xb4DVZ2av - note gotcha j: L11's
+  LOGIN password is L10's output) and re-listed /vortex: the full level inventory shows
+  vortex13 = 4750 vortex14:vortex13 (setuid vortex14), vortex14.txt = 400 vortex14
+  (323 bytes), vortex15 = r-x vortex15:vortex15 (NO setuid), vortex20 = r-x root:vortex21
+  (NO setuid). Nothing readable from vortex11 that vortex13 cannot also see.
+- No group overlap with vortex14; no vortex14-owned world-readable file exists.
+- Conclusion: the sibling-account angle adds no new route; L13's gate remains the only
+  entry and it stays kernel-closed. (The non-setuid levels 15/20 hint at different
+  mechanics above L13 but are unreachable without vortex14's password.)
