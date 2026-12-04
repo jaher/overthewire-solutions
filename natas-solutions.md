@@ -35,6 +35,8 @@ Verification rule used throughout: a password is accepted only if a request to
    curl -s -o /dev/null -w '%{http_code}\n' -u natas1:scfWG6qNEIdzqVyfRwEGXyNUfFZkZeQ7 http://natas1.natas.labs.overthewire.org/
    # 200
    ```
+- **Vulnerability class:** information disclosure in HTML comments (client-visible secrets).
+- **Transferable checklist:** (1) curl -s and READ the source — comments, hidden fields, and JS variables all count; (2) anything shipped to the browser is visible to the browser; (3) source maps, API responses, and error pages leak constantly.
 - **Password for natas1:** `scfWG6qNEIdzqVyfRwEGXyNUfFZkZeQ7`
 - **Verification:** fetched `http://natas1.natas.labs.overthewire.org/` with `natas1:<password>` and got the level-1 page (HTTP 200 with natas1 content), which also displays the same password in its wechall info.
 - **Recording:** `recordings/natas/L0.cast`
@@ -66,6 +68,8 @@ Verification rule used throughout: a password is accepted only if a request to
    ```
    The lesson: a client-side restriction is not a security control; the data is already in the response.
 5. **Verify.** `curl -u natas2:vsDOxoXyq3wckCP1ZmTZ71ngIA606odB http://natas2.natas.labs.overthewire.org/` → the level-2 page (HTTP 200).
+- **Vulnerability class:** client-side protection irrelevance (anti-right-click JS vs the raw wire).
+- **Transferable checklist:** (1) every client-side protection is a UI convenience — fetch the raw bytes and they vanish; (2) the same lesson covers JS obfuscation, CSS hiding, and DOM checks.
 - **Password for natas2:** `vsDOxoXyq3wckCP1ZmTZ71ngIA606odB`
 - **Verification:** fetched `http://natas2.natas.labs.overthewire.org/` with `natas2:<password>` → HTTP 200 with the level-2 page.
 - **Recording:** `recordings/natas/L1.cast`
@@ -103,6 +107,8 @@ Verification rule used throughout: a password is accepted only if a request to
    ```
    The target line is the `natas3:` entry.
 4. **Verify.** `curl -u natas3:K30JrSRHzjxq3paUQuwozY4MNvmNFyhI http://natas3.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** directory indexing (auto-index on a referenced asset directory).
+- **Transferable checklist:** (1) every referenced asset path is a directory to visit directly; (2) linked resources leak their parent directories; (3) the fix is `Options -Indexes`; the audit is fetching every referenced path without a filename.
 - **Password for natas3:** `K30JrSRHzjxq3paUQuwozY4MNvmNFyhI`
 - **Verification:** fetched `http://natas3.natas.labs.overthewire.org/` with `natas3:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L2.cast`
@@ -137,6 +143,8 @@ Verification rule used throughout: a password is accepted only if a request to
    natas4:JDrPnuZAKyl6MkiqQGFIddrqpvgOASth
    ```
 5. **Verify.** `curl -u natas4:JDrPnuZAKyl6MkiqQGFIddrqpvgOASth http://natas4.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** robots.txt as an attacker site map (disallow entries advertise real paths).
+- **Transferable checklist:** (1) robots.txt first on every site — the disallow list is a private-path inventory; (2) unlinked directories still resolve; (3) the same logic covers sitemap.xml, .git exposure, and backups: everything the site ships is public.
 - **Password for natas4:** `JDrPnuZAKyl6MkiqQGFIddrqpvgOASth`
 - **Verification:** `http://natas4.natas.labs.overthewire.org/` with `natas4:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L3.cast`
@@ -166,6 +174,8 @@ Verification rule used throughout: a password is accepted only if a request to
    ```
    The check is satisfied by a value we chose, so it is not an access control at all.
 4. **Verify.** `curl -u natas5:e4z2Noy3oqwPJUWzJH0dseN67Cn1sy2M http://natas5.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** header forgery (Referer-based access control).
+- **Transferable checklist:** (1) Referer, X-Forwarded-For, and custom headers are attacker-writable — never gate on them alone; (2) denial messages often ECHO the expected value — free recon; (3) the same class covers header-fed IP allowlists and host-header routing.
 - **Password for natas5:** `e4z2Noy3oqwPJUWzJH0dseN67Cn1sy2M`
 - **Verification:** `http://natas5.natas.labs.overthewire.org/` with `natas5:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L4.cast`
@@ -194,6 +204,8 @@ Verification rule used throughout: a password is accepted only if a request to
    ```
    Because the server stores no session state of its own, the value in our request *is* the truth as far as it is concerned.
 4. **Verify.** `curl -u natas6:7mhjtShJAcld2NYbKHEadnhEwRn2P8VT http://natas6.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** client-side session state (cookie flip).
+- **Transferable checklist:** (1) read the Set-Cookie headers first — booleans and role names in cookies are edit-in-place; (2) `curl -b` sends the edited cookie; no signing means no protection; (3) the same class covers unverified JWTs, base64 cookies, and role flags.
 - **Password for natas6:** `7mhjtShJAcld2NYbKHEadnhEwRn2P8VT`
 - **Verification:** `http://natas6.natas.labs.overthewire.org/` with `natas6:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L5.cast`
@@ -230,6 +242,8 @@ Verification rule used throughout: a password is accepted only if a request to
    Access granted. The password for natas7 is B1szg95UcTnrzwnF3i3TzYHlyYh8iBV0
    ```
 4. **Verify.** `curl -u natas7:B1szg95UcTnrzwnF3i3TzYHlyYh8iBV0 http://natas7.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** include-path disclosure (secret file inside the webroot).
+- **Transferable checklist:** (1) read the source for include/require paths — anything inside the docroot is fetchable; (2) dot-files get no protection from their dot; (3) the fix is storing secrets outside the docroot or in the environment.
 - **Password for natas7:** `B1szg95UcTnrzwnF3i3TzYHlyYh8iBV0`
 - **Verification:** `http://natas7.natas.labs.overthewire.org/` with `natas7:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L6.cast`
@@ -257,6 +271,8 @@ Verification rule used throughout: a password is accepted only if a request to
    ```
    The recording trims the surrounding `<br>`/comment markup with `sed` so the password stands alone.
 4. **Verify.** `curl -u natas8:ugXL95KQmUAJJj6bMezOlBNDyI9Imwkc http://natas8.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** local file inclusion (dynamic include of a user-controlled path).
+- **Transferable checklist:** (1) any dynamic include path is a file-read primitive over the server's readable tree; (2) the hint often names the target — read the source first; (3) PHP wrappers (`php://filter`) extend LFI to source disclosure.
 - **Password for natas8:** `ugXL95KQmUAJJj6bMezOlBNDyI9Imwkc`
 - **Verification:** `http://natas8.natas.labs.overthewire.org/` with `natas8:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L7.cast`
@@ -298,6 +314,8 @@ Verification rule used throughout: a password is accepted only if a request to
    Access granted. The password for natas9 is UdxmI27dTaXmnd1rxKQTfws6jihTdcQ9
    ```
 4. **Verify.** `curl -u natas9:UdxmI27dTaXmnd1rxKQTfws6jihTdcQ9 http://natas9.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** reversible encode chain (hex → XOR-fixed-key → base64).
+- **Transferable checklist:** (1) read the encode function and apply its inverse step by step in reverse order; (2) XOR with a fixed key self-inverts; (3) encode chains with known constants are decoders, not encryptors.
 - **Password for natas9:** `UdxmI27dTaXmnd1rxKQTfws6jihTdcQ9`
 - **Verification:** `http://natas9.natas.labs.overthewire.org/` with `natas9:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L8.cast`
@@ -330,6 +348,8 @@ Verification rule used throughout: a password is accepted only if a request to
    ```
    The `<pre>` block in the response contains the password (the recording strips the tags with `sed`).
 5. **Verify.** `curl -u natas10:EgjlkzB6E8LJyf2Obt4q7q4ewt5ZWSNv http://natas10.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** command injection (unfiltered interpolation into passthru).
+- **Transferable checklist:** (1) the interpolation point in the command string is the injection point; (2) semicolon first; when filtered, newline, backtick, and `$()` follow; (3) the fix is escapeshellarg or array-form exec — never string interpolation.
 - **Password for natas10:** `EgjlkzB6E8LJyf2Obt4q7q4ewt5ZWSNv`
 - **Verification:** `http://natas10.natas.labs.overthewire.org/` with `natas10:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L9.cast`
@@ -362,6 +382,8 @@ Verification rule used throughout: a password is accepted only if a request to
    ```
    The `<pre>` output has the password prefixed by the filename, because grep labels matches when given more than one file.
 5. **Verify.** `curl -u natas11:VUMQDmuITOEHzhviLE5V0VG9cPMQkyxd http://natas11.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** argument-position injection (separator-filtered, extra file argument to grep).
+- **Transferable checklist:** (1) when separators are filtered, become an ARGUMENT: extra file paths, patterns, flags; (2) read the command's grammar to find what an extra argument does; (3) the same bypass covers filtered SQL and LDAP injections.
 - **Password for natas11:** `VUMQDmuITOEHzhviLE5V0VG9cPMQkyxd`
 - **Verification:** `http://natas11.natas.labs.overthewire.org/` with `natas11:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L10.cast`
@@ -433,6 +455,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    ```
    The server decrypts, sees `showpassword=yes`, and prints the next password.
 6. **Verify.** `curl -u natas12:EAGkE8uzFTxeoTT2mMst9Xy7PX6guEng http://natas12.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** XOR known-plaintext key recovery (repeating key from a default-value crib).
+- **Transferable checklist:** (1) known plaintext against ciphertext yields the keystream directly — repeating keys repeat in it visibly; (2) the default value of any field is free known plaintext — read the source for defaults; (3) re-encrypt with the recovered key: the cipher's own function becomes the forge.
 - **Password for natas12:** `EAGkE8uzFTxeoTT2mMst9Xy7PX6guEng`
 - **Verification:** `http://natas12.natas.labs.overthewire.org/` with `natas12:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L11.cast`
@@ -471,6 +495,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    curl -s -u natas12:<pw> "http://natas12.natas.labs.overthewire.org/$P"
    ```
 5. **Verify.** `curl -u natas13:g8ba0olAzaSJuyS4gnmbdVVigAICLG1k http://natas13.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** extension-controlled upload (client-chosen filename decides the served type).
+- **Transferable checklist:** (1) the filename the client sends decides the served type unless the server renames — test with .php first; (2) the response often echoes the stored path; (3) the fix is server-generated names plus extension allowlists.
 - **Password for natas13:** `g8ba0olAzaSJuyS4gnmbdVVigAICLG1k`
 - **Verification:** `http://natas13.natas.labs.overthewire.org/` with `natas13:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L12.cast`
@@ -514,6 +540,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    curl -s -u natas13:<pw> "http://natas13.natas.labs.overthewire.org/$P"
    ```
 6. **Verify.** `curl -u natas14:A0xXu2x9FW8rb8OSQ4ei6n5VBbLUz8h8 http://natas14.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** magic-byte spoofing (polyglot GIF+PHP upload).
+- **Transferable checklist:** (1) content sniffing validates the header, not the file — prepend the magic, keep the payload; (2) the handler decides execution, not the sniffer: the .php extension is still required; (3) the same polyglot trick covers image, PDF, and ZIP carriers.
 - **Password for natas14:** `A0xXu2x9FW8rb8OSQ4ei6n5VBbLUz8h8`
 - **Verification:** `http://natas14.natas.labs.overthewire.org/` with `natas14:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L13.cast`
@@ -546,6 +574,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    ```
    The response prints the "successful login" message and the natas15 password.
 4. **Verify.** `curl -u natas15:GB6USCJYJjwLyYhZUNkE1NwDueiTow6g http://natas15.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** classic SQL injection (quote-break, OR 1=1, comment).
+- **Transferable checklist:** (1) concatenate-then-query is injectable — find the quote pattern in the source; (2) quote-close plus OR-1-equals-1 plus comment is the universal first payload; (3) the fix is parameterized queries.
 - **Password for natas15:** `GB6USCJYJjwLyYhZUNkE1NwDueiTow6g`
 - **Verification:** `http://natas15.natas.labs.overthewire.org/` with `natas15:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L14.cast`
@@ -630,6 +660,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    The script prints the password as it grows, so a failure at any position is visible immediately. (The `if lo == 32: break` stops when the next position is NUL/space — i.e. past the end of the password.)
 5. **Recovered password:** `Xm6XEeRN3zsGjRDqBPmuqAVV65k7e3Gb`.
 6. **Verify.** `curl -u natas16:Xm6XEeRN3zsGjRDqBPmuqAVV65k7e3Gb http://natas16.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** boolean blind SQL injection (LIKE-prefix character extraction).
+- **Transferable checklist:** (1) map the oracle: what distinguishes a true answer on the wire; (2) LIKE-prefix patterns extract strings one character per query — charset-first pruning halves the work; (3) the same inference shape covers timing, error, and size oracles.
 - **Password for natas16:** `Xm6XEeRN3zsGjRDqBPmuqAVV65k7e3Gb`
 - **Verification:** `http://natas16.natas.labs.overthewire.org/` with `natas16:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L15.cast`
@@ -707,6 +739,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    It also checks `^<prefix>$` after each character, which detects the end of the password without assuming a length.
 5. **Recovered password:** `KLdAM3VZux8o6TbkbhuaG5KtYjI77tfx`.
 6. **Verify.** `curl -u natas17:KLdAM3VZux8o6TbkbhuaG5KtYjI77tfx http://natas17.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** filtered shell injection with output as the oracle (grep multi-file argument injection).
+- **Transferable checklist:** (1) separators filtered means argument-position injection — the command's grammar decides what an extra argument does; (2) grep with multiple files is a read primitive; the page's output is the exfil channel; (3) character-by-character extraction converts any noisy oracle into a clean read.
 - **Password for natas17:** `KLdAM3VZux8o6TbkbhuaG5KtYjI77tfx`
 - **Verification:** `http://natas17.natas.labs.overthewire.org/` with `natas17:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L16.cast`
@@ -790,6 +824,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    curl -s -o /dev/null -w '%{http_code}\n' -u natas18:fDGn2A6Gsc0BUp3bZw0RNXpg0PZt40op http://natas18.natas.labs.overthewire.org/
    # 200
    ```
+- **Vulnerability class:** time-based blind SQL injection (SLEEP-gated conditions, latency as the channel).
+- **Transferable checklist:** (1) establish the baseline latency before trusting any delta; (2) SLEEP-gated conditions turn booleans into seconds; (3) the same channel covers command injection with no output and any true-false state the server computes.
 - **Password for natas18:** `fDGn2A6Gsc0BUp3bZw0RNXpg0PZt40op`
 - **Verification:** `http://natas18.natas.labs.overthewire.org/` with `natas18:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L17.cast`
@@ -833,6 +869,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    Password: qvwtMqAcVSBlf7HE3sw9pljhqqPF9MMT
    ```
 3. **Verify.** `curl -u natas19:<pw> http://natas19.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** small-keyspace session-ID enumeration (sequential integer tokens).
+- **Transferable checklist:** (1) read the token's generation logic — sequential, timestamp, and low-entropy IDs are enumerable; (2) walk the keyspace with a marker predicate; (3) the fix is CSPRNG session IDs: collect two tokens and measure their distance.
 - **Password for natas19:** `qvwtMqAcVSBlf7HE3sw9pljhqqPF9MMT`
 - **Verification:** `http://natas19.natas.labs.overthewire.org/` with `natas19:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L18.cast`
@@ -878,6 +916,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    Password: slOKYGsjlJhaqKliGvrgWAzln0JyrWao
    ```
 3. **Verify.** `curl -u natas20:<pw> http://natas20.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** predictable token format (hex-encoded plaintext session blobs).
+- **Transferable checklist:** (1) collect tokens and decode them in every base — structure defeats entropy; (2) forge with the discovered format and the target identity; (3) the same recovery covers base64 session blobs and unsigned JWTs.
 - **Password for natas20:** `slOKYGsjlJhaqKliGvrgWAzln0JyrWao`
 - **Verification:** `http://natas20.natas.labs.overthewire.org/` with `natas20:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L19.cast`
@@ -915,6 +955,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    Password: 7meHZ1l2zPoK2v1qfTUxq4Ydfja4UlmU
    ```
 4. **Verify.** `curl -u natas21:<pw> http://natas21.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** session-store record injection (newline in a client-controlled field forges a variable line).
+- **Transferable checklist:** (1) find the serialization format in the source — any client-controlled field becomes a delimiter carrier; (2) newline is the classic; the same shape covers comma-split, tab-split, and header-fold injections; (3) the fix is encoding delimiters in field values.
 - **Password for natas21:** `7meHZ1l2zPoK2v1qfTUxq4Ydfja4UlmU`
 - **Verification:** `http://natas21.natas.labs.overthewire.org/` with `natas21:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L20.cast`
@@ -956,6 +998,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    Password: 964laB0r7TuDqJj5b3HFtwsQoc0GhjBF
    ```
 4. **Verify.** `curl -u natas22:<pw> http://natas22.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** cross-application session trust (the weakest session writer defines the trust).
+- **Transferable checklist:** (1) inventory every page on the host that writes session state; (2) the same session ID carries the forged variable across applications; (3) the fix is per-application session isolation.
 - **Password for natas22:** `964laB0r7TuDqJj5b3HFtwsQoc0GhjBF`
 - **Verification:** `http://natas22.natas.labs.overthewire.org/` with `natas22:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L21.cast`
@@ -979,6 +1023,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    # Password: CH1OBxJy8uAxMM15Nx6VXSMwcJbBbnS5
    ```
 3. **Verify.** `curl -u natas23:<pw> http://natas23.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** redirect-hidden response (3xx body carries the secret).
+- **Transferable checklist:** (1) 3xx bodies still carry content — fetch with redirect-following OFF; (2) the source is still the map: read what runs before the redirect; (3) the same class covers login flows leaking on the pre-redirect response.
 - **Password for natas23:** `CH1OBxJy8uAxMM15Nx6VXSMwcJbBbnS5`
 - **Verification:** `http://natas23.natas.labs.overthewire.org/` with `natas23:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L22.cast`
@@ -1010,6 +1056,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    ```
    The recording shows all three responses side by side, which makes the rule visible.
 4. **Verify.** `curl -u natas24:<pw> http://natas24.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** PHP type juggling (string containment plus numeric less-than on one value).
+- **Transferable checklist:** (1) mixed comparison types on the same value always have a satisfying intersection; (2) PHP's leading-number coercion is the lever — a leading zero makes anything compare as zero; (3) the same juggling covers loose hash comparisons and array-string confusions.
 - **Password for natas24:** `shlL4BvOtawNCd81dwdKRHFzmTEjYYQX`
 - **Verification:** `http://natas24.natas.labs.overthewire.org/` with `natas24:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L23.cast`
@@ -1038,6 +1086,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    ```
    The warning is visible in the response — it is the proof that the argument was an array, and the credentials appear in the same response.
 4. **Verify.** `curl -u natas25:<pw> http://natas25.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** strcmp array type-confusion (NULL return treated as equal).
+- **Transferable checklist:** (1) every comparison function has a type it mishandles — arrays are the classic in PHP; (2) the bracket parameter syntax sends arrays through any form parser; (3) the same class covers in_array, switch, and hash comparisons of the same vintage.
 - **Password for natas25:** `UJEF5OAHF1eW3lqkpdCDM7ow4syzh4oo`
 - **Verification:** `http://natas25.natas.labs.overthewire.org/` with `natas25:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L24.cast`
@@ -1080,6 +1130,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    ```
    The `str_replace` removed `../` at offset 2 of `....//`, leaving `../logs/...`: the include resolved to our log, PHP executed the payload, and `var_dump` printed the contents of the natas26 password file.
 5. **Verify.** `curl -u natas26:<pw> http://natas26.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** log-poisoned local file inclusion (attacker bytes in the User-Agent, include of the log).
+- **Transferable checklist:** (1) headers reach the logs raw — the User-Agent is the free PHP dropper; (2) the include filter blocks some traversal but the log path itself is reachable; (3) the same poisoning covers session files, uploaded avatars, and mail spools: write-then-include.
 - **Password for natas26:** `3CApdpjqI4UYPxY8mHQWUdFPGH9BoUTT`
 - **Verification:** `http://natas26.natas.labs.overthewire.org/` with `natas26:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L25.cast`
@@ -1153,6 +1205,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    # mj2mBEPWycXTTg5BXYT7UPXgXHx5hjvV
    ```
 6. **Verify.** `curl -u natas27:<pw> http://natas27.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** PHP object injection (forged serialized object, destructor as the sink).
+- **Transferable checklist:** (1) read every magic method (__destruct, __wakeup, __toString) for sinks reachable from object fields; (2) forge the serialized payload with the fields the sink uses — the class name must exist; (3) the same class covers Java readObject, Python pickle, and .NET serialization.
 - **Password for natas27:** `mj2mBEPWycXTTg5BXYT7UPXgXHx5hjvV`
 - **Verification:** `http://natas27.natas.labs.overthewire.org/` with `natas27:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L26.cast`
@@ -1203,6 +1257,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    ```
    `validUser` found our row (trailing-space match), `checkCredentials` accepted our empty password, and `dumpData(trim(...))` selected the real `natas28` row and printed its password.
 4. **Verify.** `curl -u natas28:<pw> http://natas28.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** truncation-based username collision (silent storage truncation vs lookup).
+- **Transferable checklist:** (1) compare storage limits against validation limits — silent truncation is the vulnerability; (2) register the long form, authenticate as the short form; (3) the same confusion covers email-alias normalization and Unicode case-folding collisions.
 - **Password for natas28:** `Hy5wZLfVml7jnGmuvfbilRTUUkk29Dv3`
 - **Verification:** `http://natas28.natas.labs.overthewire.org/` with `natas28:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L27.cast`
@@ -1286,6 +1342,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    Requesting `search.php/?query=<b64(spliced)>` returns `<li>1</li>` — proof that our SQL executed.
 6. **Exfiltrate.** Same splice with ` UNION SELECT password FROM users-- ` returns `<li>hwgoYUiGWoSZAqphtCAZf7u1jS16KEah</li>`.
 7. **Verify.** `curl -u natas29:<pw> http://natas29.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** ECB block cut-and-paste (block independence + an encryption oracle).
+- **Transferable checklist:** (1) identical plaintext blocks produce identical ciphertext blocks — visible and movable; (2) the oracle is any encrypt endpoint that returns ciphertext; (3) pad the injection to block boundaries before splicing; (4) the same attack covers ECB-encrypted cookies, tokens, and query bags.
 - **Password for natas29:** `hwgoYUiGWoSZAqphtCAZf7u1jS16KEah`
 - **Verification:** `http://natas29.natas.labs.overthewire.org/` with `natas29:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L28.cast`
@@ -1318,6 +1376,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
 3. **Prove code execution.** `?file=|id;` → `uid=30029(natas29)`, and `?file=|ls;` lists the directory.
 4. **Bypass the filter.** `?file=|cat /etc/n?tas_webpass/n?tas30;` prints `frO4U4zCfVJXq2zG5HSVNjA46nQGzoqF` (the glob `n?tas` passes the `/natas/` check).
 5. **Verify.** `curl -u natas30:<pw> http://natas30.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** Perl two-arg open injection (newline splits the shell command).
+- **Transferable checklist:** (1) two-arg open treats trailing pipes and embedded shell grammar as commands; (2) read the leaked source first — the interpolation point defines the injection; (3) the fix is three-arg open with no interpolation.
 - **Password for natas30:** `frO4U4zCfVJXq2zG5HSVNjA46nQGzoqF`
 - **Verification:** `http://natas30.natas.labs.overthewire.org/` with `natas30:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L29.cast`
@@ -1347,6 +1407,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    ```
    `quote('1 OR 1=1', 4)` returns the value unquoted (SQL_INTEGER), so the SQL runs `password =1 OR 1=1`.
 4. **Verify.** `curl -u natas31:<pw> http://natas31.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** Perl list-context param() injection (duplicate parameters change the interpolated grammar).
+- **Transferable checklist:** (1) read the framework's param handling, not just the SQL — list context, auto-vivification, and coercion all change the grammar; (2) duplicate parameters are the probe; (3) the same class covers str-replace order bugs and to_s coercions.
 - **Password for natas31:** `aQzrirxwd2Wiaoq8HnSjcc8IUWlxdd1z`
 - **Verification:** `http://natas31.natas.labs.overthewire.org/` with `natas31:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L30.cast`
@@ -1380,6 +1442,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    # Rc3837d6qd3KoW0R2IgKssMXRX06btgY
    ```
 4. **Verify.** `curl -u natas32:<pw> http://natas32.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** parser dialect fingerprinting (CSV quoting semantics probed via the rendered table).
+- **Transferable checklist:** (1) probe the parser with each quoting shape before crafting payloads; (2) the rendered output IS the parse result — read it as the oracle; (3) the same method applies to XML, YAML, and any structured upload.
 - **Password for natas32:** `Rc3837d6qd3KoW0R2IgKssMXRX06btgY`
 - **Verification:** `http://natas32.natas.labs.overthewire.org/` with `natas32:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L31.cast`
@@ -1404,6 +1468,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
 3. **Inspect the target.** `?/bin/ls -la /var/www/natas/natas32/getpassword #|` → `-rwsrwx--- 1 root natas32` — a setuid-root binary that natas32 may execute.
 4. **Execute it.** `?/var/www/natas/natas32/getpassword #|` → `kmIpGpPfpBF529wy1C8FGb9ZSO7fTlKL`.
 5. **Verify.** `curl -u natas33:<pw> http://natas33.natas.labs.overthewire.org/` → HTTP 200.
+- **Vulnerability class:** multi-channel upload injection (filename channel when content is hardened).
+- **Transferable checklist:** (1) enumerate every upload channel: filename, MIME type, header fields, content; (2) when the content parser is hardened, the metadata channels usually are not; (3) the same enumeration applies to every structured-upload API.
 - **Password for natas33:** `kmIpGpPfpBF529wy1C8FGb9ZSO7fTlKL`
 - **Verification:** `http://natas33.natas.labs.overthewire.org/` with `natas33:<password>` → HTTP 200.
 - **Recording:** `recordings/natas/L32.cast`
@@ -1476,6 +1542,8 @@ _Transcript note:_ this helper is typed stage by stage into `vim` in the level t
    ```
    The second line is our injected object's destructor firing; the payload printed the password.
 6. **Verify.** `curl -u natas34:<pw> http://natas34.natas.labs.overthewire.org/` → HTTP 200; the page says "Congratulations! You have reached the end... for now."
+- **Vulnerability class:** PHAR deserialization (file functions unserialize phar metadata implicitly).
+- **Transferable checklist:** (1) any file function on a phar path unserializes its metadata — no explicit unserialize required; (2) the payload class must exist in the running code — read the source for reachable magic methods; (3) the fix is disabling the phar wrapper or never passing user paths to file functions; (4) the same class covers any implicit deserialization trigger.
 - **Password for natas34:** `cT3LVC2sd5RtaRHdAE2xr16nYGuArbbK`
 - **Verification:** `http://natas34.natas.labs.overthewire.org/` with `natas34:<password>` → HTTP 200 ("You have reached the end").
 - **Recording:** `recordings/natas/L33.cast`
