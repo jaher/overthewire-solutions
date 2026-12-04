@@ -25,6 +25,15 @@
      "step": -1
     }
    ],
+   "text": "Before the code: what class of problem is this? Vortex level zero is a PROTOCOL FLUENCY exercise - the exploit class is 'speak the service's exact wire format'. There is no memory corruption here; the skill being taught is reading a spec (four uint32s, host byte order), predicting the on-the-wire bytes, and handling streaming TCP correctly - reading in a loop until you have all sixteen bytes, because one recv() call has no guarantee of returning everything. Every later Vortex level builds on this discipline: know exactly what bytes the target expects, and verify what you actually got."
+  },
+  {
+   "lines": [
+    {
+     "role": "goal",
+     "step": -1
+    }
+   ],
    "text": "The official description says the service sends four unsigned integers in host byte order, you add them up and send the sum back, and the reply contains the username and password for vortex one."
   },
   {
@@ -73,7 +82,7 @@
      "step": 2
     }
    ],
-   "text": "Then main: the declarations — a descriptor and counter, a sockaddr_in, a sixteen byte buffer, a two hundred fifty six byte reply buffer, four unsigned integers and a sum, a byte count — and then the TCP socket, created with socket, stream, zero, with an error check."
+   "text": "Then main: the declarations \u2014 a descriptor and counter, a sockaddr_in, a sixteen byte buffer, a two hundred fifty six byte reply buffer, four unsigned integers and a sum, a byte count \u2014 and then the TCP socket, created with socket, stream, zero, with an error check."
   },
   {
    "lines": [
@@ -197,6 +206,25 @@
     }
    ],
    "text": "The service prints the vortex one username and password, and the level is solved."
+  },
+  {
+   "lines": [
+    {
+     "from": 3,
+     "role": "out",
+     "step": 8,
+     "to": 3
+    },
+    {
+     "role": "pw",
+     "step": -1
+    },
+    {
+     "step": 9,
+     "role": "cmd"
+    }
+   ],
+   "text": "The transferable checklist from this level: one - read the spec and pin the byte order before writing a line of code; two - never assume a single recv() delivers the whole message, loop until the expected byte count; three - use a receive buffer large enough for the reply, not for the request; four - prefer name-resolution (gethostbyname) over literal-address parsers when the input is a hostname; and five - let the compiler catch missing headers early. This is the base routine every network-service level reuses."
   }
  ]
 }

@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The goal is the vortex3 password. The binary, /vortex/vortex2, is setuid vortex3, and all it does is exec tar with a fixed option bundle and up to three of our arguments — so tar runs as vortex3 and can read the password file.",
+   "text": "The goal is the vortex3 password. The binary, /vortex/vortex2, is setuid vortex3, and all it does is exec tar with a fixed option bundle and up to three of our arguments \u2014 so tar runs as vortex3 and can read the password file.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,16 @@
    ]
   },
   {
-   "text": "The plan: make tar archive the password file itself. Tar does not follow symlinks by default, but we control two of its arguments, and one of them can be an option — dash h, dereference — which turns the following into a plain option.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ],
+   "text": "The class here is ARGUMENT INJECTION into a privileged helper: a setuid binary shells out to tar with a mostly fixed command line but lets the environment or argv steer part of it. The concept: privilege boundaries are only as strong as the child program's argument parsing - if you can make the privileged tar treat the password file as an INPUT (with a path you can read the archive from, or an archive you can read back), the setuid check on the binary itself never mattered. Tar's own protections (not following symlinks on creation, refusing to archive above the working directory with -C games) are the actual fence, and every trick in this level is about finding the seam between tar's rules and the fixed wrapper."
+  },
+  {
+   "text": "The plan: make tar archive the password file itself. Tar does not follow symlinks by default, but we control two of its arguments, and one of them can be an option \u2014 dash h, dereference \u2014 which turns the following into a plain option.",
    "lines": [
     {
      "step": -1,
@@ -28,7 +37,7 @@
    ]
   },
   {
-   "text": "I log in as vortex2 and check the pieces: id shows five thousand two, the password file vortex3 is readable only by vortex3, and /vortex/vortex2 is setuid vortex3 with the vortex2 group — we may execute it.",
+   "text": "I log in as vortex2 and check the pieces: id shows five thousand two, the password file vortex3 is readable only by vortex3, and /vortex/vortex2 is setuid vortex3 with the vortex2 group \u2014 we may execute it.",
    "lines": [
     {
      "step": 0,
@@ -46,7 +55,7 @@
    ]
   },
   {
-   "text": "The file command confirms it: setuid ELF thirty two bit, not stripped. Running the binary bare, tar answers that it cowardly refuses to create an empty archive — so the wrapper really is tar, with our arguments appended after its own.",
+   "text": "The file command confirms it: setuid ELF thirty two bit, not stripped. Running the binary bare, tar answers that it cowardly refuses to create an empty archive \u2014 so the wrapper really is tar, with our arguments appended after its own.",
    "lines": [
     {
      "step": 2,
@@ -59,7 +68,7 @@
    ]
   },
   {
-   "text": "I disassemble main: it builds an argv array whose first three slots are fixed addresses in rodata — the tar path, an option bundle, and the archive name — then copies argv one, two and three of the wrapper into the next three slots, and calls execv. No shell, no environment tricks: the injection surface is exactly those three argument slots.",
+   "text": "I disassemble main: it builds an argv array whose first three slots are fixed addresses in rodata \u2014 the tar path, an option bundle, and the archive name \u2014 then copies argv one, two and three of the wrapper into the next three slots, and calls execv. No shell, no environment tricks: the injection surface is exactly those three argument slots.",
    "lines": [
     {
      "step": 4,
@@ -68,7 +77,7 @@
    ]
   },
   {
-   "text": "The rodata dump names them: slash bin slash tar, the bundle c f — old-style create plus file — and the archive path slash tmp slash ownership dot dollar dollar dot tar, a literal name with dollar signs that no shell ever expands. Only two of our arguments survive, because the third slot has to stay null to terminate the array.",
+   "text": "The rodata dump names them: slash bin slash tar, the bundle c f \u2014 old-style create plus file \u2014 and the archive path slash tmp slash ownership dot dollar dollar dot tar, a literal name with dollar signs that no shell ever expands. Only two of our arguments survive, because the third slot has to stay null to terminate the array.",
    "lines": [
     {
      "step": 5,
@@ -77,7 +86,7 @@
    ]
   },
   {
-   "text": "The archive from an earlier run is right where the constant says: owner vortex3, group vortex2 — group writable, and group vortex2 is us.",
+   "text": "The archive from an earlier run is right where the constant says: owner vortex3, group vortex2 \u2014 group writable, and group vortex2 is us.",
    "lines": [
     {
      "step": 6,
@@ -86,7 +95,7 @@
    ]
   },
   {
-   "text": "I set up a scratch directory with a dummy file, then probe whether injected options survive: I pass use-compress-program with an id redirect as the first argument. Tar accepts it and runs it — but the output shows uid five thousand two only: modern tar drops the setuid euid before spawning helper programs. Option injection works; privilege through it does not.",
+   "text": "I set up a scratch directory with a dummy file, then probe whether injected options survive: I pass use-compress-program with an id redirect as the first argument. Tar accepts it and runs it \u2014 but the output shows uid five thousand two only: modern tar drops the setuid euid before spawning helper programs. Option injection works; privilege through it does not.",
    "lines": [
     {
      "step": 7,
@@ -108,7 +117,7 @@
    ]
   },
   {
-   "text": "First try: run the wrapper on the link and list the archive. The listing shows the entry stored as a symlink — tar archived the link, not the target, and a symlink as vortex2 in an archive read back by vortex2 reads nothing.",
+   "text": "First try: run the wrapper on the link and list the archive. The listing shows the entry stored as a symlink \u2014 tar archived the link, not the target, and a symlink as vortex2 in an archive read back by vortex2 reads nothing.",
    "lines": [
     {
      "step": 10,
@@ -122,7 +131,7 @@
    ]
   },
   {
-   "text": "Second try: inject dash h — tar's dereference option — as the first argument, with the link second. Now the listing shows a regular file, minus r minus minus minus dash dash dash, owner vortex3, ten bytes: tar, running as vortex3, read the password file and stored its contents in the archive.",
+   "text": "Second try: inject dash h \u2014 tar's dereference option \u2014 as the first argument, with the link second. Now the listing shows a regular file, minus r minus minus minus dash dash dash, owner vortex3, ten bytes: tar, running as vortex3, read the password file and stored its contents in the archive.",
    "lines": [
     {
      "step": 11,
@@ -161,6 +170,15 @@
      "role": "cmd"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 13,
+     "role": "cmd"
+    }
+   ],
+   "text": "The transferable checklist: one - dump the exact command line the setuid wrapper builds (strings, ltrace, or the disassembly of the exec call) and mark which parts you control; two - read the child tool's man page for the options that change WHAT gets read versus what gets written (C, f, -r); three - remember tar's hard rules: no symlink following on create, no archive-content writes, creation order = argument order; four - test one rule-bending idea at a time so a failure names the exact rule that blocked it; five - the archive you cannot list you can still extract: reading and writing are different permissions. Any setuid wrapper around an archiver, editor, or file tool falls to this same audit."
   }
  ]
 }

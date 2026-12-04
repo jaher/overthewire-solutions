@@ -19,6 +19,15 @@
    ]
   },
   {
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ],
+   "text": "The class here is OFFLINE CRACKING of a weakly-salted hash: the program compares an MD5 you can obtain against a password you must recover. The concept to learn before touching the cracker: MD5 is a one-way function, but the search space of human-chosen passwords is tiny compared to its output space, so the real defense is secrecy of the hash plus salt - and this level's hash has none, with the comparison target leaked by the level itself. When you hold hash = MD5(secret) and the secret is a wargame password, the attack is a dictionary/wordlist run, not cryptanalysis: the win comes from enumerating candidates faster than trying them by hand."
+  },
+  {
    "text": "The gate is the exact password, and the target hash is the MD5 of the password itself, so the solve is a preimage crack.",
    "lines": [
     {
@@ -233,6 +242,15 @@
      "role": "cmd"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 21,
+     "role": "cmd"
+    }
+   ],
+   "text": "The transferable checklist: one - get the target hash bytes exactly (endianness and length) before writing a cracker; two - replicate the hash function the binary uses, not the one you assume (glibc's md5 implementation, not OpenSSL's, produces the same digest but the binary's byte order for comparison matters); three - drive candidates from the biggest plausible wordlist and hash in bulk, comparing in memory, one write per hit; four - if a prompt-eating read steals your input, feed every prompt in the driver explicitly; five - re-verify a found password against the binary itself before logging into the next level. This routine cracks any unsalted-MD5 gate whose target bytes you can read."
   }
  ]
 }

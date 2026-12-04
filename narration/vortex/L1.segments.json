@@ -19,6 +19,15 @@
    ]
   },
   {
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ],
+   "text": "The class of bug here is ENVIRONMENT-STATE MANIPULATION without memory corruption: the program keeps a cursor in static memory that advances one byte per read, and its shell trigger compares only the TOP byte of that cursor against 0xca. The concept being taught: when a program's state machine has an unchecked boundary - here, an integer that can wrap or walk into its own high byte - you can steer it with pure input volume. No overflow, no format string: just feed the state machine until the field you need sits where the check looks."
+  },
+  {
    "text": "The trick is two hundred sixty one backslashes to walk the cursor down to its own top byte, then four raw 0xca bytes through a pipe, because the keyboard hook refuses every byte at or above 0xc0.",
    "lines": [
     {
@@ -139,7 +148,7 @@
    ]
   },
   {
-   "text": "First I probe the hook through a pipe: three 0xbf bytes, then 0xc0 and 0xca, and the program just runs to All done — the bytes arrive, but with the cursor still at buf plus 0x100 nothing fires.",
+   "text": "First I probe the hook through a pipe: three 0xbf bytes, then 0xc0 and 0xca, and the program just runs to All done \u2014 the bytes arrive, but with the cursor still at buf plus 0x100 nothing fires.",
    "lines": [
     {
      "step": 3,
@@ -153,7 +162,7 @@
    ]
   },
   {
-   "text": "I check what the printf escapes actually emit, and od shows only three bytes and a newline — the escape route cannot build the payload.",
+   "text": "I check what the printf escapes actually emit, and od shows only three bytes and a newline \u2014 the escape route cannot build the payload.",
    "lines": [
     {
      "step": 4,
@@ -281,6 +290,24 @@
      "role": "pw"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 9,
+     "role": "out",
+     "from": 1
+    },
+    {
+     "step": 10,
+     "role": "cmd"
+    },
+    {
+     "step": -1,
+     "role": "pw"
+    }
+   ],
+   "text": "The transferable checklist: one - find the state variable the program trusts (here the read cursor) and learn exactly how it advances; two - look for comparisons that touch only PART of the variable (top byte, low byte) - partial checks are steering handles; three - count the input needed to walk the state onto the checked boundary (261 backslashes, one cursor step each); four - when a tty layer filters your payload bytes, switch the delivery channel (a pipe bypasses the keyboard hook); five - re-read the trigger condition in disassembly before crafting input, never from memory. Any byte-at-a-time state machine with a partial check falls to this routine."
   }
  ]
 }
