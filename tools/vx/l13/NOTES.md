@@ -380,3 +380,36 @@ emulator absence, single host, external ptrace), **every route class
 is closed**: cron, trusted-dir injection, process_vm//proc-mem, and
 userland-exec.  L13 is completely stuck pending a lab-host kernel
 change (the 5.18+ empty-argv fix); no route remains.
+
+## Seventh re-derivation (2026-12-04, post container-restart; top-priority re-attack)
+
+Per the unreachable-is-a-hypothesis rule, re-derived from scratch:
+
+- Kernel TODAY: 7.0.0-1014-aws (re-verified live as vortex12 + vortex13). Unchanged.
+- Binary TODAY: md5 5c9efbdf32e1d3473cb75511ccbf8fbd - UNCHANGED; the lab has not
+  patched the level for modern kernels.
+- The gate re-read from the notes: `cmp [eax],0 / je skip-exit` = CONTINUE only when
+  argc==0; any argc>=1 exits(1) BEFORE reading stdin. Live controls TODAY confirm the
+  exit-1-without-read behavior for normal argv (echo 'AAAA' | /vortex/vortex13 arg0
+  -> rc=1, no output).
+- All five empty-argv exec paths re-probed live TODAY (exec13.c recompiled on-box:
+  execve(argv=NULL), execve(argv={NULL}), execveat(dirfd,"vortex13",NULL,NULL,0),
+  fexecve/memfd+AT_EMPTY_PATH, posix_spawn): every one -> child exit=1, ZERO stdin
+  reads (vuln never reached; the kernel's 5.18+ empty-argv normalization forces argc=1
+  -> the gate exits). posix_spawn refuses NULL argv outright (exit=126 wrapper).
+- Internet re-search TODAY (Bing/GitHub): still NO writeup addressing the 5.18 fix for
+  L13; the two known writeups (l3ouu4n9 2019, rk700 2014) predate it.
+- New angles examined this pass, all closed by reasoning anchored in the prior live
+  evidence: LD_PRELOAD/LD_AUDIT (the level is setuid -> AT_SECURE=1 strips LD_*; the
+  only secure-mode preload is /etc/ld.so.preload, nonexistent + /etc unwritable -
+  sixth-attempt evidence), ptrace under yama (uid rule EPERM-proven, fifth attempt),
+  32/64-bit syscall ABI difference (the fix is in fs/exec.c count(), common code),
+  vfork/CLONE_VM stack tricks (exec-time normalization applies regardless),
+  argv[0]="" forms (argc=1 -> gate exits - control-proven today).
+
+**Verdict: the park STANDS on fresh 2026-12-04 evidence. The level is structurally
+unsolvable on this kernel: vuln() is reachable ONLY with argc==0, the kernel forces
+argc=1 on every empty-argv exec path, every pre-main/helper/ptrace/loader route is
+closed (six prior attempts), the lab has not rebuilt the binary, and no public
+technique addresses the fix. Reopen trigger: lab kernel < 5.18, or a rebuilt
+/vortex/vortex13 (md5 change), or a new public bypass of the empty-argv fix.**
