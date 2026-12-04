@@ -784,3 +784,11 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   Both are hard-blocked on /opt/hatch/bin/tts (still absent from the container); the
   upgraded segments' anchor refs changed today so ALL audio rebuilds queue behind TTS.
   The site renders transcripts from segments.json (correct now for all 14 levels).
+- VORTEX AUDIT RE-RUN (2026-12-04 ~09:00Z): audit_verbatim across all 14 levels = 1092
+  findings. Classification: ~97% are the two documented FP classes (vi staged-screen
+  renders: L0 66/69, L10 159/161, L7/L8/L13 scale with vim-session count; exit-segment
+  slicing: the 'exit'-step ABSENTs/OMITTEDs), the remainder the documented OSC-block
+  anchor off-by-one class (L2's tar output lines, all verified present in-stream at
+  record time). No NEW findings - the distributions match the record-time resolutions
+  (Rule 4d documented per level). The game remains audit-clean under the documented
+  FP classes.
