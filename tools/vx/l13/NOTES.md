@@ -506,3 +506,14 @@ pointer-shape distinction exists (matches the argc13 probe: all six variants -> 
 kernel_execve() (kernel threads) now rejects argc==0 with -EINVAL. bprm_stack_limits()
 accounts for the extra string. There is NO exec variant that escapes the fix, and no
 kernel-side argc==0 either. Angle 2 closed at source level.
+
+## Thirteenth cycle (2026-12-04 ~15:20Z, supervisor angle 4): full-box goal sweep
+
+As vortex13: getcap -r / finds only stock helpers (ping/mtr cap_net_raw; snap-confine
+cap set; gst-ptp-helper cap_net*) - snapd is 2.77.1+ubuntu26.04.2 (current, no known
+public LPE CVE for this series). /var/backups holds only dpkg/apt state (no pass
+material). No web roots readable (/srv/www, /var/www empty for us). Unix sockets:
+/run/supervisor.sock is srwx------ root:root (unconnectable for us); snapd/dbus sockets
+similarly root-scoped. The only 'vortex14' strings on the readable FS are the account
+databases (passwd/group/subuid/subgid). No nfs/docker mounts. NO route to the vortex14
+secret outside the level binary. Angle 4 closed with fresh sweep evidence.
