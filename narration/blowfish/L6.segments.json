@@ -10,115 +10,97 @@
    ]
   },
   {
-   "text": "The goal is the level7 password from /levels/level6: a badfunc with an overflow the source still shows, but this build needs a jmp esp trampoline instead of a fixed address.",
+   "text": "The goal is the level7 password through a jmp-esp pivot. The class is register-pivot exploitation: the overflow's saved return address is replaced not with a stack address but with the address of a jmp-esp instruction in libc - and esp at ret time points into the payload, so the jump lands the instruction pointer in the shellcode that follows. The concept in plain terms: a stack-address return needs a sweep; a jmp-esp return is position-independent - the instruction itself finds the stack wherever it is.",
    "lines": [
     {
-     "step": 0,
-     "role": "cmd"
-    },
+     "step": -1,
+     "role": "goal"
+    }
+   ]
+  },
+  {
+   "text": "The source read: two strcpy calls in badfunc with length guards on the FIRST argument only - the second strcpy's guard allows three times the buffer size, the intentional hole. The pivot-finder script in vi scans the libc image for the jmp-esp opcode bytes (ff e4) and prints the first hit at 0xb7e9f991. The exploit overwrites the return with that address and appends the 55-byte shellcode right after - esp lands on it at ret.",
+   "lines": [
     {
-     "step": 1,
-     "role": "cmd"
-    },
-    {
-     "step": 2,
+     "step": 3,
      "role": "cmd"
     },
     {
      "step": 3,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "objdump on badfunc shows the overflow, the randomization check reads zero, and ldd confirms the libc this binary binds.",
-   "lines": [
-    {
-     "step": 4,
-     "role": "cmd"
-    },
-    {
-     "step": 5,
-     "role": "cmd"
+     "role": "out",
+     "from": 2,
+     "to": 15
     },
     {
      "step": 6,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I open vim and write the shellcode: forty-one bytes that read the pass file and write it out, no zero bytes.",
-   "lines": [
-    {
-     "step": 7,
-     "role": "vim"
     },
-    {
-     "step": 8,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "nasm assembles it and objcopy extracts the binary.",
-   "lines": [
-    {
-     "step": 10,
-     "role": "cmd"
-    },
-    {
-     "step": 11,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I open vim and write findjmp: it scans the loaded libc for a jmp esp byte pair and prints the first hit.",
-   "lines": [
     {
      "step": 14,
-     "role": "vim"
+     "role": "cmd"
     },
     {
      "step": 15,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The scan reports the trampoline address.",
-   "lines": [
+     "role": "cmd"
+    },
     {
      "step": 17,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I open vim and write the exploit: the payload pads to the return slot, drops in the trampoline, and follows it with the shellcode.",
-   "lines": [
+    },
+    {
+     "step": 17,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    },
     {
      "step": 18,
-     "role": "vim"
+     "role": "cmd"
     },
     {
      "step": 19,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The run lands, the shellcode reads the file, and the password ur_so_l33t's successor comes back: g zero zero d underscore j zero b.",
-   "lines": [
+     "role": "cmd"
+    },
+    {
+     "step": 20,
+     "role": "cmd"
+    },
     {
      "step": 21,
      "role": "cmd"
+    },
+    {
+     "step": 21,
+     "role": "out",
+     "from": 0,
+     "to": 1
     }
    ]
   },
   {
-   "text": "The level is solved.",
+   "text": "The run: the id through the spawned shell shows euid level7, and the pass file read gives the password.",
+   "lines": [
+    {
+     "step": 21,
+     "role": "out",
+     "from": 1,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for register pivots: one - jmp-esp (and call-esp) make returns position-independent; find the opcode bytes in the loaded modules with a byte-scan script. Two - ASLR-off libc addresses are stable; the pivot address is a constant. Three - the payload order is ret-slot pivot, then shellcode immediately after - esp points at what follows the overwritten return. Four - the same technique defeats every stack-shift problem: no sweep, no sled needed. Five - audit rule: partial length guards (one argument checked, its pair not) are the recurring bug shape.",
+   "lines": [
+    {
+     "step": 17,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level six solved: the level7 password is g00d_j0b.",
    "lines": [
     {
      "step": -1,

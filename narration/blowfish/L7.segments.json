@@ -10,32 +10,26 @@
    ]
   },
   {
-   "text": "The goal is the level8 password from /levels/level7: the source shows the overflow, and this time the answer is return-to-libc rather than raw shellcode.",
+   "text": "The goal is the level8 password through ret2libc. The class is return-to-library: NX forbids executing the stack, so the return address aims at system() in libc with the string bin-sh as its argument - a stack-layout chain: filler, system address, fake return, argument pointer. The concept in plain terms: ret2libc turns the overflow into a function call; no code is injected, only addresses and arguments arranged on the stack.",
    "lines": [
     {
-     "step": 0,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "cmd"
-    },
-    {
-     "step": 2,
-     "role": "cmd"
-    },
-    {
-     "step": 3,
-     "role": "cmd"
+     "step": -1,
+     "role": "goal"
     }
    ]
   },
   {
-   "text": "objdump around the vulnerable call shows the buffer and the return, the randomization check reads zero, and the process maps confirm where libc loads.",
+   "text": "The recon: the source reads a 32-byte buffer with strcpy of argv zero - the program name itself is the payload carrier, so the exploit execs the binary through a long path. The maps read fixes libc's base at 0xb7e9d000, and the symbol table gives system's offset and the bin-sh string's address. The exploit assembles the chain and lands euid level8.",
    "lines": [
     {
-     "step": 4,
+     "step": 3,
      "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "out",
+     "from": 4,
+     "to": 29
     },
     {
      "step": 5,
@@ -44,42 +38,71 @@
     {
      "step": 6,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "nm on the libc dynamic symbols pins the exact addresses of system, setuid, and strcpy.",
-   "lines": [
+    },
+    {
+     "step": 6,
+     "role": "out",
+     "from": 0,
+     "to": 1
+    },
     {
      "step": 7,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I open vim and write the exploit: the payload overflows the return address into system with a command string that cats the pass file, chained with setuid so the shell keeps the rights it needs.",
-   "lines": [
+    },
+    {
+     "step": 7,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    },
     {
      "step": 8,
-     "role": "vim"
+     "role": "cmd"
     },
     {
      "step": 9,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The run returns into system, the command executes, and the pass file reads g zero zero d underscore j zero b's successor: w three l l underscore d zero n three exclamation.",
-   "lines": [
+     "role": "cmd"
+    },
+    {
+     "step": 11,
+     "role": "cmd"
+    },
     {
      "step": 12,
      "role": "cmd"
+    },
+    {
+     "step": 12,
+     "role": "out",
+     "from": 0,
+     "to": 1
     }
    ]
   },
   {
-   "text": "The level is solved.",
+   "text": "The run: the spawned shell's id shows euid level8 and the pass file read gives w3ll-d0n3.",
+   "lines": [
+    {
+     "step": 12,
+     "role": "out",
+     "from": 1,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for ret2libc: one - system plus bin-sh is the minimal chain: ret-slot system, fake ret, argument pointer. Two - the string's address comes from the libc image; find it with strings -t x on the mapped library. Three - argv-zero carriers work when argv is filtered: the path length IS the payload. Four - the same chain shape extends with pop gadgets when arguments must be staged. Five - audit rule: NX changes the payload, never the bug.",
+   "lines": [
+    {
+     "step": 6,
+     "role": "out",
+     "from": 1,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "text": "Level seven solved: the level8 password is w3ll_d0n3!.",
    "lines": [
     {
      "step": -1,
