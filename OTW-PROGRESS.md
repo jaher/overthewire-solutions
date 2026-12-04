@@ -761,3 +761,8 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   transferable checklists to transcripts; the 13 existing vortex narrations (and other
   games') predate the dead-end/checklist requirements - a retroactive transcript upgrade
   line is queued behind level solving (never block new solves for it).
+- PUSH BLOCKED (2026-12-04 ~07:15Z, post-restart): the container restart lost ~/.ssh
+  (no id_ed25519_overthewire-dgx1); git push -> Permission denied (publickey). The
+  operator's host-side push (standing arrangement) will carry the 5 local commits
+  (1ec51f9, 7d0d709, 3d5fb1c, 2e4aee2, + the vortex pass log). Local repo = source of
+  truth until then; every subsequent commit accumulates for the next operator push.
