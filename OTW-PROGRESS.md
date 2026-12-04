@@ -766,3 +766,15 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   operator's host-side push (standing arrangement) will carry the 5 local commits
   (1ec51f9, 7d0d709, 3d5fb1c, 2e4aee2, + the vortex pass log). Local repo = source of
   truth until then; every subsequent commit accumulates for the next operator push.
+- VORTEX FOCUS WINDOW (2026-12-04 ~08:20Z, cycles 9-10): (a) argc-independent reach
+  EXHAUSTED - call graph re-verified live (printf/vuln single callers, both behind the
+  gate; commit 52e3810); (b) credential-derivation EXHAUSTED - no mail spool for
+  vortex13 (/var/mail has only vortex9 + a bandit23 note), home is stock dotfiles,
+  vortex14's password exists only in the two vortex14-only files; (c) all 14 vortex
+  transcripts now meet the upgraded Rule 7 bar (waves 1-3, commits 3b4dd39/202d152/
+  2d6e5c0, validate() CLEAN on every level, all pre-existing unanchored warnings
+  cleared). NOTE: the L*.mp3/*.sync.json audio artifacts are now stale relative to the
+  upgraded segments (TTS still missing from the container) - the site renders from
+  segments.json (source of truth) so transcripts are correct; audio rebuild is queued
+  behind the TTS gap. L13 remains the only unsolved vortex level; nine evidence cycles
+  stand; reopen triggers = kernel < 5.18, binary md5 change, or a new public bypass.
