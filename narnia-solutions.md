@@ -84,6 +84,9 @@ Verification: each password was accepted by logging in as the next level's accou
 9. **Verify.** `ssh narnia1@... -p 2226` with `O8dJypubLr` → `whoami` prints `narnia1`.
 
 No shellcode is involved at this level: the program already contains the `system("/bin/sh")` we want, and the only job is to flip one integer.
+
+- **Vulnerability class:** adjacent-variable overwrite (buffer overflow into a sibling stack variable).
+- **Transferable checklist:** (1) draw the frame — buffer size and what sits immediately above it; (2) multi-byte constants arrive little-endian; (3) raw bytes need a byte-exact writer (`sys.stdout.buffer`); (4) privileges live in the SPAWNED process — read the pass file inside the elevated shell; (5) the same geometry scales to saved registers, frame pointers, and return addresses.
 - **Password for narnia1:** `O8dJypubLr`
 - **Verification:** logged in as `narnia1` with this password.
 - **Recording:** `recordings/narnia/L0.cast`
@@ -192,6 +195,8 @@ No shellcode is involved at this level: the program already contains the `system
    ```
    `uid=14002(narnia2)` is the proof that the `setreuid` in the shellcode did its job — without it this line would read narnia1.
 10. **Verify.** `ssh narnia2@... -p 2226` with `0h8Tj5fxbv` → `whoami` prints `narnia2`.
+- **Vulnerability class:** environment-as-code (getenv cast-and-call, no corruption needed).
+- **Transferable checklist:** (1) any getenv-cast-and-call is a direct execution primitive; (2) environment strings are NUL-terminated — the payload must be NUL-free; (3) measure the address once with ASLR off, then sled instead of sweeping; (4) the execve-stub skeleton is the reusable atom of every shellcode; (5) feed the spawned shell through its stdin pipe.
 - **Password for narnia2:** `0h8Tj5fxbv`
 - **Verification:** logged in as `narnia2` with this password.
 - **Recording:** `recordings/narnia/L1.cast`
@@ -316,6 +321,8 @@ No shellcode is involved at this level: the program already contains the `system
    # F5AYQwE8PA
    ```
    The sweep landed at **0xffffd1f8**, which is inside the `argv[1]` copy on the stack. That is why the shellcode sits at the *end* of the 128-byte block: its own `push` instructions write below it, into `buf`, so they never overwrite the code where it runs. Step 5 of the script is the same run with `id` and `cat`, so the recorded output proves the shell is narnia3.
+- **Vulnerability class:** return-address overflow with self-located shellcode (argv carrier).
+- **Transferable checklist:** (1) frame arithmetic from the disassembly: buffer size to saved EBP to return address; (2) NUL-free shellcode verified with xxd, not by hope; (3) the NOP sled converts an approximate return address into a working one; (4) sweep with a stdout marker oracle bounded by a measured neighborhood; (5) develop shellcode in a local prototype with the same frame shape first.
 - **Password for narnia3:** `F5AYQwE8PA`
 - **Verification:** logged in as `narnia3` with this password (`whoami` → `narnia3`).
 - **Recording:** `recordings/narnia/L2.cast`
@@ -397,6 +404,8 @@ No shellcode is involved at this level: the program already contains the `system
 9. **Verify.** `ssh narnia4@... -p 2226` with `CyWyf6uGWQ` → `whoami` prints `narnia4`.
 
 No shellcode is needed here: the level is a stack overflow used to *redirect a file write*, not to execute code.
+- **Vulnerability class:** data-directed overflow (sibling-buffer redirection — the target is data, not control flow).
+- **Transferable checklist:** (1) inventory the locals ABOVE the overflowing buffer; a filename buffer above a path buffer is a file-redirection primitive; (2) compute the filler length from the frame; a symlinked directory NAME carries exact filler in a path; (3) pre-create and chmod the destination before the privileged write; (4) the same class covers format strings, function pointers, and fds in adjacent locals.
 - **Password for narnia4:** `CyWyf6uGWQ`
 - **Verification:** logged in as `narnia4` with this password.
 - **Recording:** `recordings/narnia/L3.cast`
@@ -493,6 +502,8 @@ No shellcode is needed here: the level is a stack overflow used to *redirect a f
    id                        # uid=14005(narnia5) gid=14004(narnia4)
    cat /etc/narnia_pass/narnia5
    ```
+- **Vulnerability class:** environment-stripping as a deterministic layout change (post-strip measurement).
+- **Transferable checklist:** (1) the memset-environ loop is a layout CHANGER, not a blocker — re-measure after the strip; (2) the stripped environment is deterministic: gdb once, addresses stable; (3) argv itself is the payload carrier when the environment is dead; (4) measure with a breakpoint placed AFTER the defensive code; (5) deterministic defenses fold into the address arithmetic — only ASLR forces sweeps.
 - **Password for narnia5:** `4VhyE9TRcd`
 - **Verification:** logged in as `narnia5` with this password (`whoami` → `narnia5`).
 - **Recording:** `recordings/narnia/L4.cast`
@@ -539,6 +550,8 @@ No shellcode is needed here: the level is a stack overflow used to *redirect a f
    id                        # uid=14006(narnia6) gid=14005(narnia5)
    cat /etc/narnia_pass/narnia6
    ```
+- **Vulnerability class:** format-string write (%hn composed with %c width fields, numbered vararg slots).
+- **Transferable checklist:** (1) confirm the format argument is user-controlled with no intervening arguments; (2) measure the slot-to-buffer mapping with a numbered %x probe; (3) %hn writes a character count — %c width fields generate exact counts, literal text included in the running total; (4) embed write addresses as raw dwords at the measured slot; (5) the program's own diagnostics often leak the target address.
 - **Password for narnia6:** `uK3ikaZLxB`
 - **Verification:** logged in as `narnia6` with this password (`whoami` → `narnia6`).
 - **Recording:** `recordings/narnia/L5.cast`
@@ -592,6 +605,8 @@ No shellcode is needed here: the level is a stack overflow used to *redirect a f
    id                        # uid=14007(narnia7) gid=14006(narnia6)
    cat /etc/narnia_pass/narnia7
    ```
+- **Vulnerability class:** function-pointer overwrite with an address-range filter bypass (non-stack target).
+- **Transferable checklist:** (1) frame inventory: declaration order usually means upward overflow through all locals; (2) a stack-top-byte filter dies against any non-stack target — libc's 0xf7 prefix passes a 0xff check; (3) when the call's argument is a controlled buffer, the payload is a shell command (`sh;#` comments out trailing bytes); (4) stripped environment makes libc the only address source: base plus nm offset; (5) pointer-value filters need to cover every executable region or they are theater.
 - **Password for narnia7:** `Hwsfol90tt`
 - **Verification:** logged in as `narnia7` with this password (`whoami` → `narnia7`).
 - **Recording:** `recordings/narnia/L6.cast`
@@ -634,6 +649,8 @@ No shellcode is needed here: the level is a stack overflow used to *redirect a f
    id                        # uid=14008(narnia8) gid=14007(narnia7)
    cat /etc/narnia_pass/narnia8
    ```
+- **Vulnerability class:** double-%hn format-string write (half-word split with count accumulation).
+- **Transferable checklist:** (1) split the target dword into half-words; (2) counts accumulate — the second write's padding is the DIFFERENCE mod 65536; (3) embedded pointer dwords count toward the running total; (4) measure vararg slots with a numbered probe; adjacent dwords get adjacent slots; (5) the program's own printf leaks (value AND pointer address) replace any separate leak primitive.
 - **Password for narnia8:** `aToTvI5BYB`
 - **Verification:** logged in as `narnia8` with this password (`whoami` → `narnia8`).
 - **Recording:** `recordings/narnia/L7.cast`
@@ -719,6 +736,8 @@ No shellcode is needed here: the level is a stack overflow used to *redirect a f
    id                        # uid=14009(narnia9) gid=14008(narnia8)
    cat /etc/narnia_pass/narnia9
    ```
+- **Vulnerability class:** manual copy-loop overflow + segfault-faulting-address oracle.
+- **Transferable checklist:** (1) a manual copy loop is strcpy without the NUL stop — identical frame arithmetic; (2) with no leak, the segfault oracle reads the kernel's fault report: the faulting address reveals the payload's landing zone; (3) aim the return INSIDE the sled, not at the exact start; (4) the stdout marker remains the crash-vs-win discriminator; (5) inventory saved pointer locals below the buffer — a saved-pointer overwrite can be its own primitive.
 - **Password for narnia9:** `za689KedXW`
 - **Verification:** logged in as `narnia9` with this password (`whoami` → `narnia9`).
 - **Final level:** there is no `/narnia/narnia9` binary; `narnia9`'s home contains `CONGRATULATIONS`:

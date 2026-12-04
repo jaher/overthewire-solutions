@@ -44,6 +44,8 @@ Verification: each password was accepted by logging in as the next level's accou
    the password for leviathan1 is PiXaSWQqHq" ...>password to leviathan1</A>
    ```
 7. **Verify by logging in.** `ssh leviathan1@... -p 2223` with `PiXaSWQqHq` → `whoami` prints `leviathan1`.
+- **Vulnerability class:** secret-hygiene recon (credentials in readable files).
+- **Transferable checklist:** (1) enumerate readable files before touching binaries: dotfiles, backups, mail, history; (2) grep for password/pass/secret/key case-insensitively; (3) exported browser data is a classic leak — bookmarks carry annotations; (4) check group permissions: a group-readable directory exists because someone shares it with you.
 - **Password for leviathan1:** `PiXaSWQqHq`
 - **Verification:** logged in as `leviathan1` with this password (`whoami` → `leviathan1`).
 - **Recording:** `recordings/leviathan/L0.cast`
@@ -113,6 +115,8 @@ Verification: each password was accepted by logging in as the next level's accou
    # ERJ9jTYWXE
    ```
 7. **Verify.** `ssh leviathan2@... -p 2223` with `ERJ9jTYWXE` → `whoami` prints `leviathan2`.
+- **Vulnerability class:** dynamic credential recovery (ltrace strcmp-argument leak).
+- **Transferable checklist:** (1) ltrace first on any password-prompt binary — strcmp/memcmp arguments leak secrets at runtime; (2) the tracer shows the library boundary; anything computed in-process stays invisible until a library call receives it; (3) a setreuid-plus-system import list predicts the reward; (4) anything ending in a library compare call falls to this.
 - **Password for leviathan2:** `ERJ9jTYWXE`
 - **Verification:** logged in as `leviathan2` with this password.
 - **Recording:** `recordings/leviathan/L1.cast`
@@ -171,6 +175,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ```
    The first line is the password printed by the privileged `cat` through the symlink; the second is the harmless error for the second word `b`. The error message is itself the proof that the argument was split.
 7. **Verify.** `ssh leviathan3@... -p 2223` with `PiEpxxknZH` → `whoami` prints `leviathan3`.
+- **Vulnerability class:** access-then-shell injection (identity-mismatch TOCTOU composed with unquoted shell interpolation).
+- **Transferable checklist:** (1) access answers for the caller but system executes as the file's identity — the mismatch is exploitable alone; (2) unquoted filenames in command templates are shell injection: a space is the cheapest splitter; (3) compose the flaws: a path that passes access AND splits in the shell; (4) the trailing error from the second half proves the split point landed.
 - **Password for leviathan3:** `PiEpxxknZH`
 - **Verification:** logged in as `leviathan3` with this password.
 - **Recording:** `recordings/leviathan/L2.cast`
@@ -230,6 +236,8 @@ Verification: each password was accepted by logging in as the next level's accou
    # XIyBbRwAPt
    ```
 7. **Verify.** `ssh leviathan4@... -p 2223` with `XIyBbRwAPt` → `whoami` prints `leviathan4`.
+- **Vulnerability class:** decoy-string discrimination (static strings as claims, runtime traces as evidence).
+- **Transferable checklist:** (1) treat string constants near prompts as unverified candidates — run the trace before trusting any; (2) the runtime strcmp arguments are the credential; (3) decoys are deliberate: constructed passwords, xored constants, split strings all evade strings; (4) when a trace shows a transform, trace the transform's inputs, not its output.
 - **Password for leviathan4:** `XIyBbRwAPt`
 - **Verification:** logged in as `leviathan4` with this password.
 - **Recording:** `recordings/leviathan/L3.cast`
@@ -286,6 +294,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ```
    `01000010` = 0x42 = `B`, `01110101` = `u`, and so on; `00001010` is the newline, which the `print` turns into the line ending.
 7. **Verify.** `ssh leviathan5@... -p 2223` with `Bub9gZ3BGU` → `whoami` prints `leviathan5`.
+- **Vulnerability class:** encoded-secret recovery (binary/hex/base64 — no key, no barrier).
+- **Transferable checklist:** (1) enumerate hidden directories: dot-files, trash, backups; (2) recognize encodings on sight: 8-bit groups are binary, 2-char groups are hex; (3) decode mechanically; (4) the program's own output IS the leak; (5) the same applies to logs and error messages printing encoded data.
 - **Password for leviathan5:** `Bub9gZ3BGU`
 - **Verification:** logged in as `leviathan5` with this password.
 - **Recording:** `recordings/leviathan/L4.cast`
@@ -331,6 +341,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ```
 6. **Note the side effect.** `ls -l /tmp/file.log` afterwards → `No such file or directory`: the `unlink` removed our symlink, not the password file. That is why the command has to create the link fresh each time.
 7. **Verify.** `ssh leviathan6@... -p 2223` with `JRGj9iWNOb` → `whoami` prints `leviathan6`.
+- **Vulnerability class:** fixed-path symlink redirection (use-only path, no race needed).
+- **Transferable checklist:** (1) strings for fixed paths — fopen-of-known-path is a redirectable read; (2) distinguish create-then-use (a race) from use-only (a plain redirect): no create means just plant it; (3) the unlink import hints self-cleanup, which never matters if the read happens first; (4) ln-sf plants atomically enough for a one-shot run; (5) the same class covers config files, log paths, and lock files.
 - **Password for leviathan6:** `JRGj9iWNOb`
 - **Verification:** logged in as `leviathan6` with this password.
 - **Recording:** `recordings/leviathan/L5.cast`
@@ -377,6 +389,8 @@ Verification: each password was accepted by logging in as the next level's accou
    # 3zrlkaPTfH
    ```
 6. **Verify.** `ssh leviathan7@... -p 2223` with `3zrlkaPTfH` → `whoami` prints `leviathan7`.
+- **Vulnerability class:** hardcoded-constant recovery (the compare's immediate IS the secret).
+- **Transferable checklist:** (1) cmp and mov-immediate instructions near input handling ARE the secret; (2) read the number system: 0x1bd3 is decimal 7123; (3) a constant check on a stack local is simplest — no relocation, no indirection; (4) the same class covers magic values, PIN checks, and license keys; (5) modern hardening derives constants — which is why derivation paths matter more than recovery.
 - **Password for leviathan7:** `3zrlkaPTfH`
 - **Verification:** logged in as `leviathan7` with this password.
 - **Recording:** `recordings/leviathan/L6.cast`
@@ -403,6 +417,8 @@ Verification: each password was accepted by logging in as the next level's accou
    (Please don't post writeups, solutions or spoilers about the games on the web. Thank you!)
    ```
 4. **Confirm there is nothing further.** There is no `leviathan8` binary and `/etc/leviathan_pass/` has no `leviathan8` entry, so the chain ends here. The game is complete.
+- **Vulnerability class:** game finale (whole-curriculum summary; the narration L7 lists the level-by-level shapes).
+- **Transferable summary:** eight levels, eight recon-and-abuse shapes — readable-file recon, runtime trace evidence, access-then-shell injection, decoy discrimination, encoded secrets, fixed-path redirection, hardcoded constants. The discipline: enumerate what is readable, trace what executes, exploit the gap between check and use.
 - **Password for leviathan8:** none — the game ends at leviathan7.
 - **Verification:** login as leviathan7 succeeds; `CONGRATULATIONS` confirms completion.
 - **Recording:** `recordings/leviathan/L7.cast`

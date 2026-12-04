@@ -122,6 +122,8 @@ Verification: each password was accepted by logging in as the next level's accou
     ```
     So `0x804a008` = `"password: g0Vpiw3aZt"` (stored in a local) and `0x804a01d` = `"Read me! :P"` (the string passed to `puts`). The disassembly and the dump agree, which is the cross-check that the dump is genuine code and not just a lucky string.
 11. **Verify.** `ssh utumno1@... -p 2227` with `g0Vpiw3aZt` → `whoami` prints `utumno1`.
+- **Vulnerability class:** file-vs-memory permission gap (execute-only binary, readable mapping) — LD_PRELOAD constructor self-dump.
+- **Transferable checklist:** (1) exec maps readable pages regardless of the file's r bits; (2) LD_PRELOAD is the carrier when the target is non-setuid; a constructor runs before main with the process's own privileges; (3) /proc/self/maps is the index of what is readable where; (4) dump the segments, then run the STATIC tools on the dump; (5) on setuid targets AT_SECURE strips the preload — ptrace or /proc-pid-mem from a same-uid helper instead.
 - **Password for utumno1:** `g0Vpiw3aZt`
 - **Verification:** logged in as `utumno1` with this password (`whoami` → `utumno1`, `id` → `uid=16001(utumno1)`).
 - **Recording:** `recordings/utumno/L0.cast`
@@ -274,6 +276,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ```
    The `uid=` line is the real uid — and the password printed proves the shell can read the utumno2 password file, which is what the level requires. (The `EUID` printed by `/bin/sh` shows 16001 because the shell resets its own euid display; the effective uid used for file access is utumno2, as the successful `cat` proves.)
 9. **Verify.** `ssh utumno2@... -p 2227` with `WaSwuXNhvg` → `whoami` prints `utumno2`, `id` → `uid=16002(utumno2)`.
+- **Vulnerability class:** execution-through-data (filename-as-payload dispatched through an mmap-prot-7 page).
+- **Transferable checklist:** (1) mmap-with-exec plus a directory scanner means filenames become code; (2) derive the exact name grammar: filler, gate prefix, payload offset — strncmp's offset tells you where the payload starts; (3) filesystem-name payloads cannot contain slash or NUL: build banned bytes with inc-decoding; (4) pin the identity before exec: geteuid, setreuid, setuid, then execve; (5) the objcopy-only-section pipeline turns any asm file into a raw embeddable payload.
 - **Password for utumno2:** `WaSwuXNhvg`
 - **Verification:** logged in as `utumno2` with this password (`whoami` → `utumno2`).
 - **Recording:** `recordings/utumno/L1.cast`
@@ -400,6 +404,8 @@ Verification: each password was accepted by logging in as the next level's accou
    # yiTcaZbpJ9
    ```
 10. **Verify.** `ssh utumno3@... -p 2227` with `yiTcaZbpJ9` → `whoami` prints `utumno3`.
+- **Vulnerability class:** empty-argv gate + out-of-bounds argv read (argv indexes aliasing envp on the exec stack).
+- **Transferable checklist:** (1) argv indexes past argc are environment reads — count the slots and know which envp entry an index aliases; (2) the empty-string argv zero is buildable through ctypes even when the language runtime refuses; (3) when the payload channel is the environment, NUL bytes end the string at the equals sign; (4) a stdout marker before any sweep turns crash-noise into a parseable oracle; (5) the identity-pin prologue before execve is mandatory on setuid targets.
 - **Password for utumno3:** `yiTcaZbpJ9`
 - **Verification:** logged in as `utumno3` with this password (`whoami` → `utumno3`, `id` → `uid=16003(utumno3)`).
 - **Recording:** `recordings/utumno/L2.cast`
@@ -545,6 +551,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ```
    The address `0xffffdf64` is inside the `argv[0]` string; the byte write put it into the saved return address, `leave; ret` returned into the shellcode, and the shellcode printed the marker and the password.
 9. **Verify.** `ssh utumno4@... -p 2227` with `06nx2CS7rS` → `whoami` prints `utumno4`.
+- **Vulnerability class:** index-based arbitrary write (signed-char radius, chained selector state, reverse xor encoding).
+- **Transferable checklist:** (1) translate convoluted loops to C before reasoning; (2) the index type defines the write radius — a signed char covers -128..+127 around the table; check what lives in that window, especially saved EIP; (3) chained selectors: when the index is read from the array being written, the encoding is stateful; (4) reverse-encode: choose the target selector first, undo the per-iteration xor; (5) argv-zero shellcode with an executable stack plus a marker sweep handles the environment-dependent address.
 - **Password for utumno4:** `06nx2CS7rS`
 - **Verification:** logged in as `utumno4` with this password (`whoami` → `utumno4`, `id` → `uid=16004(utumno4)`).
 - **Recording:** `recordings/utumno/L3.cast`
@@ -684,6 +692,8 @@ Verification: each password was accepted by logging in as the next level's accou
    # ZigV4d7wiU
    ```
 9. **Verify.** `ssh utumno5@... -p 2227` with `ZigV4d7wiU` → `whoami` prints `utumno5`.
+- **Vulnerability class:** integer truncation bypass (narrowed check vs full-width copy).
+- **Transferable checklist:** (1) for every length check, ask what TYPE each side is; (2) the bypass modulus is the narrowed type's range: unsigned short means len + k*65536 passes identically; (3) big frames with page-touching prologues are stack-clash guards — they reveal the copy distance and landing offsets; (4) compute the target offset from the frame layout, not buffer size; (5) fixed addresses need deterministic layout: ASLR off plus fixed argv-env means measure once in gdb.
 - **Password for utumno5:** `ZigV4d7wiU`
 - **Verification:** logged in as `utumno5` with this password (`whoami` → `utumno5`, `id` → `uid=16005(utumno5)`).
 - **Recording:** `recordings/utumno/L4.cast`
@@ -825,6 +835,8 @@ Verification: each password was accepted by logging in as the next level's accou
    # HhEXDIzqg9
    ```
 9. **Verify.** `ssh utumno6@... -p 2227` with `HhEXDIzqg9` → `whoami` prints `utumno6`.
+- **Vulnerability class:** length-dependent copy path (strncpy fallacy — the bounded branch overflows).
+- **Transferable checklist:** (1) map both branches of a size-selected copy against the buffer; the bounded branch overflowing is the classic strncpy fallacy; (2) compute what the fixed-size branch reaches; (3) when the copy window is too small for shellcode, split the payload: code in a reachable data region, pointer in the window; (4) environment payloads and argv-aliasing work as in L2; (5) a check that changes copy LENGTH but not copy SAFETY is geometry control — the attacker picks the geometry.
 - **Password for utumno6:** `HhEXDIzqg9`
 - **Verification:** logged in as `utumno6` with this password (`whoami` → `utumno6`, `id` → `uid=16006(utumno6)`).
 - **Recording:** `recordings/utumno/L5.cast`
@@ -965,6 +977,8 @@ Verification: each password was accepted by logging in as the next level's accou
    # V7U1ZvQCbP
    ```
 9. **Verify.** `ssh utumno7@... -p 2227` with `V7U1ZvQCbP` → `whoami` prints `utumno7`.
+- **Vulnerability class:** signed-index bypass chaining into an arbitrary-write primitive (pointer corruption below the array).
+- **Transferable checklist:** (1) a signed upper-bound check leaves the negative half open — test with 4294967295, it costs one segfault; (2) inventory what lives BELOW the array: saved pointers are the index-minus-one target; (3) corrupting a pointer variable converts a bounded write into an arbitrary write at its next use; (4) the pointer-plus-code sandwich writes its own target next to its payload; (5) probe first: the guard's shape and the crash confirm the route before any payload is built.
 - **Password for utumno7:** `V7U1ZvQCbP`
 - **Verification:** logged in as `utumno7` with this password (`whoami` → `utumno7`, `id` → `uid=16007(utumno7)`).
 - **Recording:** `recordings/utumno/L6.cast`
@@ -1109,6 +1123,8 @@ Verification: each password was accepted by logging in as the next level's accou
    One level of this game is still work in progress, so be sure to check back later.
    ```
    Utumno is complete at level 7 (the final account is `utumno8`).
+- **Vulnerability class:** jmp-buf corruption (setjmp/longjmp context overlap).
+- **Transferable checklist:** (1) find where the jmp_buf lives relative to any buffer in the same frame — overlap is the exploit, distance is the byte plan; (2) learn the glibc layout: ebx, esi, edi, ebp, esp, eip at 4-byte steps; (3) strcpy's NUL is a weapon by itself — a one-byte graze on a saved esp redirects longjmp; (4) check whether the longjmp return value is attacker-visible; (5) modern glibc's PTR_MANGLE kills this class on hardened systems — the audit is whether the target mangles.
 - **Password for utumno8:** `2bvITuqzN4`
 - **Verification:** logged in as `utumno8` with this password; the game's congratulations text confirms completion.
 - **Recording:** `recordings/utumno/L7.cast`

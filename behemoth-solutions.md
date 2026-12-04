@@ -66,6 +66,8 @@ passwords) are the recorded ones.
    # uid=13001(behemoth1) ...
    # paAotdjMCj
    ```
+- **Vulnerability class:** static credential recovery (plaintext secret in rodata).
+- **Transferable checklist:** (1) strings first on every binary; (2) candidate passwords cluster near the prompt strings; the scanf format gives the input limit; (3) real-looking strings are decoys — the password that does NOT look themed usually is the real one, and testing at the live prompt costs one connection; (4) the strcmp import confirms a plain compare — the string itself is the secret.
 - **Password for behemoth1:** `paAotdjMCj`
 - **Verification:** logged in as `behemoth1` with this password (`whoami` → `behemoth1`).
 - **Recording:** `recordings/behemoth/L0.cast`
@@ -113,6 +115,8 @@ passwords) are the recorded ones.
    id                        # uid=13002(behemoth2) gid=13001(behemoth1)
    cat /etc/behemoth_pass/behemoth2
    ```
+- **Vulnerability class:** gets() overflow with stdin-carried payload.
+- **Transferable checklist:** (1) gets is always a vulnerability; the buffer-to-return distance is frame arithmetic; (2) stdin payloads are unconstrained — no NUL or length filter; (3) keep shellcode NUL-free anyway for cross-transport reuse; (4) the payload shape: filler, fake EBP, return into sled, sled, shellcode — one line into gets; (5) sweep with the marker oracle; stdin does not change stack-address instability.
 - **Password for behemoth2:** `T27XOH3cbn`
 - **Verification:** logged in as `behemoth2` with this password (`whoami` → `behemoth2`).
 - **Recording:** `recordings/behemoth/L1.cast`
@@ -147,6 +151,8 @@ passwords) are the recorded ones.
    ```
 4. **Run it.** The recording shows `pid: 74`, `pidfile: 74`, `replaced 74 -> /etc/behemoth_pass/behemoth3`, then ~33 minutes of `alive` lines, and finally `3gr7EdpaSr` and `B2DONE`.
 5. **Verify.** Log in as behemoth3 with that password (`whoami` → `behemoth3`).
+- **Vulnerability class:** predicted-name race (PID-named tempfile, symlink-in-window).
+- **Transferable checklist:** (1) strings for touch/fopen/mktemp patterns; a %d format near a file operation smells like a PID name; (2) predict the name: PID, timestamp, fixed strings are readable or guessable; (3) the race window is between create and next use; (4) keep the target alive with a heartbeat loop; (5) a privileged file creation in a shared predictable location is a race — mkstemp or O_EXCL is the fix.
 - **Password for behemoth3:** `3gr7EdpaSr`
 - **Verification:** logged in as `behemoth3` with this password.
 - **Recording:** `recordings/behemoth/L2.cast`
@@ -174,6 +180,8 @@ passwords) are the recorded ones.
 5. **Write the exploit in vim**: leak `argv[0]` (`%54$p`), derive `buf`, verify with `%41$s`, compute the two writes, build `fmt + sc + padding + [ret_slot, ret_slot+2]`, and drive a raw pty.
 6. **Run it.** The recording shows the leak, the format string `%56681c%41$hn%8854c%42$hn`, `PWN!`, `uid=13004(behemoth4)`, and `ABTmcqez7l`.
 7. **Verify.** Log in as behemoth4 (`whoami` → `behemoth4`).
+- **Vulnerability class:** format string behind a bounded read (fgets-safe input into printf-as-format).
+- **Transferable checklist:** (1) audit the USE of every buffer, not just its fill — bounded input into printf is still a format bug; (2) the double %hn compose with accumulated counts; (3) embedded pointers ride in the format buffer; the vararg mapping comes from a numbered probe; (4) stage the shellcode elsewhere (an argument string) when the format buffer is too small; (5) a distinct landing marker separates format-write success from shellcode success.
 - **Password for behemoth4:** `ABTmcqez7l`
 - **Verification:** logged in as `behemoth4` with this password.
 - **Recording:** `recordings/behemoth/L3.cast`
@@ -199,6 +207,8 @@ passwords) are the recorded ones.
    The parent knows the pid because `fork()` returns it.
 3. **Run it.** The recording shows `planted /tmp/47 -> /etc/behemoth_pass/behemoth5`, `Finished sleeping, fgetcing`, `UCEVVD7tz3`, and `B4DONE`.
 4. **Verify.** Log in as behemoth5 (`whoami` → `behemoth5`).
+- **Vulnerability class:** constructed-name race (getpid-derived filename, sleep-window swap).
+- **Transferable checklist:** (1) recover the name CONSTRUCTION from the disassembly, never from strings alone; (2) map the file lifecycle: create, sleep, reopen — each transition is a window; (3) plant the symlink before the reopen; (4) fgetc loops resolve the name per character — no fd caching across the swap; (5) time-based names: date-format strings in the disassembly reveal the scheme.
 - **Password for behemoth5:** `UCEVVD7tz3`
 - **Verification:** logged in as `behemoth5` with this password.
 - **Recording:** `recordings/behemoth/L4.cast`
@@ -223,6 +233,8 @@ passwords) are the recorded ones.
    ```
 3. **Run it.** The recording shows `listening on 127.0.0.1:1337`, then `received 11 bytes from ('127.0.0.1', 57926): b'gLmUCSSlkL\n'`, and `B5DONE`.
 4. **Verify.** Log in as behemoth6 (`whoami` → `behemoth6`).
+- **Vulnerability class:** service reconstruction (the intended-client exploit — the program leaks by design).
+- **Transferable checklist:** (1) recover the endpoint from the disassembly: bind, listen, htons constants; (2) recover the PROTOCOL from the call order: accept, recv, send tell you who speaks first; (3) the exploit is often just the intended client — reaching the endpoint is the task; (4) check the access control: localhost-only bindings are the common gate; (5) trace the privileged file from fopen to every exit — each exit is an exposure.
 - **Password for behemoth6:** `gLmUCSSlkL`
 - **Verification:** logged in as `behemoth6` with this password.
 - **Recording:** `recordings/behemoth/L5.cast`
@@ -274,6 +286,8 @@ passwords) are the recorded ones.
 4. **Write `/tmp/e_behemoth6.py` in vim.** It loads `/tmp/b6.bin`, asserts `b"\x0b" not in sc`, creates `/tmp/b6work` (world-writable), writes the bytes to `shellcode.txt` there, `chdir`s into it, and runs `behemoth6` on a **raw-mode pty** (so the shell it execs is interactive); then it feeds `id`, `cat /etc/behemoth_pass/behemoth7`, `exit` and prints what the shell produced.
 5. **Run it.** The recording shows `wrote shellcode.txt (41 bytes)`, `Correct.`, `uid=13007(behemoth7) gid=13006(behemoth6)`, `aHHctqVRgi`, and `B6DONE`.
 6. **Verify.** Log in as behemoth7 (`whoami` → `behemoth7`).
+- **Vulnerability class:** content-gated execution (mmap-prot-7 of attacker content behind a byte filter).
+- **Transferable checklist:** (1) mmap-prot-seven-plus-call is code execution of file content — find the scanner, treat it as a byte filter; (2) byte filters are alphabet subtraction: enumerate banned values, verify mechanically; (3) the scan RANGE matters: bytes past the scanned region escape; (4) the fixed open path is the drop location; (5) any content scanner with a known byte set is an alphabet problem — JIT constant checks included.
 - **Password for behemoth7:** `aHHctqVRgi`
 - **Verification:** logged in as `behemoth7` with this password.
 - **Recording:** `recordings/behemoth/L6.cast`
@@ -352,6 +366,8 @@ passwords) are the recorded ones.
    (524 letters so the filter window `i <= 0x1ff` is filled and the saved EBP slot gets letters, 4 filler bytes, the return address, then a 2000-byte NOP sled so any return lands in the shellcode without an exact stack address), skips addresses whose encoding contains a NUL byte, and probes candidates on a **raw pty**: after a 2-second settle (the spawned `sh` swallows input sent too early) it writes `id\n\n\n` and checks for `uid=13008` in the reply. Probes must not kill or wait on the child — the setuid shell ignores our signals (EPERM) and `waitpid` blocks forever; the child is left orphaned and dies when the pty closes. The sweep walks `0xffffdfa0..0xffffe300` in steps of 8.
 7. **Run it.** The recording shows `landed in the shellcode at 0xffffdfa8`, `uid=13008(behemoth8) gid=13007(behemoth7)`, and `L3WIFhR0LW`.
 8. **Verify.** Log in as behemoth8; `CONGRATULATIONS` confirms the game is complete.
+- **Vulnerability class:** filter-window overflow (prefix character-class filter vs full-length copy).
+- **Transferable checklist:** (1) compare the FILTER window with the COPY length; the mismatch is the exploit; (2) satisfy the filter with filler: letters for ctype-alpha — the payload hides behind the approved prefix; (3) a prefix filter never sees the tail; (4) argv NUL constraints still apply to the payload tail; (5) the ctype table mechanism (__ctype_b_loc, the 0x400/0x800 masks) recurs in every locale-based filter; (6) validate the ENTIRE input length, not a window.
 - **Password for behemoth8:** `L3WIFhR0LW`
 - **Verification:** logged in as `behemoth8`; `cat CONGRATULATIONS` → "Congratz!! Now fight for your right to eip=0x41414141!!"
 - **Recording:** `recordings/behemoth/L7.cast`

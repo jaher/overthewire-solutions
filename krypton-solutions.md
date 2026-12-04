@@ -29,6 +29,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ssh krypton1@krypton.labs.overthewire.org -p 2231     # password KRYPTONISGREAT
    whoami                                                 # krypton1
    ```
+- **Vulnerability class:** encoding recognition (base64 — no key, no protection).
+- **Transferable checklist:** (1) base64: mixed-case alphabet plus equals padding, length divisible by four; (2) know one decode tool per encoding: base64 -d, xxd -r, printf escapes; (3) an encoded secret is a printed secret; (4) each level directory's README names the cipher of the moment.
 - **Password for krypton1:** `KRYPTONISGREAT`
 - **Verification:** logged in as `krypton1` with this password.
 - **Recording:** `recordings/krypton/L0.cast`
@@ -62,6 +64,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ssh krypton2@krypton.labs.overthewire.org -p 2231      # password ROTTEN
    whoami                                                 # krypton2
    ```
+- **Vulnerability class:** fixed-shift substitution (ROT13).
+- **Transferable checklist:** (1) the substitution signature: correct word lengths, wrong letters; (2) ROT13 first on any substitution-shaped text; (3) tr with the N-ZA-M rotated alphabet is the standard tool; (4) fixed-shift ciphers fall to cribs: guess one word, derive the shift.
 - **Password for krypton2:** `ROTTEN`
 - **Verification:** logged in as `krypton2` with this password.
 - **Recording:** `recordings/krypton/L1.cast`
@@ -118,6 +122,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ssh krypton3@krypton.labs.overthewire.org -p 2231      # password CAESARISEASY
    whoami                                                 # krypton3
    ```
+- **Vulnerability class:** chosen-plaintext attack against a Caesar oracle.
+- **Transferable checklist:** (1) an encryption oracle reduces any substitution cipher to table-building: feed the full alphabet, read the map; (2) oracle binaries reading key material by RELATIVE path can be run under attacker-controlled surroundings; (3) derive the shift from one aligned pair for rotations, build the full table for arbitrary substitutions; (4) sanity-check with English-looking output.
 - **Password for krypton3:** `CAESARISEASY`
 - **Verification:** logged in as `krypton3` with this password.
 - **Recording:** `recordings/krypton/L2.cast`
@@ -174,6 +180,8 @@ Verification: each password was accepted by logging in as the next level's accou
    — i.e. "WELL DONE THE LEVEL FOUR PASSWORD IS BRUTE". The same mapping also decrypts the found texts (an Alice-in-Wonderland passage), which is the cross-check that the key is right and not just locally plausible.
 7. **Take the password.** `BRUTE`.
 8. **Verify.** `ssh krypton4@... -p 2231` with `BRUTE` → `whoami` prints `krypton4`.
+- **Vulnerability class:** frequency analysis against a monoalphabetic substitution.
+- **Transferable checklist:** (1) the language's letter-frequency fingerprint survives substitution; (2) pool multiple same-key intercepts before counting; (3) anchor the table with the top-frequency pair, then extend by ranking and digram plausibility; (4) decoded-head sanity checks keep the mapping honest; (5) any deterministic per-symbol mapping leaks the plaintext's statistics.
 - **Password for krypton4:** `BRUTE`
 - **Verification:** logged in as `krypton4` with this password.
 - **Recording:** `recordings/krypton/L3.cast`
@@ -219,6 +227,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ```
    The layered encoding is the lesson: decrypt in the reverse order of encryption, and check each layer for readability.
 7. **Verify.** `ssh krypton5@... -p 2231` with `CLEARTEXT` → `whoami` prints `krypton5`.
+- **Vulnerability class:** crib attack on a known-key-length Vigenere (positional key equations + bigram-scored completion).
+- **Transferable checklist:** (1) a known plaintext fragment pins key letters at its positions mod key length; (2) short ciphertexts need completion search scored with a language model — bigram frequencies suffice; (3) the crib must be positional; (4) score, do not eyeball; (5) the same structure defeats any repeating-key cipher.
 - **Password for krypton5:** `CLEARTEXT`
 - **Verification:** logged in as `krypton5` with this password.
 - **Recording:** `recordings/krypton/L4.cast`
@@ -259,6 +269,8 @@ Verification: each password was accepted by logging in as the next level's accou
    vig: ENAQBZ   rot13: RANDOM
    ```
 6. **Verify.** `ssh krypton6@... -p 2231` with `RANDOM` → `whoami` prints `krypton6`.
+- **Vulnerability class:** index-of-coincidence sweep + joint hill-climb (unknown key length).
+- **Transferable checklist:** (1) the IC sweep finds the key length: peaks above the random baseline; (2) short columns are noisy — judge with bigram scoring across the full decryption; (3) hill-climb the joint key rather than per-column greedy; (4) confirm with a readable decrypt; (5) the same machinery attacks repeating-key XOR.
 - **Password for krypton6:** `RANDOM`
 - **Verification:** logged in as `krypton6` with this password.
 - **Recording:** `recordings/krypton/L5.cast`
@@ -341,6 +353,8 @@ Verification: each password was accepted by logging in as the next level's accou
    ```
    The plaintext is the phrase that names the flaw — an LFSR is not a random source.
 7. **Verify.** `ssh krypton7@... -p 2231` with `LFSRISNOTRANDOM` → `whoami` prints `krypton7`.
+- **Vulnerability class:** stream-cipher keystream recovery by chosen plaintext (LFSR mod-26 generator).
+- **Transferable checklist:** (1) any mod-add or XOR combining function leaks the keystream directly: encrypt zeros, read the stream; (2) periodicity splits traffic into aligned columns; (3) match the chosen-plaintext length to the target; (4) linear generators are solvable — 2n output bits recover an LFSR with Berlekamp-Massey; (5) the same shape covers two-time pads and nonce reuse.
 - **Password for krypton7:** `LFSRISNOTRANDOM`
 - **Verification:** logged in as `krypton7` with this password.
 - **Recording:** `recordings/krypton/L6.cast`
@@ -368,6 +382,8 @@ Verification: each password was accepted by logging in as the next level's accou
    Congratulations on beating Krypton!
    ```
 4. **Confirm the chain ends.** There is no krypton8 account to log in as, so the game is complete.
+- **Vulnerability class:** game finale (whole-curriculum summary).
+- **Transferable summary:** base64 recognition, ROT13, chosen-plaintext Caesar, pooled frequency analysis, crib-plus-bigram Vigenere, IC-sweep unknown key length, LFSR keystream recovery — each still applies to repeating-key XOR, nonce reuse, and any deterministic mapping that leaks structure.
 - **Password for krypton8:** none — the game ends at krypton7.
 - **Verification:** login as krypton7 succeeds; the README confirms completion.
 - **Recording:** `recordings/krypton/L7.cast`
