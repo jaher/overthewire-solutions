@@ -10,59 +10,16 @@
    ]
   },
   {
-   "text": "We log in as behemoth five and look at the binary.",
+   "text": "The goal is the behemoth6 password from a network listener. The class this level teaches is service reconstruction: the program reads a file with fgets, resolves a hostname with gethostbyname, and serves the file's contents to whoever connects - a privileged data-leak service, and the exploit is simply BEING the client it was built for. The concept in plain terms: a program that moves privileged data to a network endpoint trusts its endpoint; whoever can reach the endpoint receives the data. The recon's job is to find the endpoint and the protocol - both visible in the disassembly: fopen of the pass file, a bind and listen on a fixed port, and send on connection.",
    "lines": [
     {
-     "step": 0,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "cmd"
+     "step": -1,
+     "role": "goal"
     }
    ]
   },
   {
-   "text": "strings shows the calls socket and sendto, the behemoth six password file, the name localhost, and the port thirteen thirty seven.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "cmd"
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 9,
-     "to": 9
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 15,
-     "to": 15
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 25,
-     "to": 25
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 27,
-     "to": 27
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 30,
-     "to": 30
-    }
-   ]
-  },
-  {
-   "text": "The disassembly shows it opens the password file and reads it, resolves localhost, creates a UDP socket, and sends the contents to port thirteen thirty seven.",
+   "text": "The disassembly sequence: fopen at 0x804929e opening the pass file, fgets at 0x804931c reading the password, gethostbyname at 0x8049350 - the odd one out, resolving the localhost name - then the socket calls. The strings confirm the protocol surface: htons, recv, send, the socket family imports.",
    "lines": [
     {
      "step": 3,
@@ -72,77 +29,57 @@
      "step": 3,
      "role": "out",
      "from": 18,
-     "to": 18
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 56,
-     "to": 56
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 71,
      "to": 71
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 87,
-     "to": 87
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 135,
-     "to": 135
     }
    ]
   },
   {
-   "text": "So the password is not printed to the terminal at all: it is put into a UDP datagram addressed to a fixed local port.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "out",
-     "from": 135,
-     "to": 135
-    }
-   ]
-  },
-  {
-   "text": "Nothing is listening there by default, so the packet is dropped and we see nothing. But UDP does not need a handshake: if we bind that port before we start the program, the kernel will queue the datagram to our socket, and we can receive it.",
+   "text": "The exploit is a plain TCP client: bind the listener's port locally first? No - the program IS the listener; the exploit connects to 127.0.0.1 on the discovered port and receives eleven bytes: the password with its newline. The run shows the listen, the received bytes, and the password extracted.",
    "lines": [
     {
      "step": 4,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "We run the script: it binds to localhost port thirteen thirty seven, starts the program, and waits for the packet.",
-   "lines": [
+    },
     {
      "step": 4,
      "role": "out",
      "from": 0,
-     "to": 0
+     "to": 2
     }
    ]
   },
   {
-   "text": "The program reads the password file as behemoth six, because the binary is setuid, and sends it to us: eleven bytes, and the level is solved.",
+   "text": "The transferable checklist for service-reconstruction exploits: one - disassembly-recover the endpoint: bind, listen, htons constants reveal port and address family; fixed ports are the norm in CTF service binaries. Two - recover the PROTOCOL from the call order: accept, recv, send tell you who speaks first and how much. Three - the exploit is often just the intended client: no corruption, no race - the program leaks by design, and reaching the endpoint is the whole task. Four - check the access control in the disassembly: a getpeername or address compare may gate who may connect; localhost-only bindings are the common gate. Five - the same method applies to real services: a daemon that reads secrets and serves them anywhere reachable is a leak regardless of authentication elsewhere. Six - audit rule: the data flow defines the vulnerability - trace the privileged file from fopen to its exits; every exit is an exposure.",
    "lines": [
+    {
+     "step": 3,
+     "role": "out",
+     "from": 18,
+     "to": 18
+    },
     {
      "step": 4,
      "role": "out",
      "from": 1,
      "to": 1
-    },
+    }
+   ]
+  },
+  {
+   "text": "Level five solved: the behemoth6 password is gLmUCSSlkL.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
