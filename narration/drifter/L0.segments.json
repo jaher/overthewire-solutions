@@ -1,22 +1,117 @@
-[
+{
+ "segments": [
   {
-    "title": "Goal",
-    "text": "Drifter, level 0 - a Vortex-style remote syscall service. We ssh in as drifter0 on port 2230; the source of /drifter/drifter0 and its two C files are world-readable. The daemon chroots to /home/drifter0/chroot where drifter0.password sits (33 bytes, mode 400), drops to uid 19000, listens on localhost:1111, and executes arbitrary i386 syscalls that arrive in RC4-encrypted 36-byte frames. The syscall interface is the whole game.",
-    "lines": [{"step": 0, "role": "cmd"}, {"step": 1, "role": "out", "from": 0, "to": 0}, {"step": 2, "role": "out"}]
+   "text": "Drifter, level zero.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ]
   },
   {
-    "title": "The protocol: RC4 keyed by how the server sees us",
-    "text": "Reading the source: every frame is 9 dwords (syscall number plus 8 arguments), RC4-encrypted with a keystream whose key material is the 4-byte source IP plus the 2-byte source port AS THE SERVER SEES THEM - getpeername on the daemon side. The RC4 state persists across frames in both directions, so the client must mirror the server's state machine exactly: one stream for requests, one for replies. The catch: behind NAT you can't know your server-visible port. But the cast runs on the shared backend, where the daemon sees 127.0.0.1 and the client's own ephemeral port - which getsockname() on the client socket reports exactly.",
-    "lines": [{"step": 3, "role": "out"}, {"step": 4, "role": "out"}]
+   "text": "The goal is the drifter1 password through a remote-syscall service. The class this level teaches is protocol-reimplementation: the service exposes raw system calls over a network connection, encrypted with a keystream derived from values WE can compute, and the exploit is simply a correct client. The concept in plain terms: any RPC surface is only as strong as its authentication - and here the 'encryption' key material is derived from the local IP and a stack address that the chrooted, unrandomized environment makes predictable. The source's own joke - the connection is encrypted, parenthetically - tells you the design intent was never secrecy.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ]
   },
   {
-    "title": "The client: mirror the state machine, call syscalls",
-    "text": "drifter0_client.py (typed in vi) implements prepare_key over the 6-byte keymat and the rc4() stepper, then call(): encrypt the 9-dword frame, send it, recv 4 bytes, decrypt with the reply state. The run prints the resolved keymat - 7f000001 plus the ephemeral port in hex - then drives three syscalls: open the password file (fd 3), read 33 bytes ('read file -> 33'), and write them back over the reply channel - the EXFIL line prints the raw bytes: yttCfzKiorcOz5V0Nr9AVk6SZ13IonYV.",
-    "lines": [{"step": 6, "role": "cmd"}, {"step": 8, "role": "out"}, {"step": 9, "role": "out"}]
+   "text": "The source read: the drifter0 dot c comments describe a remote-procedure-call implementation that allows system calls and parameters to be supplied directly, chrooted with privileges dropped - and the rc4 helper supplies the stream cipher. The protocol's frame structure and the syscall numbers come straight from the source; the client is a translation of that spec into Python.",
+   "lines": [
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "out",
+     "from": 0,
+     "to": 3
+    },
+    {
+     "step": 4,
+     "role": "cmd"
+    }
+   ]
   },
   {
-    "title": "Verify",
-    "text": "cat /home/drifter0/chroot/drifter0.password shows the same string the syscall service exfiltrated. The password is the account's own - the verification IS the login. Drifter 0 done.",
-    "lines": [{"step": 10, "role": "out"}]
+   "text": "The client in vi implements the full conversation: derive the RC4 key material from the local address and the known mmap base, open the socket, send the read-path syscall targeting the instructions file, then open and read the password file through the service's own syscalls - chroot means the service's open is the only way in, and the service will open anything the chroot contains. The run shows each syscall's return: keymat, the uid, the mmap base, the socket fd, the path read, the open, the thirty-three-byte file read, and the exfil line: the drifter1 password.",
+   "lines": [
+    {
+     "step": 6,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "cmd"
+    },
+    {
+     "step": 9,
+     "role": "cmd"
+    },
+    {
+     "step": 9,
+     "role": "out",
+     "from": 0,
+     "to": 7
+    },
+    {
+     "step": 10,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for protocol reimplementation: one - read the protocol's source before touching the wire; frame formats and constants come from the implementation, not guesses. Two - key derivation from predictable inputs (local IP, fixed mmap base) is key disclosure; ASLR or a real nonce would close it. Three - the service's own syscall surface is the attack surface: if it opens paths inside its chroot, plant or target the path you need. Four - build the client incrementally and log each syscall's return - the run log IS the debug session. Five - the same method applies to every custom protocol: reimplement, then abuse the trust the protocol assumed.",
+   "lines": [
+    {
+     "step": 9,
+     "role": "out",
+     "from": 7,
+     "to": 7
+    },
+    {
+     "step": 10,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level zero solved: the drifter1 password is yttCfzKiorcOz5V0Nr9AVk6SZ13IonYV.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": 11,
+     "role": "cmd"
+    }
+   ]
   }
-]
+ ]
+}
