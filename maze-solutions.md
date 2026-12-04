@@ -63,6 +63,8 @@ for i in $(seq 15000); do /maze/maze0; done | sort | uniq -c
     5. **Collect the winners.** Most runs see the readable file and print `A`s. The runs where the
        swap lands in the window pass the check on the file and `open()` the symlink: the
        password file comes back. 132 of 15,000 runs print `Sp5VmLGFC0`.
+- **Vulnerability class:** check-then-use TOCTOU (time-of-check to time-of-use) on a filesystem path.
+- **Transferable checklist:** (1) confirm from the disassembly that the check and the use are separate syscalls re-resolving the same path; (2) confirm the path lives in a directory you can mutate; (3) build a flipper that holds the check-passing state longer — the use-side event is the one you must catch; (4) loop the target thousands of times and sort the outputs; (5) any output mixing filler and password proves the race.
 - **Password for maze1:** `Sp5VmLGFC0`
 - **Verification:** confirmed by logging in as `maze1`. (Note 2026-11-17: the `maze0` login
   works again on the current lab, uid 15000 live, initial password `maze0`; the recorded solve
@@ -118,6 +120,8 @@ D=$(mktemp -d); chmod 755 "$D"; cp "$D/libc.so.4" ...; cd "$D"; /maze/maze1
   4. **Run from the planted directory.** `cd` into the 755 dir containing `libc.so.4` and run
      `/maze/maze1`. The loader loads the planted library, the constructor fires as `maze2`,
      and it prints `jJF6jn9qW6` (then `main` prints "Hello World!").
+- **Vulnerability class:** shared-library planting (loader search-order hijack via a relative `NEEDED` entry).
+- **Transferable checklist:** (1) `readelf -d` every setuid binary and look for relative/nonstandard `NEEDED` names; (2) a constructor runs with the post-setuid credentials — act immediately, don't wait for main; (3) use raw `write` in constructors, not stdio; (4) `AT_SECURE` rules out `LD_PRELOAD` on setuid targets, so the `NEEDED` entry itself is the delivery.
 - **Password for maze2:** `jJF6jn9qW6`
 - **Verification:** confirmed by logging in as `maze2` (uid 15002; `cat /etc/maze_pass/maze2`
   matches).
@@ -201,6 +205,8 @@ getconf PAGESIZE; sysctl kernel.randomize_va_space   # ASLR off
      reverse order.
     7. **Finalize.** Read the hit address from `hit.txt`, re-run `/maze/maze2` with
        `argv[1] = push <hit>; ret` once, and take the printed password.
+- **Vulnerability class:** function-pointer overwrite with a NUL-byte-filtered transport.
+- **Transferable checklist:** (1) measure copy length and the pointer's offset; when the copy can't reach the return address, look for a call-through-pointer; (2) push-ret is the 8-byte redirect primitive; (3) payloads riding the environment need a NOP sled — sweep a range, not an address; (4) build NUL-free encodings at the SOURCE (imm8 forms, multi-slash fillers), never filter after; (5) skip sweep candidates whose hex contains `00`.
 - **Password for maze3:** `pKWcO3NfC6`
 - **Verification:** confirmed by SSH login as `maze3` (uid 15003; `cat /etc/maze_pass/maze3`
   matches).
@@ -260,6 +266,8 @@ cat /etc/maze_pass/maze4   # MB583SjyFZ
        (`0x1337c0de` little-endian).
     5. **Run it.** `/maze/maze3 $(printf '\xde\xc0\x37\x13')` → shell as `maze4`
        (uid=15004, gid stays 15003). `cat /etc/maze_pass/maze4` → `MB583SjyFZ`.
+- **Vulnerability class:** self-modifying code (mprotect + in-place xor decode) driven by a magic-constant handshake.
+- **Transferable checklist:** (1) spot the mprotect shape (syscall 125, page-aligned base, prot 7) — after it, treat decrypted bytes as the real code; (2) lodsd/xor/stosd is one-shot xor-key decoding in place; (3) magic-constant stdin handshakes are the genre convention — try the classics before static analysis; (4) argc-zero probes at _start are bait-path selectors; (5) running the binary IS the decoder — drive the live process.
 - **Password for maze4:** `MB583SjyFZ`
 - **Verification:** confirmed by SSH login as `maze4` (uid 15004; password file matches).
 - **Recording:** `recordings/maze/L3.cast`.
@@ -337,6 +345,8 @@ cat /etc/maze_pass/maze4   # MB583SjyFZ
    process `euid=15005`; `execv` of our ELF keeps that euid; the stub re-execs dash `-p`,
    which preserves it; `cat` then reads `/etc/maze_pass/maze5` (mode 400 maze5).
 
+- **Vulnerability class:** ELF-structure abuse (a gate parsed by two readers — the kernel and the level's ad-hoc checks).
+- **Transferable checklist:** (1) map the gate's reads to ELF fields by offset, not by name; (2) the kernel-ignored field list (`EI_PAD`, `p_paddr`, `e_shoff`) is payload real estate; (3) when the gate's lseek offset and the real `e_phoff` agree, the gate costs nothing; (4) exec'd payloads keeping euid need `dash -p`; (5) size gates are satisfied by padding; (6) the overlap method applies to any format parsed by two readers (PDF polyglots, ZIP-carried ELFs).
 - **Password for maze5:** `A3846ZPJuH`
 - **Verification:** confirmed by SSH login as `maze5` (uid 15005; password file matches).
 - **Recording:** `recordings/maze/L4.cast`.
@@ -390,6 +400,8 @@ cat /etc/maze_pass/maze4   # MB583SjyFZ
    instead. `setreuid(euid,euid)` fixes both uids to maze6, so `id` shows
    uid=15006 with gid still 15005.)
 
+- **Vulnerability class:** keygen derivation — inverting the validator's arithmetic (validator-as-equation).
+- **Transferable checklist:** (1) group the stores into strings and the loops into formulas before reading instruction-by-instruction; (2) write the relation in math, not assembly; (3) invert algebraically — a closed form beats a search; (4) mind the modulus: subtraction wraps, and the wrap byte confirms the formula; (5) backwards scans and full-match requirements mean no oracle — derive, don't guess.
 - **Password for maze6:** `dXEKrdYgQR`
 - **Verification:** confirmed by SSH login as `maze6` (uid 15006; password file matches).
 - **Recording:** `recordings/maze/L5.cast`.
@@ -445,6 +457,8 @@ cat /etc/maze_pass/maze4   # MB583SjyFZ
    ckkOx2s4Ev
    ```
 
+- **Vulnerability class:** FILE-structure corruption + GOT hijack via a positioned partial overwrite (leave-ret pivot onto `exit@GOT`).
+- **Transferable checklist:** (1) map every pointer within and after the overflow; argc/argv/envp in the caller frame usually need repair; (2) identify every consumer of corrupted data — the fprintf flush and the GOT jump are both pivots; (3) partial RELRO makes GOT entries the cheapest redirect; (4) leave-ret converts data-to-stack overlap into control; (5) byte-budget the shellcode against BOTH the transport filter and the level's encoding; (6) sweep the stack address in the LIVE environment.
 - **Password for maze7:** `ckkOx2s4Ev`
 - **Verification:** confirmed by SSH login as `maze7` (uid 15007; password file matches).
 - **Recording:** `recordings/maze/L6.cast`.
@@ -528,6 +542,8 @@ Traps hit along the way:
    avdYfGdEvv
    ```
 
+- **Vulnerability class:** parser exploitation through attacker-controlled format metadata (read-size fields become overflow lengths).
+- **Transferable checklist:** (1) map every format field to how the code uses it — loop bounds, seek offsets, read sizes are control points; (2) a read-size field overflows a fixed buffer by declaration, not by bug; (3) inventory what lives inside the overflowed region (loop variables, freed pointers, format args) — each is a repair duty or a lever; (4) a non-exec heap pushes the payload onto the stack, and stack addresses sweep; (5) encode the crash-vs-hit oracle into the sweep script.
 - **Password for maze8:** `avdYfGdEvv`
 - **Verification:** confirmed by SSH login as `maze8` (uid 15008; password file matches).
 - **Recording:** `recordings/maze/L7.cast`.
@@ -588,6 +604,8 @@ read file -> 33
 EXFIL raw: b'yttCfzKiorcOz5V0Nr9AVk6SZ13IonYV\n'
 ```
 
+- **Vulnerability class:** protocol reimplementation (predictable key derivation over a raw RPC surface).
+- **Transferable checklist:** (1) read the protocol's source before touching the wire; (2) key derivation from predictable inputs is key disclosure; (3) the service's own syscall surface is the attack surface; (4) build the client incrementally and log each syscall's return; (5) reimplement, then abuse the trust the protocol assumed.
 - **Password for drifter0:** `yttCfzKiorcOz5V0Nr9AVk6SZ13IonYV`
 - **Verification:** confirmed by SSH login as `drifter0` (uid 19000, port 2230; password file matches).
 - **Recording:** `recordings/drifter/L0.cast`.
