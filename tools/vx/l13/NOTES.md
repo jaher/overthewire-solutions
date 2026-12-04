@@ -425,3 +425,12 @@ technique addresses the fix. Reopen trigger: lab kernel < 5.18, or a rebuilt
 - Conclusion: the sibling-account angle adds no new route; L13's gate remains the only
   entry and it stays kernel-closed. (The non-setuid levels 15/20 hint at different
   mechanics above L13 but are unreachable without vortex14's password.)
+
+## Eighth cycle addendum (2026-12-04 ~07:50Z): gate bytes re-verified on the live binary
+
+objdump on the live /vortex/vortex13 (as vortex13): 804928f `cmpl $0x0,(%eax)`
+(eax=&argc via the ecx-thunk), 8049292 `je 804929e` (skip exit only when argc==0),
+8049294-99 `push $1; call exit@plt`. The zeroing loops start at 804929e (envp array
+0x804c040, then argv via [eax+4] through the ecx-thunk). Byte-exact confirmation that
+continue-on-argc==0 is the ONLY path to the zeroing loops and vuln(). The gate's
+semantics are exactly as the park states; no alternate reading exists.
