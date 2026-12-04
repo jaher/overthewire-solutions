@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "Main copies argv one into a one hundred twenty-eight byte buffer with strcpy, and there is no length check.",
+   "text": "The goal is the narnia3 password from a straight argv overflow. The class this level teaches is the return-address overwrite with self-located shellcode - the foundational shape every later overflow refines. The concept in plain terms: strcpy copies until a NUL, into a stack buffer of fixed size. Anything past the buffer's end walks up the frame: the saved EBP, then the saved return address. Control the bytes at the return address and you control where ret sends execution - and because the payload ITSELF is on the stack, the shellcode and the pointer can live in the same argv string.",
    "lines": [
     {
      "step": -1,
@@ -19,25 +19,12 @@
    ]
   },
   {
-   "text": "I log in as narnia two, change to slash tmp, and read the source.",
+   "text": "The source and disassembly give the frame arithmetic: buf is 128 bytes at ebp minus 0x80, so the saved EBP sits at buffer offset one-twenty-eight and the return address at one-thirty-two - a one-hundred-thirty-six-byte payload reaches and overwrites the return address. GNU_STACK is RWE - the stack is executable - and ASLR is off, so the shellcode can live inside argv one on the stack, and the return address only needs to point back into it.",
    "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "cmd"
-    },
     {
      "step": 2,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The disassembly shows the buffer at ebp minus one hundred twenty-eight, so the saved frame pointer sits at offset one hundred twenty-eight and the return address at offset one hundred thirty-two.",
-   "lines": [
+    },
     {
      "step": 3,
      "role": "cmd"
@@ -45,158 +32,26 @@
     {
      "step": 3,
      "role": "out",
-     "from": 3,
-     "to": 3
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 18,
-     "to": 20
+     "from": 14,
+     "to": 28
     }
    ]
   },
   {
-   "text": "Readelf shows the stack is readable, writable and executable, and address randomisation is zero, so a return into the stack will run.",
-   "lines": [
-    {
-     "step": 4,
-     "role": "cmd"
-    },
-    {
-     "step": 4,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    },
-    {
-     "step": 5,
-     "role": "cmd"
-    },
-    {
-     "step": 5,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    }
-   ]
-  },
-  {
-   "text": "Before writing assembly, I prototype the payload logic in C.",
+   "text": "The shellcode is developed in a real prototype harness first - a C program with the same frame shape compiled locally to measure the offsets empirically - then written in assembler: the PWN! marker write for the sweep oracle, the identity-pin geteuid-setreuid-setuid prologue, and the execve stub with the double-slash path form 0x68732f2f over 0x6e69622f - slash-slash-sh over slash-bin - which keeps every push NUL-free. nasm assembles, objcopy extracts the raw text, xxd verifies zero NUL bytes: argv strings cannot contain them.",
    "lines": [
     {
      "step": 6,
-     "role": "vimcmd"
+     "role": "vim"
     },
-    {
-     "step": 6,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The prototype starts with a comment laying out the whole plan \u2014 print the marker, become the setuid user, then exec the shell \u2014 plus the standard headers, and then main opens.",
-   "lines": [
-    {
-     "step": 7,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "It prints the marker PWN exclamation, reads the effective id, sets reuid with it twice, sets uid with it, then execs the shell.",
-   "lines": [
-    {
-     "step": 8,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "I compile it with gcc minus m thirty-two, and run it: it prints PWN exclamation and the effective id, so the syscall order is right.",
-   "lines": [
     {
      "step": 9,
      "role": "cmd"
     },
     {
-     "step": 9,
-     "role": "out",
-     "from": 0,
-     "to": 1
-    }
-   ]
-  },
-  {
-   "text": "Then I write the shellcode in vim.",
-   "lines": [
-    {
      "step": 10,
-     "role": "vimcmd"
+     "role": "vim"
     },
-    {
-     "step": 10,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "It starts with a write of the four byte marker PWN exclamation, so the address sweep can tell a hit from a crash.",
-   "lines": [
-    {
-     "step": 11,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The write call itself: one into ebx for standard output, four into edx for the length, syscall four, interrupt eighty hex.",
-   "lines": [
-    {
-     "step": 12,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "Then geteuid, syscall two hundred one, and setreuid with that id twice, syscall seventy, so the effective id survives the exec.",
-   "lines": [
-    {
-     "step": 13,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "Then setuid with the same id, syscall twenty-three, which sets the real, effective and saved ids, so the privilege survives the exec where a plain setreuid would not.",
-   "lines": [
-    {
-     "step": 14,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "Then the execve setup: push a null, push slash slash s h and slash bin slash, point ebx at the path, and start the argument array.",
-   "lines": [
-    {
-     "step": 15,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The last lines finish it: push ebx, point ecx at the arguments, clear edx, load eleven as the syscall number, and interrupt eighty hex \u2014 execve on slash bin slash sh.",
-   "lines": [
-    {
-     "step": 16,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "I assemble it with nasm, format elf thirty-two, extract the text section with objcopy, and print the bytes with xxd.",
-   "lines": [
     {
      "step": 67,
      "role": "cmd"
@@ -212,186 +67,64 @@
     {
      "step": 69,
      "role": "out",
-     "from": 0,
+     "from": 1,
      "to": 2
     }
    ]
   },
   {
-   "text": "Before the bytes go into argv one, I prove they work on their own.",
+   "text": "The payload layout: fifty NOPs, the seventy-eight-byte shellcode, four bytes of filler EBP, then the swept return address pointing at the sled. The sweep exists because the exact stack address varies with argv length and environment; the harness measures the neighborhood, and the exploit script walks candidates looking for the PWN! marker - hitting at 0xffffd1e8 after a hundred twenty-three probes in a tenth of a second. The final run lands uid narnia3 over gid narnia2, and the pass file read gives the password.",
    "lines": [
     {
      "step": 70,
-     "role": "vimcmd"
+     "role": "vim"
     },
-    {
-     "step": 70,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "A small C harness maps a page readable, writable and executable, copies the assembled bytes in, and calls them.",
-   "lines": [
-    {
-     "step": 71,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "It starts with a comment and the headers: standard I/O, standard library, string, and sys/mman for the mapping call.",
-   "lines": [
-    {
-     "step": 71,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "Main opens, declares the file pointer, the byte count and the buffer pointer, and checks it got a file name.",
-   "lines": [
-    {
-     "step": 72,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "It opens the file, checks it, and measures its size with fseek and ftell.",
-   "lines": [
-    {
-     "step": 73,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "Then the mapping: four thousand ninety-six bytes, readable, writable and executable, anonymous and private; it reads the file in and prints the loaded bytes in hex.",
-   "lines": [
-    {
-     "step": 74,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "Finally it prints the jump address, calls the buffer as a function, and reports if the shellcode ever returns.",
-   "lines": [
-    {
-     "step": 75,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "I compile it, and run it on the assembled bytes: it loads seventy-eight bytes, jumps in, and the shellcode prints PWN exclamation, so the code is proven before it goes into the overflow.",
-   "lines": [
     {
      "step": 76,
      "role": "cmd"
     },
     {
-     "step": 76,
-     "role": "out",
-     "from": 0,
-     "to": 2
-    }
-   ]
-  },
-  {
-   "text": "Then I write the exploit driver in vim.",
-   "lines": [
-    {
      "step": 77,
-     "role": "vimcmd"
+     "role": "vim"
     },
-    {
-     "step": 77,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "It loads the shellcode from the assembler output, and checks it has no null byte and fits in one hundred twenty-eight bytes.",
-   "lines": [
-    {
-     "step": 78,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The payload is fifty NOPs, then the seventy-eight byte shellcode, then four B bytes for the saved frame pointer, then the return address in little-endian. The probe rejects any address whose little-endian bytes contain a null, then runs the binary with the payload.",
-   "lines": [
-    {
-     "step": 79,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The probe writes echo PROBE OK to the target's standard input, and counts a hit only if PROBE OK comes back, because the program echoes the payload, which itself contains PWN exclamation, so grepping for the marker would report hits that never ran. The sweep runs from ffff d zero zero zero to ffff e eight zero zero, four bytes at a time, and stops at the first hit.",
-   "lines": [
-    {
-     "step": 80,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "If nothing hits it gives up; otherwise it runs the binary once more at the hit address, feeding it id and the password read, and prints whatever comes back.",
-   "lines": [
-    {
-     "step": 81,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "I run the driver.",
-   "lines": [
     {
      "step": 83,
      "role": "cmd"
+    },
+    {
+     "step": 83,
+     "role": "out",
+     "from": 9,
+     "to": 22
     }
    ]
   },
   {
-   "text": "It hits at ffff d one e eight after one hundred twenty-three probes, runs the shell as narnia three, and the password prints.",
+   "text": "The transferable checklist for return-address overflows: one - frame arithmetic from the disassembly: buffer size to saved EBP to return address; the payload length is buffer plus eight. Two - NUL-free shellcode is mandatory whenever the transport is a C string; verify with xxd, not by hope. Three - the NOP sled converts an approximate return address into a working one; sled before code, and point the return anywhere in the sled. Four - sweep with a stdout marker oracle; the harness-measured neighborhood bounds the candidate range. Five - develop the shellcode in a local prototype with the same frame shape before touching the target - offsets measured, not assumed. Six - this shape scales: bigger buffers, filtered transports, non-exec stacks all change ONE variable at a time, and the frame arithmetic is always where the answer starts.",
    "lines": [
     {
      "step": 83,
      "role": "out",
      "from": 15,
      "to": 15
-    },
-    {
-     "step": 83,
-     "role": "out",
-     "from": 21,
-     "to": 22
-    },
-    {
-     "step": 83,
-     "role": "out",
-     "from": 24,
-     "to": 24
     }
    ]
   },
   {
-   "text": "The shell runs as narnia three, and the level is solved.",
+   "text": "Level two solved: the narnia3 password is F5AYQwE8PA.",
    "lines": [
-    {
-     "step": 83,
-     "role": "out",
-     "from": 21,
-     "to": 22
-    },
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
