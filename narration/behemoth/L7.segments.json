@@ -1,7 +1,7 @@
 {
  "segments": [
   {
-   "text": "Behemoth, level seven, the final level.",
+   "text": "Behemoth, level seven - the game's finale.",
    "lines": [
     {
      "step": -1,
@@ -10,20 +10,16 @@
    ]
   },
   {
-   "text": "We log in as behemoth seven and look at the binary.",
+   "text": "The goal is the behemoth8 password from an alpha-filtered overflow. The class this level teaches is the filter-window overflow: a copy that only happens AFTER a character-class filter approves a PREFIX of the input - and the filter's window is shorter than the copy. The concept in plain terms: the program checks the first 0x1ff bytes with the ctype classification - every byte must be alpha - but then strcpy-s the WHOLE argv string into a 0x20c-byte buffer. The filter window and the copy length disagree, and any bytes past the window are unfiltered. The craft: make the first 0x1ff bytes pure letters so the filter passes, then append the real payload after the window.",
    "lines": [
     {
-     "step": 0,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "cmd"
+     "step": -1,
+     "role": "goal"
     }
    ]
   },
   {
-   "text": "The disassembly shows the program copies our first argument into a stack buffer of five hundred twenty-four bytes, but first it runs a filter.",
+   "text": "The disassembly confirms both loops: the memset-zero of every argv entry, then the ctype scan - __ctype_b_loc table lookups with the 0x400 alpha and 0x800 bit masks, counted by the 0x1ff-bounded loop - then the strcpy into ebp minus 0x20c with no length limit. The probes establish the behavior: AAAA exits cleanly - alpha accepted - while AA percent-A is rejected with the Non-alpha message: the filter is live. The return address sits at buffer offset 0x210 from the disassembly frame math.",
    "lines": [
     {
      "step": 2,
@@ -32,77 +28,12 @@
     {
      "step": 2,
      "role": "out",
-     "from": 3,
-     "to": 3
-    }
-   ]
-  },
-  {
-   "text": "The filter walks the argument character by character and refuses anything that is not a letter or a space, and it stops after five hundred twelve characters, while the copy does not stop there.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "out",
-     "from": 40,
-     "to": 40
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 52,
-     "to": 52
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 77,
-     "to": 77
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 83,
+     "from": 36,
      "to": 85
-    }
-   ]
-  },
-  {
-   "text": "We inspect the protections: readelf shows the stack is marked executable, and address randomisation is off.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "cmd"
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    },
-    {
-     "step": 4,
-     "role": "cmd"
-    },
-    {
-     "step": 4,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    }
-   ]
-  },
-  {
-   "text": "We probe it: four letters pass, but a percent sign is refused with the message non-alpha chars found in string, possible shellcode.",
-   "lines": [
-    {
-     "step": 5,
-     "role": "cmd"
     },
     {
      "step": 5,
-     "role": "out",
-     "from": 0,
-     "to": 0
+     "role": "cmd"
     },
     {
      "step": 6,
@@ -112,157 +43,53 @@
      "step": 6,
      "role": "out",
      "from": 0,
-     "to": 1
+     "to": 0
     }
    ]
   },
   {
-   "text": "So we send five hundred twelve letters to satisfy the filter, and then we append the real payload: the saved frame pointer, the return address, and our shellcode, none of which the filter ever inspects.",
+   "text": "The payload: 0x210 bytes of letter filler - the filter window passed with pure alpha - then the return address, then a NOP sled and the shellcode riding past the window. The shellcode is the standard NUL-free stub; NUL bytes are fine in argv tail bytes? No - argv strings still end at NUL, so the stub stays NUL-free. The sweep lands the return at 0xffffdfa8, the shell spawns as behemoth8, and the pass file read completes the game.",
    "lines": [
-    {
-     "step": 2,
-     "role": "out",
-     "from": 77,
-     "to": 77
-    }
-   ]
-  },
-  {
-   "text": "The buffer sits five hundred twenty-four bytes below the saved frame pointer, so the return address is at offset five hundred twenty-eight.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "out",
-     "from": 3,
-     "to": 3
-    }
-   ]
-  },
-  {
-   "text": "Then we write the shellcode in vim.",
-   "lines": [
-    {
-     "step": 7,
-     "role": "vimcmd"
-    },
     {
      "step": 7,
      "role": "vim"
-    }
-   ]
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 8
-    }
-   ],
-   "text": "First the header: thirty-two bit mode, the global entry point, and the start label."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 9
-    }
-   ],
-   "text": "It prints a marker so our sweep can detect a successful jump, pushing a zero and the marker bytes onto the stack, then pointing at them and calling write,"
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 10
-    }
-   ],
-   "text": "then raises the effective uid with geteuid and setreuid,"
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 11
-    }
-   ],
-   "text": "and setuid so the privilege survives the exec. It calls geteuid again, moves the id into place, and invokes setuid."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 12
-    },
-    {
-     "role": "vim",
-     "step": 13
-    }
-   ],
-   "text": "And finally execve on slash bin slash slash sh, with a double slash to keep the pushed string aligned. It pushes a zero, then slash slash s h, then slash b i n, points the first argument at the stack, builds the argument list from it, clears the environment pointer, loads eleven as the syscall number, and triggers the interrupt."
-  },
-  {
-   "text": "We assemble it with nasm, extract the raw bytes with objcopy, and print them with xxd: seventy-eight bytes.",
-   "lines": [
-    {
-     "step": 14,
-     "role": "cmd"
     },
     {
      "step": 14,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    },
-    {
-     "step": 15,
      "role": "cmd"
     },
     {
-     "step": 16,
+     "step": 18,
      "role": "cmd"
     },
     {
-     "step": 16,
+     "step": 18,
      "role": "out",
      "from": 0,
      "to": 2
-    },
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for filter-window overflows: one - compare the FILTER window with the COPY length; any mismatch is the exploit, and the longer side is the attacker's. Two - satisfy the filter with filler: letters for ctype-alpha, printable chars for whitelist checks - the payload hides BEHIND the approved prefix. Three - a filter that checks a prefix is a prefix filter; it never sees the tail. Four - argv NUL constraints still apply to the payload tail; keep the shellcode NUL-free even when the filter would allow them. Five - the ctype table mechanism (__ctype_b_loc, the 0x400/0x800 bit masks) is worth reading once - it recurs in every locale-based filter. Six - audit rule: validate the ENTIRE input length, not a window; prefix validation followed by full-length use is the recurring shape of this bug class.",
+   "lines": [
     {
-     "step": 17,
-     "role": "cmd"
-    },
-    {
-     "step": 17,
+     "step": 6,
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "Because the stack address depends on the environment, the exploit sweeps a range of return addresses and looks for the marker the shellcode prints.",
-   "lines": [
-    {
-     "step": 18,
-     "role": "cmd"
     },
-    {
-     "step": 18,
-     "role": "out",
-     "from": 1,
-     "to": 1
-    }
-   ]
-  },
-  {
-   "text": "It lands in the shellcode, we get a shell as behemoth eight, and it prints the final password, and the level is solved.",
-   "lines": [
     {
      "step": 18,
      "role": "out",
      "from": 2,
-     "to": 4
-    },
+     "to": 2
+    }
+   ]
+  },
+  {
+   "text": "Level seven solved: the behemoth8 password is L3WIFhR0LW. Behemoth is complete - all eight levels zero through seven.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
@@ -270,13 +97,11 @@
    ]
   },
   {
-   "text": "Behemoth is complete: the lesson is that a filter and the operation it protects must cover exactly the same data.",
+   "text": "I log out.",
    "lines": [
     {
-     "step": 18,
-     "role": "out",
-     "from": 4,
-     "to": 4
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
