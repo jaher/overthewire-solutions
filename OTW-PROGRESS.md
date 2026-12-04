@@ -802,3 +802,21 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
 - PUSH RESOLUTION (2026-12-04, supervisor note): the supervisor pushes from the host
   every cycle - the agent must NOT re-attempt git push (no deploy key in the container,
   by design). Keep committing locally only.
+- VORTEX L13 SUPERVISOR ANGLES (2026-12-04 ~14:30-15:10Z): all five closed with commits.
+  (1) argc13.c prints the CHILD's argc for six distinct kernel exec paths (execve {NULL},
+  execve NULL, int-0x80 both forms, execveat AT_EMPTY_PATH, posix_spawn) - ALL report
+  argc=1 (2631dd8). (2) Fix commit dcd46d897adb read from source: trigger is bprm->argc==0
+  in COMMON do_execveat_common(); count() returns 0 for NULL and empty-list alike; kernel
+  5.18+ normalizes to one empty string; kernel_execve rejects argc==0 with -EINVAL (973fa32).
+  (3) Non-gate printf reach: already closed (ninth cycle call graph, single callers).
+  (4) Full-box sweep: getcap stock-only, snapd 2.77.1 current, supervisor socket root-only,
+  no readable vortex14 material (330a274). (5) Kernel LPE surface: unprivileged userns
+  EPERM-live, unprivileged_bpf_disabled=1, io_uring open but no public LPE for 7.0.0-1014-aws,
+  LSM stack lockdown/capability/landlock/yama/apparmor/ima/evm (9b8ace8). L13 park stands on
+  13 evidence cycles; reopen triggers = kernel < 5.18, binary md5 change, public bypass.
+- VORTEX SCOPE DISCOVERY (2026-12-04 ~15:20Z): the OTW page now says "27 levels" (repo
+  treated the game as L0-L13); live /vortex/ as vortex13 confirms binaries vortex0..vortex25
+  + /etc/vortex_pass/vortex0..vortex25, all deployed Oct 25 13:40 (vortex13 md5 UNCHANGED).
+  L14+ all sit behind L13's argc==0 gate (vortex14's password keys the whole upper chain;
+  nothing readable names vortex14 outside the account DBs). A kernel drop or binary rebuild
+  reopens a 13-level recording queue. Recorded in tools/vx/l13/NOTES.md + README.

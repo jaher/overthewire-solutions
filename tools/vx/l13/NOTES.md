@@ -531,3 +531,20 @@ secret outside the level binary. Angle 4 closed with fresh sweep evidence.
   ptrace_scope=1 behavior seen in the fifth attempt. Seccomp=0 / NoNewPrivs=0 (no extra
   sandboxing beyond the LSM stack).
 Conclusion: no actionable modern LPE surface on this kernel from uid 5013.
+
+## Thirteenth cycle addendum (2026-12-04 ~15:20Z): SCOPE DISCOVERY - the game is 27 levels, not 14
+
+The OTW Vortex page today states "The Vortex wargame is currently composed of 27
+levels" (historically the repo treated it as L0-L13). Live /vortex/ listing as
+vortex13 confirms binaries vortex0..vortex25 (vortex15 is r-xr-x--- vortex15:vortex15,
+no setuid; vortex20 is r-xr-x--- root:vortex21; vortex16-vortex25 all setuid
+vortexN+1:vortexN) plus /etc/vortex_pass/vortex0..vortex25 - all deployed Oct 25
+13:40 (a full redeploy; vortex13's md5 UNCHANGED, 5c9efbdf32e1d3473cb75511ccbf8fbd).
+Consequences:
+- The GAME's level sequence for Rule-5 purposes extends to at least L25 (binaries);
+  L14+ require vortex14's password, which exists only in vortex14-only files - the
+  ENTIRE upper chain sits behind L13's argc==0 gate. No credential sidestep exists
+  (verified again this cycle: nothing readable names vortex14 outside the account DBs).
+- L13's reopen triggers are unchanged (kernel < 5.18, binary md5, public bypass);
+  this cycle adds a fourth: if the lab ever reopens L13 (kernel drop or binary
+  rebuild), L14-L26 become a NEW 13-level recording queue.
