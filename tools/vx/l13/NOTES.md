@@ -572,3 +572,18 @@ trigger is the common-code argc==0 check, not any handler's count).  A
 six-variant coverage already spans every shape a binfmt handler could
 produce.  Angle closed by reasoning anchored in the commit source
 (973fa32) + the twelfth-cycle child-side evidence.
+
+## Thirteenth cycle addendum 4 (2026-12-04 ~17:25Z): allowlist-sufficiency re-check
+
+Micro-angle: does the published technique's format string survive the level's
+own allowlist?  The writeup payloads (%57316x%112$hn / %116$hn) use only x, $,
+h, n, digits, and NUL-padding - every byte is inside ALLOW
+(A-Za-z0-9%.$\n), and the strchr allowlist passes the trailing NUL of the
+fgets buffer by design.  So the allowlist does not gate the TECHNIQUE; it
+only gates WHICH stack slot the write can aim at through the 20-byte fgets
+window - and the writeup's slot indices were derived under that same window
+on the pre-5.18 stack layout, which no longer exists here (argv/env strings
+are zeroed by main's loops, AT_EXECFN layout differs post-normalization).
+Conclusion: even if the gate opened, the fmt-write parameters would need
+re-derivation for the post-5.18 stack layout - recorded so a future reopen
+starts from the right baseline.  The gate itself remains the block.
