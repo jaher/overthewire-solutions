@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "This level has a form that asks for a secret, and it offers to show its own source code.",
+   "text": "The goal is the natas7 password through an included secret file. The class is include-path disclosure: the page's source reveals it reads its secret from includes/secret.inc - a path under the web root, fetchable directly. The concept: includes are only private when they live OUTSIDE the document root; a dot-inc file inside it is a GET away.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "Reading the source, I see it compares our submitted secret against a variable loaded from a file called includes slash secret dot inc.",
+   "text": "The session reads the source - the include path is right there - fetches includes/secret.inc directly: the secret string in plain PHP. Submitting it grants the natas7 password.",
    "lines": [
     {
      "step": 0,
@@ -30,12 +30,7 @@
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "The crucial detail is that this include file lives under the web root, and the server serves it as plain text if we request it directly, so I fetch it, and it contains the secret in plain sight.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
@@ -44,13 +39,8 @@
      "step": 1,
      "role": "out",
      "from": 0,
-     "to": 2
-    }
-   ]
-  },
-  {
-   "text": "I submit that value through the form, and the page grants access and prints the password for natas seven, and the level is solved.",
-   "lines": [
+     "to": 0
+    },
     {
      "step": 2,
      "role": "cmd"
@@ -60,7 +50,23 @@
      "role": "out",
      "from": 0,
      "to": 0
-    },
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - read the source for include and require paths; anything inside the webroot is fetchable. Two - dot-files and dot-inc files get no protection from their dot. Three - the fix is storing secrets outside the docroot or in the environment.",
+   "lines": [
+    {
+     "step": 0,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level six solved: the natas7 password is B1szg95UcTnrzwnF3i3TzYHlyYh8iBV0.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"

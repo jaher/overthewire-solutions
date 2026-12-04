@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The site stores your background colour in a cookie, base64 encoded and XOR encrypted with a secret key.",
+   "text": "The goal is the natas12 password through an XOR cookie with a leaked key. The class is known-plaintext key recovery against a repeating-XOR cipher: the cookie holds base64 of XOR-encrypted JSON - showpassword and bgcolor - and the DEFAULT bgcolor is known plaintext. XOR of ciphertext against its known plaintext IS the keystream; the repeating key falls out directly. The concept: any XOR cipher with recoverable plaintext pairs is a keyed cipher with no secrecy.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "I fetch the page headers and pull out the cookie, a base64 blob named data.",
+   "text": "The session fetches the Set-Cookie header, decodes the cookie, and XORs the known default bgcolor fragment against it: the four-byte key kBSw falls out. The forge: encrypt the JSON with showpassword set to yes using the recovered key, base64 it, and send it back as the cookie - the natas12 password prints.",
    "lines": [
     {
      "step": 0,
@@ -30,77 +30,43 @@
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "The encryption is XOR with a repeating key, and the default plaintext is known: a JSON object with show password set to no and a white background. XORing the ciphertext against it recovers the key.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "I open vim and write the script:",
-   "lines": [
-    {
-     "step": 1,
-     "role": "vimcmd"
     },
     {
      "step": 1,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "First chunk: the imports, the cookie pasted in, the base64 decode, and the XOR with the known plaintext, which recovers the repeating key, only four bytes long.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "Second chunk: print the recovered key, build a new JSON object with show password set to yes, encrypt it with the recovered key, and base64 encode it into the forged cookie.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "I run it, and it prints the recovered key and the forged cookie.",
-   "lines": [
-    {
-     "step": 4,
      "role": "cmd"
     },
     {
-     "step": 4,
+     "step": 1,
      "role": "out",
      "from": 0,
+     "to": 1
+    },
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 2,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for XOR key recovery: one - known plaintext against ciphertext yields the keystream directly; repeating keys repeat in it visibly. Two - the default value of any field is free known plaintext - read the source for defaults. Three - re-encrypt with the recovered key; the cipher's own function becomes the forge. Four - the same recovery defeats repeating-key XOR in any protocol: the Krypton L5 machinery in web form.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 1,
      "to": 1
     }
    ]
   },
   {
-   "text": "I send the forged cookie back, and the server decrypts it, sees the flag set, and prints the password for natas twelve, and the level is solved.",
+   "text": "Level eleven solved: the natas12 password is EAGkE8uzFTxeoTT2mMst9Xy7PX6guEng.",
    "lines": [
-    {
-     "step": 5,
-     "role": "cmd"
-    },
-    {
-     "step": 5,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    },
     {
      "step": -1,
      "role": "pw"

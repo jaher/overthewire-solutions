@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The page has links that pass a page parameter to index dot php, and a hint comment says the password for natas eight is in a specific file under etc.",
+   "text": "The goal is the natas8 password through local file inclusion. The class is LFI: the page takes a page parameter and includes the file it names - unsanitized - so the parameter can point anywhere the web user can read, including the password file the hint names. The concept: any include of user-controlled paths is a file-read primitive over the server's whole readable tree.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "I fetch the page and grep for the hint, and it names the file: slash etc slash natas webpass slash natas eight.",
+   "text": "The session reads the source's hint - the password file path - and fetches the page with the page parameter pointed at /etc/natas-webpass/natas8: the include executes the file's contents as page text - the password.",
    "lines": [
     {
      "step": 0,
@@ -30,27 +30,33 @@
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "I pass the full path of the password file as the page parameter, and the application includes whatever file it names, with no validation, and no directory traversal sequences are needed.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "It reads the file and prints its contents into the page, giving us the password for natas eight, and the level is solved.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "out",
      "from": 0,
      "to": 0
-    },
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for LFI: one - any dynamic include path is a read primitive; absolute paths or traversal both work. Two - the hint often names the target file - read the source first. Three - the same primitive reads configs, logs, and proc entries; PHP wrappers (php://filter) extend it to source disclosure.",
+   "lines": [
+    {
+     "step": 0,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level seven solved: the natas8 password is ugXL95KQmUAJJj6bMezOlBNDyI9Imwkc.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
