@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The password for bandit four is in a hidden file inside a directory called inhere.",
+   "text": "The goal is the bandit4 password from a hidden file. The class is dotfile visibility: files starting with a dot are skipped by plain ls. The concept: hidden does not mean protected - the dot prefix is a listing convention, and ls -a defeats it.",
    "lines": [
     {
      "step": -1,
@@ -19,60 +19,53 @@
    ]
   },
   {
-   "text": "I log in as bandit3 with ssh bandit3@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "A plain listing hides names that begin with a dot, so I run ls minus l a on inhere.",
+   "text": "ls -la of the inhere directory reveals dot-file-dot-dot-Hiding-From-You - the file's name is itself a joke about the mechanism. The cat with the exact name prints the password.",
    "lines": [
     {
      "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The listing shows dot and dot dot, and one hidden file named with three leading dots: Hiding-From-You.",
-   "lines": [
+    },
     {
      "step": 1,
+     "role": "out",
+     "from": 1,
+     "to": 2
+    },
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 2,
      "role": "out",
      "from": 0,
-     "to": 3
+     "to": 0
     }
    ]
   },
   {
-   "text": "I cat it by its full path, inhere slash dot dot dot Hiding-From-You.",
+   "text": "The transferable checklist: one - ls -la always; dot-prefixed files are conventionally hidden, never protected. Two - hidden files often hold config, history, and credentials in real systems: .ssh, .bash_history, .env. Three - find with -name '.*' sweeps hidden files recursively when directories nest.",
    "lines": [
     {
-     "step": 2,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "It prints the password for bandit four, and the level is solved.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "cmd"
-    },
-    {
-     "step": 2,
+     "step": 1,
      "role": "out",
-     "from": 0
-    },
+     "from": 2,
+     "to": 2
+    }
+   ]
+  },
+  {
+   "text": "Level three solved: the bandit4 password is xzTXq1rDJQVVAzdv5cHq1TQytTWufAMq.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
     }
    ]
+  },
+  {
+   "text": "I log out.",
+   "lines": []
   }
  ]
 }

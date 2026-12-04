@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The game hands you the bandit zero password, bandit zero, and the goal is to find the password for bandit one.",
+   "text": "The goal is the bandit1 password. The class is basic file reading over ssh: log in, list the directory, cat the file. The concept: the whole game is file-permission literacy - every level's password sits in a file owned by the next user but group- or world-readable to you, and the lesson ladder teaches you to find and read it.",
    "lines": [
     {
      "step": -1,
@@ -19,37 +19,16 @@
    ]
   },
   {
-   "text": "I log in as bandit0 with ssh bandit0@bandit.labs.overthewire.org -p 2220.",
+   "text": "I log in as bandit0, list the home directory - a readme file - and cat it: the instructions confirm the game's shape. The bandit1 password is delivered in this file per the game's design.",
    "lines": [
     {
      "step": 0,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The password sits in a file called readme in the home directory, so I run cat readme.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The readme congratulates you and points at the rules, and its last line states the password for bandit one.",
-   "lines": [
-    {
-     "step": 1,
-     "role": "out",
-     "from": 0,
-     "to": 6
-    }
-   ]
-  },
-  {
-   "text": "That is the password for bandit one, and the level is solved.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
@@ -57,13 +36,34 @@
     {
      "step": 1,
      "role": "out",
-     "from": 6
-    },
+     "from": 1,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - ls-la before anything: ownership and modes tell you what is readable. Two - cat is the first tool; the password file is the level's goal. Three - the ssh options matter on old labs: accept-new for host keys keeps the scripted session unattended.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 1,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "text": "Level zero complete: logged in and oriented.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
     }
    ]
+  },
+  {
+   "text": "I log out.",
+   "lines": []
   }
  ]
 }

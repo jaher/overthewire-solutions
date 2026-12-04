@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The password for bandit seven is somewhere on the whole filesystem: a file owned by user bandit seven, in group bandit six, exactly thirty-three bytes.",
+   "text": "The goal is the bandit7 password from a file somewhere on the whole system, owned by bandit7, group bandit6, exactly 33 bytes. The class is system-wide attribute search with permission-error suppression: find from root hits thousands of unreadable directories, and the 2-greater-than-dev-null stderr redirect silences the noise.",
    "lines": [
     {
      "step": -1,
@@ -19,45 +19,18 @@
    ]
   },
   {
-   "text": "I log in as bandit6 with ssh bandit6@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I run find from the root, filtering on user, group, and exact size in bytes, sending the flood of permission denied errors to dev null.",
+   "text": "The find from slash with -user bandit7 -group bandit6 -size 33c and stderr discarded returns exactly one path: the dpkg info directory's bandit7.password. The cat prints it.",
    "lines": [
     {
      "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Exactly one path matches: var lib dpkg info slash bandit seven dot password.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "out",
-     "from": 0
-    }
-   ]
-  },
-  {
-   "text": "I cat it.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "It prints the password for bandit seven, and the level is solved.",
-   "lines": [
+     "from": 0,
+     "to": 0
+    },
     {
      "step": 2,
      "role": "cmd"
@@ -65,13 +38,34 @@
     {
      "step": 2,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - owner plus group plus size is a precise fingerprint; use all three when the level gives them. Two - stderr redirection is mandatory for system-wide finds: unreadable paths are noise, not errors. Three - dpkg info directories hold package metadata - a real place files hide in plain sight.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level six solved: the bandit7 password is Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
     }
    ]
+  },
+  {
+   "text": "I log out.",
+   "lines": []
   }
  ]
 }

@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The inhere directory holds ten files with similar dash-prefixed names, and exactly one of them is human-readable text.",
+   "text": "The goal is the bandit5 password from one file among many. The class is content-type identification: ten dash-files, only one human-readable. The concept: file magic - the file command reads each file's header bytes and names its type; text versus data is decided by content, not extension.",
    "lines": [
     {
      "step": -1,
@@ -19,60 +19,53 @@
    ]
   },
   {
-   "text": "I log in as bandit4 with ssh bandit4@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The file command inspects magic bytes instead of trusting names, so I run file on every file in inhere.",
+   "text": "The file command over the glob tags nine files as data and one - file07 - as ASCII text. The cat on that one prints the password.",
    "lines": [
     {
      "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Seven come back as data, two as non-ISO extended ASCII text, and one, file zero seven, as ASCII text.",
-   "lines": [
+    },
     {
      "step": 1,
+     "role": "out",
+     "from": 1,
+     "to": 7
+    },
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 2,
      "role": "out",
      "from": 0,
-     "to": 9
+     "to": 0
     }
    ]
   },
   {
-   "text": "Because the name starts with a dash, I pass it with the directory prefix: cat inhere slash dash file zero seven.",
+   "text": "The transferable checklist: one - file everything before reading anything; magic beats names. Two - the ASCII-text tag is the human-readable marker; data means binary. Three - the same workflow sorts dumps, attachments, and evidence files in real forensics.",
    "lines": [
     {
-     "step": 2,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "It prints the password for bandit five, and the level is solved.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "cmd"
-    },
-    {
-     "step": 2,
+     "step": 1,
      "role": "out",
-     "from": 0
-    },
+     "from": 7,
+     "to": 7
+    }
+   ]
+  },
+  {
+   "text": "Level four solved: the bandit5 password is 6C7h9GD8M6ai5nr7wo1RonrzFjj9yIrG.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
     }
    ]
+  },
+  {
+   "text": "I log out.",
+   "lines": []
   }
  ]
 }

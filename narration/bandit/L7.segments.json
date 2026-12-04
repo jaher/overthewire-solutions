@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The password for bandit eight is in data dot txt, on the line with the word millionth.",
+   "text": "The goal is the bandit8 password from a data file of thousands of word-password pairs. The class is content filtering: grep finds the line containing the unique marker word - millionth - and the password is the second field of that line.",
    "lines": [
     {
      "step": -1,
@@ -19,25 +19,7 @@
    ]
   },
   {
-   "text": "I log in as bandit7 with ssh bandit7@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The file holds many lines, each pairing a word with a value separated by a tab, so I run grep millionth on data dot txt.",
-   "lines": [
-    {
-     "step": 1,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Grep prints the single matching line, and the value after the tab is the password for bandit eight, and the level is solved.",
+   "text": "The grep on data.txt for millionth returns exactly one line: the word, a tab, and the password.",
    "lines": [
     {
      "step": 1,
@@ -46,13 +28,34 @@
     {
      "step": 1,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - grep for the discriminator the level names; unique markers isolate single lines in any size file. Two - tab-separated pairs yield their second field to cut -f2 or awk. Three - content filtering is the daily workhorse of log analysis: pattern in, answer out.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level seven solved: the bandit8 password is VR1ljMayciFxbnUokuQmJFw6QC9VKtub.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
     }
    ]
+  },
+  {
+   "text": "I log out.",
+   "lines": []
   }
  ]
 }
