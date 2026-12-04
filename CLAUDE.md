@@ -148,6 +148,23 @@ terminal screen, it does not belong in `out` — no matter how useful it is.
   as they appear on screen. No "as we can see here" filler, no terminal-
   side commentary duplicated as text — the narration explains, the terminal
   shows.
+- **VERY pedagogic bar (user, 2026-12-04) — "teach the skill, not the
+  solve."** Every transcript must go beyond narrating what happened:
+  (a) name the VULNERABILITY CLASS up front and explain the concept in
+  plain terms BEFORE exploiting it (what a ret2libc is, why NX kills
+  shellcode, what an allocator's freelist does, what a TOCTOU window is);
+  (b) narrate the payload/construction byte-by-byte or field-by-field at
+  the moment it matters (why THIS offset, why THIS flag, why this address
+  is stable, why this byte must be NUL-free);
+  (c) explain every DEAD END and how it was ruled out — the probes that
+  failed, the hypothesis discarded, what evidence closed it (this is the
+  part a learner cannot reconstruct from a clean solve);
+  (d) end segments with the transferable lesson ("this works on any
+  gets()-into-80-bytes binary with NX and no PIE; here is the checklist"),
+  so the reader can re-apply the technique elsewhere.
+  A transcript that only describes the steps is NOT done: the test is
+  whether someone learning the skill can reproduce the exploit development
+  from scratch after listening — including the false starts.
 - Levels added or re-recorded get their transcript in the SAME commit.
   A level without an educational transcript is not done.
 
