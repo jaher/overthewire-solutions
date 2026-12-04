@@ -1,335 +1,120 @@
 {
  "segments": [
   {
+   "text": "Utumno, level six.",
    "lines": [
     {
-     "role": "goal",
-     "step": -1
+     "step": -1,
+     "role": "goal"
     }
-   ],
-   "text": "Utumno, level six."
+   ]
   },
   {
+   "text": "The goal is the utumno7 password from a table-writer. The class this level teaches is the signed-index bypass chaining into an arbitrary-write primitive - the technique of using one bounded-looking operation to corrupt a DIFFERENT pointer, and then letting a second operation do the actual damage. The concept in plain terms: a bounds check against a signed comparison does not stop negative indexes - and on a 32-bit machine a negative index in an array expression is a perfectly valid address below the array. Whoever controls table minus one controls whatever pointer happens to live there.",
    "lines": [
     {
-     "role": "cmd",
-     "step": 0
+     "step": -1,
+     "role": "goal"
     }
-   ],
-   "text": "I log in as utumno six."
+   ]
   },
   {
+   "text": "main's shape: a malloc of 0x20 bytes held at ebp minus 0x34, strtoul of argv one as the position with the guard if position is greater than ten exit - note the guard is SIGNED, jle - strtoul of argv two as the value, then the store: table plus position times four gets the value, with table on the stack at ebp minus 0x30. The probe at position one writes and reads back correctly. The probe at position 4294967295 - which as a signed int is minus one - passes the guard and segfaults: the write went BELOW the array. That probe is the proof the guard only bounds the upper side.",
    "lines": [
     {
-     "role": "cmd",
-     "step": 1
-    },
-    {
-     "from": 0,
-     "role": "out",
-     "step": 1,
-     "to": 0
-    },
-    {
-     "role": "cmd",
-     "step": 2
-    },
-    {
-     "from": 0,
-     "role": "out",
      "step": 2,
-     "to": 1
-    }
-   ],
-   "text": "Running it with no arguments prints Missing args. With one, deadbeef, hello, it prints the table entry and the description."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 3
+     "role": "cmd"
     },
     {
-     "from": 11,
-     "role": "out",
      "step": 3,
-     "to": 14
+     "role": "cmd"
     },
     {
-     "from": 23,
-     "role": "out",
      "step": 3,
-     "to": 31
-    },
-    {
-     "from": 32,
      "role": "out",
-     "step": 3,
-     "to": 40
-    },
-    {
      "from": 41,
-     "role": "out",
-     "step": 3,
-     "to": 42
-    }
-   ],
-   "text": "The program takes three arguments: a decimal position, a hexadecimal value, and a description. It allocates thirty two bytes, parses the value as hexadecimal and the position as decimal, and checks the position."
-  },
-  {
-   "lines": [
-    {
-     "from": 48,
-     "role": "out",
-     "step": 3,
-     "to": 50
+     "to": 48
     },
     {
-     "from": 51,
-     "role": "out",
-     "step": 3,
-     "to": 57
-    },
-    {
-     "from": 59,
-     "role": "out",
-     "step": 3,
-     "to": 66
-    }
-   ],
-   "text": "If the check passes, it writes the value into a table at that index, copies the description into the allocated buffer with strcpy, and prints the entry and the description."
-  },
-  {
-   "lines": [
-    {
-     "from": 41,
-     "role": "out",
-     "step": 3,
-     "to": 42
-    }
-   ],
-   "text": "The check is a signed comparison: if the position as a signed integer is greater than ten, it exits. But the index is then used as a full thirty two bit value."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 4
-    },
-    {
-     "from": 0,
-     "role": "out",
      "step": 4,
-     "to": 0
+     "role": "cmd"
     },
     {
-     "from": 41,
+     "step": 4,
      "role": "out",
-     "step": 3,
-     "to": 42
-    }
-   ],
-   "text": "Passing four billion two hundred ninety four million nine hundred sixty seven thousand two hundred ninety five is minus one as a signed integer, so it passes the check, and the write goes to table minus one. Running it that way segfaults."
-  },
-  {
-   "lines": [
-    {
-     "from": 14,
-     "role": "out",
-     "step": 3,
-     "to": 14
-    },
-    {
-     "from": 48,
-     "role": "out",
-     "step": 3,
-     "to": 57
-    }
-   ],
-   "text": "The table write lands at ebp plus the index times four minus zero x three zero, so index minus one lands at ebp minus zero x three four. That slot is the saved copy of the malloc pointer, which is exactly the destination that strcpy uses. So the value we supply becomes the address that the description is copied to."
-  },
-  {
-   "lines": [
-    {
-     "from": 48,
-     "role": "out",
-     "step": 3,
-     "to": 57
-    }
-   ],
-   "text": "That is an arbitrary write of a string to an address we choose, with a value we also choose."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 5
-    },
-    {
      "from": 0,
-     "role": "out",
-     "step": 5,
-     "to": 0
-    },
-    {
-     "role": "cmd",
-     "step": 6
-    },
-    {
-     "from": 0,
-     "role": "out",
-     "step": 6,
      "to": 0
     }
-   ],
-   "text": "The stack is executable and address randomisation is off."
+   ]
   },
   {
+   "text": "What lives at table minus one? The saved copy of the malloc'd buffer pointer at ebp minus 0x34 - directly below the table array. So writing position minus one REPLACES the strcpy destination pointer, and the unbounded strcpy of argv three then writes attacker bytes to any address we choose. That is the two-step primitive: the index bypass corrupts a pointer, the pointer drives the real write. The target: the saved return address at ebp plus four. And argv three carries a pointer-and-code sandwich - the address of the shellcode as the first dword, the shellcode right after - so strcpy writes the pointer over the return slot and the code right behind it: leave-ret jumps into the code that immediately follows the overwritten slot.",
    "lines": [
     {
-     "role": "vimcmd",
-     "step": 7
+     "step": 23,
+     "role": "vim"
     },
     {
-     "role": "vim",
-     "step": 7
+     "step": 24,
+     "role": "vim"
     }
-   ],
-   "text": "I open vim and write the shellcode:"
+   ]
   },
   {
+   "text": "The shellcode is the identity-pinning exec stub; the sandwich needs its addresses fixed, which ASLR-off makes deterministic - the stack layout of a fixed argv set is stable, so gdb measures the code address once. The exploit fires and the password prints directly - no sweep needed this time because the sandwich's self-referential pointer means the code location is the only address that matters, and it is inside our own argv block.",
    "lines": [
     {
-     "role": "vim",
-     "step": 8
-    }
-   ],
-   "text": "The header, the start label, and the marker comment, with eax zeroed."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 9
-    }
-   ],
-   "text": "The marker write: push a zero, push PWN exclamation, then write four bytes to standard output."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 10
-    }
-   ],
-   "text": "Then the user-id calls: geteuid, then setreuid with the id in both slots."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 11
-    }
-   ],
-   "text": "Then setuid, and the path begins: the password file path as dwords, null first."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 12
-    }
-   ],
-   "text": "Then the rest of the path pushes, and the open call. The remaining words of the password path are pushed in reverse so the full path sits on the stack, and the stack pointer becomes the path argument. The flags are cleared for a read-only open, five is loaded as the syscall number, and the interrupt makes the call."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 13
-    }
-   ],
-   "text": "Then read the password file into a stack buffer. The file descriptor from the open call is saved, and sixty-four bytes of stack are reserved for the buffer. The buffer address and the length are set up, three is loaded as the syscall number for the read, and the byte count that comes back is kept for the write that follows, with the output descriptor set to one."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 14
-    }
-   ],
-   "text": "Then write it to standard output and exit. The buffer address goes back into place, four is loaded as the syscall number, and the interrupt writes the bytes that were read. Then one is loaded as the syscall number, the exit code is cleared to zero, and the final interrupt exits."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 15
+     "step": 7,
+     "role": "vim"
     },
     {
-     "role": "cmd",
-     "step": 16
+     "step": 15,
+     "role": "cmd"
     },
     {
-     "from": 0,
-     "role": "out",
-     "step": 16,
-     "to": 5
+     "step": 17,
+     "role": "cmd"
     },
     {
-     "role": "cmd",
-     "step": 17
-    },
-    {
-     "role": "cmd",
-     "step": 18
-    },
-    {
-     "from": 0,
-     "role": "out",
-     "step": 18,
-     "to": 4
-    },
-    {
-     "role": "cmd",
-     "step": 19
-    },
-    {
-     "from": 0,
-     "role": "out",
-     "step": 19,
-     "to": 0
-    }
-   ],
-   "text": "We assemble with nasm, inspect the encoding with objdump, extract with objcopy, check the bytes with xxd, and wc counts one hundred thirty one bytes."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 31
-    }
-   ],
-   "text": "The exploit points the destination at the saved return address, and makes the description start with a pointer to the code that follows it. So strcpy writes the pointer over the return slot and the shellcode immediately after, and the leave and ret jump straight into the code, with no separate stack pivot."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 31
-    },
-    {
-     "from": 1,
-     "role": "out",
      "step": 31,
-     "to": 1
+     "role": "cmd"
     },
     {
-     "role": "pw",
-     "step": -1
+     "step": 31,
+     "role": "out",
+     "from": 0,
+     "to": 1
     }
-   ],
-   "text": "The password is V seven U one Z v Q C b P."
+   ]
+  },
+  {
+   "text": "The transferable checklist for signed-index bypasses: one - a signed upper-bound check leaves the negative half open; test with 4294967295 as a probe, it costs one segfault. Two - inventory what lives BELOW the array: saved pointers, frame data, other locals - the index minus one write is aimed at those. Three - corrupting a pointer variable converts a bounded write into an arbitrary write at the next use; strcpy destinations, FILE handles, and callback pointers are the usual victims. Four - the pointer-plus-code sandwich writes its own target next to its payload: with a self-referential layout, only one address needs measuring. Five - probe-first exploitation: the two probe commands at the start of this session gave the guard's exact shape and the crash confirming the negative route before any payload was built. Six - audit rule: every array index needs BOTH sides bounded in the same signedness as the access; unsigned access with signed check or the reverse is a write primitive.",
+   "lines": [
+    {
+     "step": 31,
+     "role": "out",
+     "from": 1,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "text": "Level six solved: the utumno7 password is V7U1ZvQCbP.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ]
   }
  ]
 }
