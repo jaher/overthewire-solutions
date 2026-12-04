@@ -10,20 +10,16 @@
    ]
   },
   {
-   "text": "We log in as behemoth three and look at the binary.",
+   "text": "The goal is the behemoth4 password from a format-string bug in a bounded-read program. The class this level teaches is that fgets bounds the INPUT but not the FORMAT: a two-hundred-byte read into a two-hundred-byte buffer is safe - until that buffer is handed to printf as a format string. The concept: the vulnerability is never just the copy; it is the USE. Every string that reaches a printf-family call unchecked is a format primitive, whatever brought it there.",
    "lines": [
     {
-     "step": 0,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "cmd"
+     "step": -1,
+     "role": "goal"
     }
    ]
   },
   {
-   "text": "We disassemble main with objdump: it reads up to two hundred bytes with fgets, then passes the buffer straight to printf as the format string.",
+   "text": "The disassembly: fgets with the exact buffer size - safe read - then printf of the buffer itself as format - the bug. The probe confirms: feeding percent-p fields makes the program print stack dwords. The exploit follows the Narnia L7 double-write pattern but bigger: the format string in the fgets buffer has room for embedded pointers, and the printf is the write primitive.",
    "lines": [
     {
      "step": 2,
@@ -32,71 +28,9 @@
     {
      "step": 2,
      "role": "out",
-     "from": 9,
-     "to": 12
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 17,
+     "from": 12,
      "to": 19
-    }
-   ]
-  },
-  {
-   "text": "That is a format string vulnerability: anything we type is interpreted as a format directive, so percent n and percent h n let us write a value to an address we supply.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "out",
-     "from": 19,
-     "to": 19
-    }
-   ]
-  },
-  {
-   "text": "We check the relocations with objdump: printf, fgets and puts are imported, but we do not need the GOT; we target the saved return address.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "cmd"
     },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 7,
-     "to": 9
-    }
-   ]
-  },
-  {
-   "text": "We inspect the protections: readelf shows the stack is executable, and address randomisation is off.",
-   "lines": [
-    {
-     "step": 4,
-     "role": "cmd"
-    },
-    {
-     "step": 4,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    },
-    {
-     "step": 5,
-     "role": "cmd"
-    },
-    {
-     "step": 5,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    }
-   ]
-  },
-  {
-   "text": "We probe it by piping a format string in, and the program prints stack words back at us, confirming our input is interpreted as a format string.",
-   "lines": [
     {
      "step": 6,
      "role": "cmd"
@@ -104,132 +38,18 @@
     {
      "step": 6,
      "role": "out",
-     "from": 0,
-     "to": 2
+     "from": 1,
+     "to": 1
     }
    ]
   },
   {
-   "text": "The buffer sits two hundred bytes below the frame pointer, so the saved frame pointer is at offset two hundred and the return address at offset two hundred four.",
+   "text": "The write plan: two percent-hn writes compose the return address over the saved EIP, with the counts accumulated across the format - percent-56681-c then percent-41-dollar-hn for the low half, percent-8854-c then percent-42-dollar-hn for the high half. The embedded pointer dwords sit in the buffer itself at the vararg slots the probe mapped. The shellcode lives in an ARGUMENT string - argv[0] region measured with the debugger, buffer at 0xffffdd50 - and the return address points into it; FMTLAND is the marker oracle for the landing.",
    "lines": [
-    {
-     "step": 2,
-     "role": "out",
-     "from": 10,
-     "to": 10
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 17,
-     "to": 17
-    }
-   ]
-  },
-  {
-   "text": "Then we write the shellcode in vim.",
-   "lines": [
-    {
-     "step": 7,
-     "role": "vimcmd"
-    },
     {
      "step": 7,
      "role": "vim"
-    }
-   ]
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 8
-    }
-   ],
-   "text": "First the header: thirty-two bit mode, the global entry point, and the start label."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 9
-    }
-   ],
-   "text": "It prints a marker so our sweep can detect a successful jump, pushing a zero and the marker bytes onto the stack, then pointing at them and calling write,"
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 10
-    }
-   ],
-   "text": "then raises the effective uid with geteuid and setreuid,"
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 11
-    }
-   ],
-   "text": "and setuid so the privilege survives the exec. It calls geteuid again, moves the id into place, and invokes setuid."
-  },
-  {
-   "lines": [
-    {
-     "role": "vim",
-     "step": 12
     },
-    {
-     "role": "vim",
-     "step": 13
-    }
-   ],
-   "text": "And finally execve on slash bin slash sh. It pushes a zero, then slash slash s h, then slash b i n, points the first argument at the stack, builds the argument list from it, clears the environment pointer, loads eleven as the syscall number, and triggers the interrupt."
-  },
-  {
-   "text": "We assemble it with nasm, extract the raw bytes with objcopy, and print them with xxd: seventy-eight bytes.",
-   "lines": [
-    {
-     "step": 14,
-     "role": "cmd"
-    },
-    {
-     "step": 14,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    },
-    {
-     "step": 15,
-     "role": "cmd"
-    },
-    {
-     "step": 16,
-     "role": "cmd"
-    },
-    {
-     "step": 16,
-     "role": "out",
-     "from": 0,
-     "to": 2
-    },
-    {
-     "step": 17,
-     "role": "cmd"
-    },
-    {
-     "step": 17,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    }
-   ]
-  },
-  {
-   "text": "We run the exploit: it leaks the address of the argument vector, derives the buffer address, and verifies the guess with a marker string.",
-   "lines": [
     {
      "step": 18,
      "role": "cmd"
@@ -238,33 +58,47 @@
      "step": 18,
      "role": "out",
      "from": 1,
-     "to": 2
+     "to": 6
     }
    ]
   },
   {
-   "text": "The return slot sits two hundred four bytes into the buffer, and the format string writes the shellcode address there in two halves, with arguments forty one and forty two.",
+   "text": "The run: the Welcome line prints the padded format output, the goodbye follows, and the shellcode fires - PWN! then the shell as behemoth4, pass file read.",
    "lines": [
     {
      "step": 18,
      "role": "out",
-     "from": 3,
-     "to": 4
+     "from": 7,
+     "to": 11
     }
    ]
   },
   {
-   "text": "The exploit prints the marker and a shell as behemoth four, and the password, and the level is solved.",
+   "text": "The transferable checklist for format strings behind safe reads: one - audit the USE of every buffer, not just its fill; fgets-bounded input into printf is still a format bug. Two - the double percent-hn compose with accumulated counts, as in Narnia L7; large value differences need the wrap arithmetic. Three - embedded pointers ride in the format buffer; the vararg slot mapping comes from a numbered probe. Four - when the format buffer is too small for shellcode, stage the code elsewhere - an argument string - and point the overwritten return at it; measure the argument region separately. Five - a distinct landing marker (FMTLAND here) separates format-write success from shellcode success in the oracle chain. Six - audit rule: printf(str) with any non-literal str is a vulnerability regardless of how str arrived; the compiler's -Wformat catches exactly this pattern.",
    "lines": [
     {
      "step": 18,
      "role": "out",
      "from": 10,
-     "to": 11
-    },
+     "to": 10
+    }
+   ]
+  },
+  {
+   "text": "Level three solved: the behemoth4 password is ABTmcqez7l.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
