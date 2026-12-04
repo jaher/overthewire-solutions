@@ -587,3 +587,30 @@ are zeroed by main's loops, AT_EXECFN layout differs post-normalization).
 Conclusion: even if the gate opened, the fmt-write parameters would need
 re-derivation for the post-5.18 stack layout - recorded so a future reopen
 starts from the right baseline.  The gate itself remains the block.
+
+## Thirteenth cycle addendum 5 (2026-12-04 ~18:35Z): NETWORK-SERVICE ROUTE (vortex14 angle) closed
+
+Supervisor/user-directed: the vortex14 page ("Bad Encryption") is a TCP
+traffic-analysis challenge - can its service be reached from inside WITHOUT
+vortex14?  Full sweep as vortex13:
+- /proc/net/tcp (readable in the FIRST session of a batch): listeners = 22,
+  2220-2232 (all OTW game sshd ports on this shared host), and three high
+  ports 31046/31691/31960.  Nothing vortex14-specific.
+- The three high ports: accept on 127.0.0.1 AND 10.0.1.99 from inside; are
+  FIREWALLED from outside (client-side connect times out); are REACHABLE from
+  the drifter box (10.0.1.99:31xxx connects) - and the DRIFTER box has the
+  SAME ports open locally (plus 30000-30002, 31518, 31790 = other games'
+  service ports).  Same ports on multiple lab hosts = lab-wide infrastructure,
+  not a vortex14 service.
+- Behavior: pure ECHO (RFC 862-style) - 8s silence on connect, exact echo of
+  any bytes sent.  No banner, no protocol, no encryption handshake.  This is
+  NOT the "Bad Encryption" challenge service (that one speaks an encrypted
+  protocol with >/< classified traffic).
+- /proc/net/tcp became unreadable in later sessions (PermissionError) - the
+  first session's read was the lucky window; hidepid/netns behavior varies.
+- Port-forwarding angle: OTW exposes per-GAME ports (2220-2232), not
+  per-LEVEL ports; no banner leaks level info.
+
+VERDICT: no vortex14 service reachable without the vortex14 credential; the
+network route is CLOSED with dated per-route evidence.  The L13 gate remains
+the only key to the upper chain.  Reopen triggers unchanged.
