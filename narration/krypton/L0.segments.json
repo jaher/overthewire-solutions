@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "Krypton is the cryptography wargame, and it starts gently: the level page itself hands us the first credential, a string it says encodes the password in Base64.",
+   "text": "The goal is the krypton1 password. Krypton is the classical-cryptography game, and its opener teaches the cheapest skill in the field: recognizing and reversing encodings. The concept in plain terms: base64 is an ENCODING, not encryption - three bytes become four printable characters in a fixed, keyless alphabet. Any string of that shape decodes with one command; the only skill is recognizing the shape.",
    "lines": [
     {
      "step": -1,
@@ -19,44 +19,60 @@
    ]
   },
   {
-   "text": "Base64 is not encryption, it is just an encoding that turns bytes into a safe alphabet, so decoding the string gives back the original bytes.",
+   "text": "The session: the level's data is the base64 string S1JZUFRPTklTR1JFQVQ. The shape is the tell: uppercase and lowercase letters plus digits, length a multiple of four, possible equals padding. base64 -d reverses it: KRYPTONISGREAT. The README confirms the game's structure, and the krypton2 file introduces the first cipher: ROT13.",
    "lines": [
     {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "I echo the string and pipe it through base64 minus d,",
-   "lines": [
-    {
-     "step": 0,
+     "step": 2,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "and out comes KRYPTON IS GREAT, the password for krypton one.",
-   "lines": [
+    },
     {
-     "step": 0,
+     "step": 2,
      "role": "out",
      "from": 0,
      "to": 0
     },
     {
+     "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 4,
+     "role": "cmd"
+    },
+    {
+     "step": 4,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for encoding recognition: one - base64: alphabet plus equals padding, length divisible by four. Two - decoding is mechanical: base64, xxd -r, printf with escape codes - know one tool per encoding. Three - an encoded secret is a printed secret; no key means no protection. Four - the game's files are named by the NEXT level - read the README of each level directory for the cipher of the moment.",
+   "lines": [
+    {
+     "step": 2,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level zero solved: the krypton2 password is ROTTEN, revealed by ROT13.",
+   "lines": [
+    {
      "step": -1,
      "role": "pw"
     }
    ]
   },
   {
-   "text": "There is no cryptanalysis yet; this level just shows that encoded is not the same as secret.",
+   "text": "I log out.",
    "lines": [
     {
      "step": -1,
-     "role": "pw"
+     "role": "goal"
     }
    ]
   }
