@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The home directory holds a binary called bandit twenty do, a setuid helper owned by bandit twenty: anything it runs, it runs as bandit twenty.",
+   "text": "The goal is the bandit20 password through a setuid helper. The class is setuid execution: a binary with the setuid bit runs with the OWNER's identity regardless of who invokes it - and bandit20-do runs its ARGUMENT as bandit20. The concept: setuid is privilege delegation by file mode; whoever controls the argument controls the privileged action.",
    "lines": [
     {
      "step": -1,
@@ -19,25 +19,7 @@
    ]
   },
   {
-   "text": "I log in as bandit19 with ssh bandit19@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The helper simply executes whatever command you give it, so I run it with cat on bandit twenty's password file.",
-   "lines": [
-    {
-     "step": 1,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The helper runs the command as bandit twenty, so it can read a file my account cannot, and the password for bandit twenty prints, and the level is solved.",
+   "text": "The session runs dot-slash bandit20-do with cat of the bandit20 pass file as the argument: the helper executes it with euid bandit20 and prints the password.",
    "lines": [
     {
      "step": 1,
@@ -46,8 +28,25 @@
     {
      "step": 1,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - setuid helpers execute arguments with the owner's euid; the argument IS the privilege. Two - find them with find slash -perm -4000. Three - the same primitive powers sudo-style delegation everywhere; an unrestricted setuid helper is a full identity loan.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level nineteen solved: the bandit20 password is 4pIjcunZ0fK2vmp3IwfG8Vf7VhxD6pOA.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"

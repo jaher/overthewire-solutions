@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "This level gives us a git repository served over SSH, hosted under the account bandit twenty-seven git.",
+   "text": "The goal is the bandit28 password from a git repository. The class is repository access: the password sits in a repo served over the ssh git transport, and cloning it brings the README with the credential. The lab blocks the localhost hop, so the clone runs from the client directly.",
    "lines": [
     {
      "step": -1,
@@ -19,55 +19,22 @@
    ]
   },
   {
-   "text": "I log in as bandit27 with ssh bandit27@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The lab blocks the localhost ssh hop, so I clone from this client.",
+   "text": "The session clones the bandit27-git URL into a local repo directory and cats the README: the password is in the first line.",
    "lines": [
     {
      "step": 1,
      "role": "note"
-    }
-   ]
-  },
-  {
-   "text": "I run git clone on the ssh URL for the repo.",
-   "lines": [
+    },
     {
      "step": 2,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Git pulls the objects and checks out the working tree.",
-   "lines": [
+    },
     {
      "step": 2,
      "role": "out",
      "from": 0,
-     "to": 5
-    }
-   ]
-  },
-  {
-   "text": "I read the README in the repo.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "It gives the password for bandit twenty-eight in plain text, and the level is solved.",
-   "lines": [
+     "to": 0
+    },
     {
      "step": 3,
      "role": "cmd"
@@ -75,8 +42,25 @@
     {
      "step": 3,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - git over ssh authenticates with the account's password; the repo is the data. Two - READMEs, config files, and early commits leak credentials constantly. Three - the same access pattern serves every git-hosted secret: clone, then read the history too.",
+   "lines": [
+    {
+     "step": 3,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level twenty-seven solved: the bandit28 password is y8Yd2ssKcpHpud7UvOSOxwamRMzIGIeQ.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"

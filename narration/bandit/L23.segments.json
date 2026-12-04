@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "A cron job runs every minute as bandit twenty-four, and executes every script dropped in a spool directory.",
+   "text": "The goal is the bandit24 password through cron-script injection. The class is writable-job-directory abuse: the cronjob runs EVERY executable dropped in /var/spool/bandit24/foo with bandit24's identity. The concept: a job that executes arbitrary files from a directory you can write is arbitrary code execution on a timer.",
    "lines": [
     {
      "step": -1,
@@ -19,73 +19,30 @@
    ]
   },
   {
-   "text": "I log in as bandit23 with ssh bandit23@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I read the cron definition for bandit twenty-four.",
+   "text": "The session reads the cron definition, writes a one-line script into the spool directory that cats the bandit24 pass file into a world-readable /tmp output, chmods it executable, and waits one cron cycle: the job runs it, and the cat of the output file delivers the password.",
    "lines": [
     {
      "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "It runs the job every minute as bandit twenty-four, and also at reboot.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "out",
      "from": 0,
-     "to": 1
-    }
-   ]
-  },
-  {
-   "text": "The note says the job runs every script dropped in var spool bandit twenty-four foo, as bandit twenty-four.",
-   "lines": [
+     "to": 0
+    },
     {
      "step": 2,
      "role": "note"
-    }
-   ]
-  },
-  {
-   "text": "So I drop in a script that copies bandit twenty-four's password file to temp slash b23out.",
-   "lines": [
+    },
     {
      "step": 3,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I make the script executable.",
-   "lines": [
+    },
     {
      "step": 4,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Then I wait sixty seconds for the next run, and cat the output file.",
-   "lines": [
-    {
-     "step": 5,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The password for bandit twenty-four is there, and the level is solved.",
-   "lines": [
+    },
     {
      "step": 5,
      "role": "cmd"
@@ -93,8 +50,25 @@
     {
      "step": 5,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - a cron that executes directory contents grants code exec to anyone who can write there. Two - the payload writes its loot somewhere you can read; set the output path and mode yourself. Three - wait for the schedule: one cycle is enough for every-minute jobs. Four - the same abuse covers CI runners, backup hooks, and watcher services: find the directory the privileged job consumes.",
+   "lines": [
+    {
+     "step": 5,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level twenty-three solved: the bandit24 password is hVQMk3lJNsmQ7VF3ubyrNNBom7BOgVXv.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
