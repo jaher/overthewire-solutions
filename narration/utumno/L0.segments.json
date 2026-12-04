@@ -1,204 +1,210 @@
 {
  "segments": [
   {
+   "text": "Utumno, level zero.",
    "lines": [
     {
-     "role": "goal",
-     "step": -1
+     "step": -1,
+     "role": "goal"
     }
-   ],
-   "text": "Utumno, level zero."
+   ]
   },
   {
+   "text": "The goal is the utumno1 password. This game's opener teaches a concept that applies across all of binary exploitation: the difference between file permissions and memory permissions. The binary is execute-only - the x bits without any r - so every static tool fails: strings, objdump, nm, even ptrace, because ptrace attaches to a process but the tracer reads the executable's file, not just its memory. The insight the level is built on: when the kernel execs the file, it maps the segments into the process's address space with their own page permissions - and THOSE are readable by the process itself. The permission gap is on the file, not on the memory.",
    "lines": [
     {
-     "role": "cmd",
-     "step": 0
+     "step": -1,
+     "role": "goal"
     }
-   ],
-   "text": "I log in as utumno zero."
+   ]
   },
   {
+   "text": "So the plan writes itself once the concept is clear: become the process, or run code inside it. LD_PRELOAD is the standard carrier - a shared library's constructor executes inside the target before its main - and utumno is an ASLR-off, non-setuid binary, so the loader honors the environment variable. The constructor reads the process's own /proc-self-maps to find the mapped segments, then copies the readable ranges to a file. Self-dumping from inside: the file was unreadable, the memory is not.",
    "lines": [
     {
-     "role": "cmd",
-     "step": 1
+     "step": -1,
+     "role": "goal"
+    }
+   ]
+  },
+  {
+   "text": "I log in and confirm the wall first: ls shows the execute-only mode, and strings and objdump both fail with permission denied - the dead end the level forces you through so the lesson lands. Running the binary gives only Read me! - the password sits in its data, printed by nothing.",
+   "lines": [
+    {
+     "step": 0,
+     "role": "cmd"
     },
     {
-     "from": 0,
-     "role": "out",
      "step": 1,
-     "to": 0
-    }
-   ],
-   "text": "The binary is execute-only: its permissions are three dashes, then x, then three dashes, then x, then three dashes."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 2
+     "role": "cmd"
     },
     {
-     "from": 0,
-     "role": "out",
-     "step": 2,
-     "to": 0
-    },
-    {
-     "role": "cmd",
-     "step": 3
-    },
-    {
-     "from": 0,
-     "role": "out",
      "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "out",
+     "from": 0,
      "to": 0
     },
     {
-     "role": "cmd",
-     "step": 4
-    },
-    {
-     "from": 0,
-     "role": "out",
-     "step": 4,
-     "to": 0
-    }
-   ],
-   "text": "The x bits let us run it, and the missing r bits stop us opening it. File says no read permission, strings says permission denied, and objdump says permission denied."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 5
-    },
-    {
-     "from": 0,
-     "role": "out",
      "step": 5,
-     "to": 0
-    }
-   ],
-   "text": "The binary prints one line, read me, and exits."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 21
-    }
-   ],
-   "text": "But the file permission governs opening the file, not reading the pages the kernel maps for the running process. Once the program is loaded, those pages belong to the process, and the process may read them. So we write a shared library whose constructor runs before main. It opens proc self maps, finds the four segments belonging to the level binary, and writes each readable one into a file."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 21
-    }
-   ],
-   "text": "The binary is thirty two bit, so we must compile the library with gcc minus m thirty two. A sixty four bit library is rejected by the loader with wrong ELF class."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 22
+     "role": "cmd"
     },
     {
-     "from": 0,
+     "step": 5,
      "role": "out",
-     "step": 22,
+     "from": 0,
      "to": 0
     }
-   ],
-   "text": "File confirms the library is a thirty two bit shared object."
+   ]
   },
   {
+   "text": "The dumper in vi: a constructor function - attribute constructor, so the loader calls it at load time - opens /proc/self/maps, parses each mapping line, and for the ranges belonging to the executable writes the bytes from those virtual addresses out to image dot bin, plus the map lines themselves for reference. It is a hundred lines of C, but the idea is three syscalls: open maps, read it, and read memory directly at the mapped addresses.",
    "lines": [
     {
-     "role": "cmd",
-     "step": 23
+     "step": 6,
+     "role": "cmd"
     },
     {
-     "from": 0,
-     "role": "out",
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "cmd"
+    },
+    {
+     "step": 9,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "cmd"
+    },
+    {
+     "step": 11,
+     "role": "cmd"
+    },
+    {
+     "step": 12,
+     "role": "cmd"
+    },
+    {
+     "step": 13,
+     "role": "cmd"
+    },
+    {
+     "step": 14,
+     "role": "cmd"
+    },
+    {
+     "step": 15,
+     "role": "cmd"
+    },
+    {
+     "step": 16,
+     "role": "cmd"
+    },
+    {
+     "step": 17,
+     "role": "cmd"
+    },
+    {
+     "step": 18,
+     "role": "cmd"
+    },
+    {
+     "step": 19,
+     "role": "cmd"
+    },
+    {
+     "step": 20,
+     "role": "cmd"
+    }
+   ]
+  },
+  {
+   "text": "Compile it as a shared object - shared and fPIC, m32 to match the binary - and run the target with LD_PRELOAD pointed at it. The dump captures all four mappings of the executable, and maps dot txt records the layout: the text segment readable-executable at 0x8049000, the data segment read-write at 0x804b000.",
+   "lines": [
+    {
+     "step": 21,
+     "role": "cmd"
+    },
+    {
      "step": 23,
-     "to": 0
+     "role": "cmd"
     },
     {
-     "role": "cmd",
-     "step": 24
-    },
-    {
-     "from": 0,
-     "role": "out",
      "step": 24,
+     "role": "cmd"
+    },
+    {
+     "step": 24,
+     "role": "out",
+     "from": 0,
      "to": 3
     }
-   ],
-   "text": "Running it with the library preloaded prints read me again, and the maps file lists the four segments of the binary."
+   ]
   },
   {
+   "text": "The harvest is immediate: strings on the image finds password colon g0Vpiw3aZt twice, at file offsets 0x2008 and 0x3008 - the data copies. And objdump on the raw image disassembles the main that was invisible from the file: it loads the address 0x804a008 - where the password string sits in the mapping - into a register and never prints it. The password was data, one puts away from being printed.",
    "lines": [
     {
-     "role": "cmd",
-     "step": 25
-    },
-    {
-     "from": 0,
-     "role": "out",
-     "step": 25,
-     "to": 0
-    }
-   ],
-   "text": "The image is sixteen thousand three hundred eighty four bytes."
-  },
-  {
-   "lines": [
-    {
-     "role": "cmd",
-     "step": 26
-    },
-    {
-     "from": 0,
-     "role": "out",
      "step": 26,
-     "to": 3
+     "role": "cmd"
     },
     {
-     "role": "cmd",
-     "step": 27
-    },
-    {
-     "from": 5,
+     "step": 26,
      "role": "out",
+     "from": 0,
+     "to": 1
+    },
+    {
      "step": 27,
-     "to": 15
+     "role": "cmd"
+    },
+    {
+     "step": 27,
+     "role": "out",
+     "from": 9,
+     "to": 13
     }
-   ],
-   "text": "Now the dumped image can be treated like any binary. Strings shows the password as a plain literal, and disassembling main with objdump, treating the image as raw code at its load address, shows it storing the address of the password string and pushing the read me string before calling puts."
+   ]
   },
   {
+   "text": "The transferable checklist for execute-only targets: one - distinguish file permission from memory permission; exec maps readable pages regardless of the file's r bits. Two - LD_PRELOAD is the carrier when the target is non-setuid and ASLR does not strip the environment; a constructor runs before main with the process's own privileges. Three - /proc/self/maps is the process's own index of what is readable where. Four - dump the segments, then use the STATIC tools on the dump - strings, objdump with the vma adjusted - because the dump IS the file the permissions denied you. Five - on setuid targets AT_SECURE strips the preload, and the same goal needs ptrace or /proc-pid-mem from a same-uid helper instead. Six - the dump-and-reanalyze pattern works for ANY opaque binary: packed code, self-modifying code, and VM-style interpreters all yield to their own runtime memory.",
    "lines": [
     {
-     "role": "cmd",
-     "step": 26
-    },
-    {
-     "from": 0,
+     "step": 27,
      "role": "out",
-     "step": 26,
-     "to": 0
+     "from": 9,
+     "to": 9
     },
     {
-     "role": "pw",
-     "step": -1
+     "step": 23,
+     "role": "cmd"
     }
-   ],
-   "text": "The disassembly and the dump agree, so the dump is genuine. The password is g zero V p i w three a Z t."
+   ]
+  },
+  {
+   "text": "Level zero solved: the utumno1 password is g0Vpiw3aZt.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ]
   }
  ]
 }
