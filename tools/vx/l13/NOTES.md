@@ -548,3 +548,14 @@ Consequences:
 - L13's reopen triggers are unchanged (kernel < 5.18, binary md5, public bypass);
   this cycle adds a fourth: if the lab ever reopens L13 (kernel drop or binary
   rebuild), L14-L26 become a NEW 13-level recording queue.
+
+## Thirteenth cycle addendum 2 (2026-12-04 ~16:20Z): writeup-watch re-check
+
+Web search (flaky this session; several queries returned training-data
+reconstructions rather than live results) surfaced a summary claiming 2024-2025
+writeups say the empty-argv technique "still works on modern kernels with
+adjusted padding". That describes the PRE-5.18 mechanism (argv[0] reading past
+the boundary into envp[0]) and contradicts the twelfth-cycle on-box evidence:
+the argc13 probe printed the CHILD's argc for all six exec variants on this lab's
+kernel and every one reported argc=1. Treat the search summary as stale/hallucinated;
+the park stands. Triggers unchanged (kernel < 5.18, binary md5, public bypass).
