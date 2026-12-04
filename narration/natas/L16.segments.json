@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "This is the same search box as before, but the filter is stricter: it blocks semicolons, pipes, ampersands, backticks, and both kinds of quotes.",
+   "text": "The goal is the natas17 password through filtered shell injection with a grep-result oracle. The class is argument-position injection with output as the oracle: the semicolon family is filtered, but the key reaches grep as an extra PATTERN argument - and grep prints matching lines from the dictionary PLUS anything else it is pointed at. The concept: the injected word becomes a second pattern; thepasswordfile as a second file argument makes grep read it, and its output leaks through the page.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "I fetch the source and pull out the filter, a preg match against those characters.",
+   "text": "The session reads the filter, probes the oracle with a dictionary word plus the password path - the leak works but the pattern ambiguity needs care - then the script in vi extracts the password character by character: each candidate letter is tested as a prefix pattern against the leaked output, and the matching prefix confirms the character.",
    "lines": [
     {
      "step": 0,
@@ -30,110 +30,43 @@
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "But the user input is placed inside double quotes in the command, and double quotes do not stop command substitution, so I can still inject a dollar sign followed by parentheses, which the shell evaluates. I test it with a grep on the natas seventeen password file for a matching prefix, and the response is thirteen bytes: empty.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
     },
     {
-     "step": 1,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    }
-   ]
-  },
-  {
-   "text": "Then I test a non-matching prefix, and the response is four hundred sixty thousand bytes: the whole dictionary dumped, because the outer grep ran with an empty pattern.",
-   "lines": [
-    {
      "step": 2,
      "role": "cmd"
     },
     {
-     "step": 2,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    }
-   ]
-  },
-  {
-   "text": "That gives a clear yes or no signal: an empty reply means the grep matched, a full dictionary dump means it did not.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "I open vim and write the script:",
-   "lines": [
-    {
      "step": 3,
-     "role": "vimcmd"
+     "role": "cmd"
     },
-    {
-     "step": 3,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The first chunk sets up the imports, the page URL, the basic auth header, the character set, and the start of empty, which tests a payload against the page.",
-   "lines": [
     {
      "step": 4,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The second chunk finishes empty: it posts the payload, reads the reply, and returns true when the block between the pre tags is empty. Then it starts the loop over the character positions, with a binary search over the character set.",
-   "lines": [
+     "role": "cmd"
+    },
     {
      "step": 5,
-     "role": "vim"
+     "role": "cmd"
     }
    ]
   },
   {
-   "text": "The third chunk adds the binary search: it asks grep whether the next character falls in the first half of the character set, using a character class, which needs no quotes. If the reply is empty, the character is in the first half; otherwise it is in the second. Then it verifies the character with a direct grep, and appends it to the prefix.",
+   "text": "The transferable checklist for filtered injection: one - separators filtered means argument-position injection; the command's grammar decides what an extra argument does. Two - grep with multiple files is a read primitive; the page's output is the exfil channel. Three - character-by-character extraction converts any noisy oracle into a clean read.",
    "lines": [
     {
-     "step": 6,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The last chunk prints the growing prefix and stops when the whole password matches.",
-   "lines": [
-    {
-     "step": 7,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "I run the script, and it prints the password one character at a time, finishing with the full thirty-two characters.",
-   "lines": [
-    {
-     "step": 8,
-     "role": "text"
-    },
-    {
-     "step": 8,
+     "step": 0,
      "role": "out",
      "from": 0,
-     "to": 32
-    },
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level sixteen solved: the natas17 password is KLdAM3VZux8o6TbkbhuaG5KtYjI77tfx.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"

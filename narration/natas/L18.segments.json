@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The page asks us to log in as admin, but the source shows that the direct admin login is disabled. What it does instead is create a session identifier using a random number between one and six hundred forty, and it stores an admin flag in the session. The credentials are printed only when that flag equals one.",
+   "text": "The goal is the natas19 password through session-ID enumeration. The class is small-keyspace session tokens: the source reveals sessions are sequential integers under 641 - and one of them belongs to the admin. The concept: session IDs are credentials; predictable IDs are a login form without a password.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "I fetch the source and pull out the maximum session id, six hundred forty.",
+   "text": "The session reads maxid from the source, then the script in vi walks every session ID fetching the page and watching for the ADMIN marker: session 119 answers, and the natas19 password prints with it.",
    "lines": [
     {
      "step": 0,
@@ -30,62 +30,45 @@
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "The flaw is that the session identifier space is tiny and guessable: exactly one of those identifiers belongs to a pre-existing admin session, and the server loads that session when it sees the cookie.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "So I open vim and write the brute force:",
-   "lines": [
-    {
-     "step": 1,
-     "role": "vimcmd"
     },
     {
      "step": 1,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The first chunk sets up the imports, the page URL, the basic auth header, and the loop over session ids from one to six hundred forty, starting the request with the session cookie.",
-   "lines": [
+     "role": "cmd"
+    },
     {
      "step": 2,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The second chunk fetches each session, and when the reply says you are an admin, it prints the session id and the credentials block, then stops.",
-   "lines": [
+     "role": "cmd"
+    },
     {
      "step": 3,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "I run it, and it finds session one hundred nineteen, an admin session, and prints the password for natas nineteen, and the level is solved.",
-   "lines": [
+     "role": "cmd"
+    },
     {
      "step": 4,
-     "role": "text"
+     "role": "cmd"
     },
     {
      "step": 4,
      "role": "out",
      "from": 0,
-     "to": 2
-    },
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for session enumeration: one - read the token's generation logic; sequential, timestamp, and low-entropy IDs are all enumerable. Two - walk the keyspace with a marker predicate; stop at the hit. Three - the fix is CSPRNG session IDs; the audit is collecting two tokens and measuring their distance.",
+   "lines": [
+    {
+     "step": 0,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level eighteen solved: the natas19 password is qvwtMqAcVSBlf7HE3sw9pljhqqPF9MMT.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"

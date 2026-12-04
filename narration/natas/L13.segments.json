@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "Same upload task, but this time the handler validates the upload using a function that checks the file's magic bytes to decide whether it is an image.",
+   "text": "The goal is the natas14 password through an upload with a content-type check. The class is magic-byte spoofing: the server now runs exif-imagetype on the upload - it must LOOK like an image - but the check reads only the file's first bytes, and a PHP payload after a valid GIF header passes both the check and the handler. The concept: content sniffing validates the header, not the file; the polyglot is the answer.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "I fetch the source and pull out the check: exif image type on the uploaded file.",
+   "text": "The session writes the PHP shell preceded by the GIF89a magic bytes in vi, verifies with file - it reports GIF image data - uploads with the dot-php extension, and fetches the stored path: the password.",
    "lines": [
     {
      "step": 0,
@@ -30,43 +30,15 @@
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "That check only looks at the beginning of the file, not the whole thing, and it does not look at the extension.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "So I open vim and write a polyglot:",
-   "lines": [
-    {
-     "step": 1,
-     "role": "vimcmd"
     },
     {
      "step": 1,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The six byte GIF header first.",
-   "lines": [
+     "role": "cmd"
+    },
     {
      "step": 2,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "Then I append the PHP code that reads the natas fourteen password file, and I check the file: the first line is the GIF header, the second is the PHP code.",
-   "lines": [
+     "role": "cmd"
+    },
     {
      "step": 3,
      "role": "cmd"
@@ -79,13 +51,8 @@
      "step": 4,
      "role": "out",
      "from": 0,
-     "to": 1
-    }
-   ]
-  },
-  {
-   "text": "I upload it with the filename field set to shell dot php, and the server stores it with a random prefix and returns the path.",
-   "lines": [
+     "to": 0
+    },
     {
      "step": 5,
      "role": "cmd"
@@ -99,18 +66,19 @@
    ]
   },
   {
-   "text": "I request that path, the file passes the image check, the server runs the PHP, and it prints the password for natas fourteen, and the level is solved.",
+   "text": "The transferable checklist for polyglot uploads: one - magic checks read prefixes; prepend the magic, keep the payload. Two - the handler decides execution, not the sniffer: dot-php extension still required. Three - the same polyglot trick covers image, PDF, and ZIP carriers in any upload pipeline.",
    "lines": [
     {
-     "step": 6,
-     "role": "cmd"
-    },
-    {
-     "step": 6,
+     "step": 4,
      "role": "out",
      "from": 0,
      "to": 0
-    },
+    }
+   ]
+  },
+  {
+   "text": "Level thirteen solved: the natas14 password is A0xXu2x9FW8rb8OSQ4ei6n5VBbLUz8h8.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
