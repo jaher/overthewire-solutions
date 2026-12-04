@@ -737,3 +737,15 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   S2S creds revert (blackbox L3 sweep via /tmp/bb_patient.sh + brute4.c, L2/L4 casts,
   tux L0, logic L4), amateria service revert (exit-code oracle), drifter3 setuid restored,
   or :2224 unblocks (blowfish L3 re-verify).
+- QUEUE PASS (2026-12-04 ~06:40Z, post container-restart): all monitors + /tmp scripts were
+  lost with the old container (~10h unobserved gap on the S2S rotation). Fresh probes:
+  BLACKBOX 2225 kex-reset (rotation/sshdd-sickness state unchanged); LOGIC level3 still
+  DENIED at auth (2227 healthy); TUX pfwd still DENIED (handshake clean); AMATERIA pickle
+  service still hardened (fresh-conn global reduce -> fast 'fail :(', plain sums OK);
+  BLOWFISH 2224 still firewalled; DRIFTER L3 still no setuid/no daemon (stat re-verified);
+  VORTEX kernel still 7.0.0-1014-aws; MANPAGE5 md5 still 39f7e02e. NO line changed state
+  across the gap. S2S revert-watch re-armed (window 6, hourly, 12-probe cycle); the watch
+  script is now persisted in-repo (tools/blackbox/l3/s2s_revert_watch.sh) so container
+  restarts don't orphan it again. RULE 7 UPGRADED (same session, commit 1ec51f9): the
+  VERY-pedagogic bar - teach the skill not the solve, dead ends included. Every future
+  level's transcript must clear it.
