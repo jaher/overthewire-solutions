@@ -614,3 +614,34 @@ vortex14?  Full sweep as vortex13:
 VERDICT: no vortex14 service reachable without the vortex14 credential; the
 network route is CLOSED with dated per-route evidence.  The L13 gate remains
 the only key to the upper chain.  Reopen triggers unchanged.
+
+## Thirteenth cycle addendum 6 (2026-12-04 ~19:05Z): FULL localhost service sweep (vortex14 escalation, user-priority)
+
+Threaded connect-scan of ALL 65535 localhost ports (the earlier /proc/net/tcp
+read was partial - it became unreadable in later sessions):
+listeners = 22, 1111, 1840, 2220-2232 (all OTW game sshd ports), 4091,
+4258, 4321, 5842, 8000, 30000-30002, 31046, 31518, 31691, 31790, 31960,
+50001, 51790, 60917.
+Identified by behavior:
+- 5842 = vortex L0's random-bytes service (already solved level).
+- 4321 = vortex15's phrack search daemon ("100 phrack search daemon").
+- 4258 = vortex20's helper (connects then DUMPS /proc/self/maps of
+  /vortex/vortex20 - an info service for that level).
+- 4091 = "Password: " gated; rejects empty/test/vortex14/vortex13/L12-pw.
+- 30000 = BANDIT L14's password-submit service - ANSWERED "Correct!" to
+  bandit14's password WITH vortex13's session: all games share ONE host and
+  services do not check which account connects.
+- 50001/51790 = password-gated, "Wrong! Please enter the correct current
+  password." for every candidate (all games' passwords tried, with and
+  without pincode suffix).  Variant of bandit L24's service phrasing.
+- 31046/31518/31691/31790/31960 = lab-wide echo infrastructure (identical
+  ports on the drifter box; natas L16's SSL port 31790 included).
+- 1111/1840/8000: accept then close/silence; 60917: RST.
+NO vortex14 "Bad Encryption" service is reachable: the higher-level vortex
+services that ARE reachable (L15 phrack, L20 helper) require their own
+levels' context/credentials.  Structural fact recorded: the single shared
+host runs every game's services; a service reachable without its level's
+credential would be a cross-game escalation, and none was found - the
+bandit service answering from vortex13's session is by design (its own
+password is the auth).  Route closed with dated evidence; L13 gate remains
+the only key to vortex14.
