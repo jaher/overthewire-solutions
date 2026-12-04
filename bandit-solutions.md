@@ -26,6 +26,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Log in as the first account.** `ssh bandit0@bandit.labs.overthewire.org -p 2220` (the password is `bandit0`, given by the game).
 2. **Look at the home directory.** `ls -la` shows a single readable file, `readme`, owned by `bandit1:bandit0`.
 3. **Read it.** `cat readme` prints the next password. Nothing to exploit: the file is handed to this level's account.
+- **Vulnerability class:** basic file read over ssh (permissions literacy).
+- **Transferable checklist:** (1) `ls -la` before anything — ownership and modes tell you what is readable; (2) `cat` is the first tool; (3) scripted ssh needs `-o StrictHostKeyChecking=accept-new` to run unattended.
 - **Password for bandit1:** `6y2kwnwK6grgvwvpvLaa2T1cpFEKOhNR`
 - **Verification:** logged in as `bandit1` with this password (`whoami` → `bandit1`).
 - **Recording:** `recordings/bandit/L0.cast`
@@ -43,6 +45,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **List the directory.** `ls -la` reveals a file whose name is exactly `-`; the permissions line shows it is readable by `bandit1`'s group.
 2. **Notice why the obvious command fails.** `cat -` would read *standard input*, because `-` is an option-like argument that GNU tools interpret specially. The `ls` output makes that trap visible.
 3. **Give the shell an unambiguous path.** `cat ./-` forces the argument to be a path (it starts with `./`), so `cat` opens the file instead of stdin. (`cat -- -` works the same way: `--` ends option parsing.)
+- **Vulnerability class:** dash-as-filename (option-parsing collision).
+- **Transferable checklist:** (1) a bare `-` argument means stdin to most tools; (2) `./-` prefixes a path and disambiguates; (3) filename weirdness is always a parsing-layer problem: quote, prefix, or escape until the parser sees a filename.
 - **Password for bandit2:** `PK8fYLZg2hnHSz83plBL1iEPKdD3QToB`
 - **Verification:** logged in as `bandit2` with this password.
 - **Recording:** `recordings/bandit/L1.cast`
@@ -60,6 +64,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **List the directory.** `ls -la` shows the file `--spaces in this filename--`. Two traps are visible: the name starts with `--`, and it contains spaces.
 2. **Keep it one argument.** Unquoted spaces split into separate words, so the shell would pass `cat` four arguments. Backslash-escaping each space keeps it one word: `cat ./--spaces\ in\ this\ filename--`.
 3. **Neutralise the leading dashes.** The `./` prefix (or `--` before the name) stops the string being read as an option.
+- **Vulnerability class:** shell word-splitting (spaces in filenames).
+- **Transferable checklist:** (1) quote or escape every space in a filename; tab-completion does the escaping interactively; (2) glob metacharacters in filenames need the same treatment; (3) `ls -Q`/`ls -b` shows the exact bytes to retype.
 - **Password for bandit3:** `7ZZ2LFrykP2zEyvBl4m3clcL7tGYJPME`
 - **Verification:** logged in as `bandit3` with this password.
 - **Recording:** `recordings/bandit/L2.cast`
@@ -77,6 +83,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Look in the directory.** `ls -la inhere/` lists every entry, including hidden ones. Plain `ls` would not show the dot-file.
 2. **Spot the hidden file.** The listing shows `...Hiding-From-You`, a name built from dots so it blends into the `.` and `..` entries at a glance.
 3. **Read it by its exact path.** `cat inhere/...Hiding-From-You` prints the password.
+- **Vulnerability class:** dotfile visibility (hidden-by-convention files).
+- **Transferable checklist:** (1) `ls -la` always — dot-prefixed files are conventionally hidden, never protected; (2) hidden files often hold config, history, and credentials (`.ssh`, `.bash_history`, `.env`); (3) `find -name '.*'` sweeps hidden files recursively.
 - **Password for bandit4:** `xzTXq1rDJQVVAzdv5cHq1TQytTWufAMq`
 - **Verification:** logged in as `bandit4` with this password.
 - **Recording:** `recordings/bandit/L3.cast`
@@ -94,6 +102,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Inspect every candidate's type.** `file inhere/* 2>/dev/null` reports nine files as binary `data` and exactly one as `ASCII text`.
 2. **Read the text one.** The hit is `inhere/-file07`; the leading dash is harmless here because the argument is a path (`inhere/-file07`), not a bare `-file07`.
 3. **`cat inhere/-file07`** prints the password.
+- **Vulnerability class:** content-type identification (file magic vs names).
+- **Transferable checklist:** (1) `file` everything before reading anything — magic beats names; (2) the `ASCII text` tag is the human-readable marker; (3) the same workflow sorts dumps, attachments, and evidence files in forensics.
 - **Password for bandit5:** `6C7h9GD8M6ai5nr7wo1RonrzFjj9yIrG`
 - **Verification:** logged in as `bandit5` with this password.
 - **Recording:** `recordings/bandit/L4.cast`
@@ -111,6 +121,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Express the three conditions as `find` predicates.** Size is `-size 1033c` (bytes), type is `-type f`, and "not executable" is `! -executable`.
 2. **Run them together.** `find inhere -type f -size 1033c ! -executable` returns exactly one path, `inhere/maybehere07/.file2`.
 3. **Read it.** `cat inhere/maybehere07/.file2` prints the password.
+- **Vulnerability class:** attribute-based search (find predicate composition).
+- **Transferable checklist:** (1) find predicates compose; exact size uses the `c` suffix for bytes; (2) `!` negates any predicate — non-executable is a real discriminator; (3) attribute search scales: size, mtime, owner, and `-exec grep` for content.
 - **Password for bandit6:** `pXa26xhMWaC2SvDotA4r9EgZkulOeSBW`
 - **Verification:** logged in as `bandit6` with this password.
 - **Recording:** `recordings/bandit/L5.cast`
@@ -128,6 +140,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Search the whole filesystem.** `find / -user bandit7 -group bandit6 -size 33c 2>/dev/null` — the predicates are exact owner, exact group and exact byte size.
 2. **Silence the noise.** `2>/dev/null` drops the "Permission denied" errors from directories bandit6 cannot read, so the output is a single path: `/var/lib/dpkg/info/bandit7.password`.
 3. **Read it.** `cat /var/lib/dpkg/info/bandit7.password` prints the password.
+- **Vulnerability class:** system-wide attribute search with stderr suppression.
+- **Transferable checklist:** (1) owner plus group plus size is a precise fingerprint — use all three when given; (2) `2>/dev/null` is mandatory for system-wide finds: unreadable paths are noise, not errors; (3) dpkg info directories hold package metadata — a real hiding place in plain sight.
 - **Password for bandit7:** `Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3`
 - **Verification:** logged in as `bandit7` with this password.
 - **Recording:** `recordings/bandit/L6.cast`
@@ -143,6 +157,8 @@ the key/credential to this client machine and connecting directly to the public 
 ### Step-by-step discovery and crafting (what the recording shows)
 1. **Search the data file for the marker word.** `grep millionth data.txt` prints the whole matching line.
 2. **Read the value.** The file is `word<TAB>password`, so the password follows the tab on the same line.
+- **Vulnerability class:** content filtering (grep for a unique marker).
+- **Transferable checklist:** (1) grep for the discriminator the level names — unique markers isolate single lines in any size file; (2) tab-separated pairs yield their second field to `cut -f2` or awk; (3) content filtering is the workhorse of log analysis.
 - **Password for bandit8:** `VR1ljMayciFxbnUokuQmJFw6QC9VKtub`
 - **Verification:** logged in as `bandit8` with this password.
 - **Recording:** `recordings/bandit/L7.cast`
@@ -158,6 +174,8 @@ the key/credential to this client machine and connecting directly to the public 
 ### Step-by-step discovery and crafting (what the recording shows)
 1. **Sort first.** `uniq` only collapses *adjacent* duplicates, so `sort data.txt` groups equal lines together.
 2. **Print only unique lines.** `sort data.txt | uniq -u` keeps the single line that occurs exactly once — the password.
+- **Vulnerability class:** set-style deduplication (sort | uniq -u).
+- **Transferable checklist:** (1) uniq requires sorted input — the pair is atomic; (2) `uniq -c` counts multiplicities when they matter; (3) the same idiom finds changed lines and anomalies in any log.
 - **Password for bandit9:** `EjmOSvuAu7sGAHqHVcBDPirRe9T03kxl`
 - **Verification:** logged in as `bandit9` with this password.
 - **Recording:** `recordings/bandit/L8.cast`
@@ -174,6 +192,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Check the file type.** `file data.txt` reports binary data, so `cat` would be unreadable.
 2. **Pull printable strings.** `strings data.txt` extracts printable runs.
 3. **Filter for the marker.** `strings data.txt | grep "==="` keeps the lines that start with `=`; the last one carries the password.
+- **Vulnerability class:** printable-string extraction from binary data.
+- **Transferable checklist:** (1) `strings` before any binary read — credentials, paths, and URLs surface immediately; (2) grep for the level's marker to pinpoint the line; (3) `grep -a` reads binary directly when strings is unavailable.
 - **Password for bandit10:** `B0s2khmbT9u0geKuOoVGW3JZKhndE3BG`
 - **Verification:** logged in as `bandit10` with this password.
 - **Recording:** `recordings/bandit/L9.cast`
@@ -189,6 +209,8 @@ the key/credential to this client machine and connecting directly to the public 
 ### Step-by-step discovery and crafting (what the recording shows)
 1. **Recognise the encoding.** `cat data.txt` shows text ending in `=`, the base64 padding character.
 2. **Decode it.** `base64 -d data.txt` converts the ASCII alphabet back to the original bytes, which read `The password is <pw>`.
+- **Vulnerability class:** base64 encoding reversal.
+- **Transferable checklist:** (1) `base64 -d` on files, echo-pipe for strings; (2) padding errors mean corrupted or concatenated streams; (3) the same decode step serves JWTs, mail attachments, and config blobs.
 - **Password for bandit11:** `pYfOY6HwUsDj5rL9UvyhU7MCmv8vN5Ro`
 - **Verification:** logged in as `bandit11` with this password.
 - **Recording:** `recordings/bandit/L10.cast`
@@ -204,6 +226,8 @@ the key/credential to this client machine and connecting directly to the public 
 ### Step-by-step discovery and crafting (what the recording shows)
 1. **Read the data.** `cat data.txt` shows the ciphertext.
 2. **Apply ROT13.** `cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'` maps `A-Z` to `N-ZA-M` and `a-z` to `n-za-m`; because the shift is 13, applying it to the ciphertext returns the plaintext.
+- **Vulnerability class:** ROT13 reversal (fixed-shift substitution).
+- **Transferable checklist:** (1) the tr ROT13 idiom recurs across every game; (2) it is its own inverse; (3) recognize the shape in any config, cookie, or stored secret.
 - **Password for bandit12:** `GROozWPO8QyN0mGrjUkID0WCYkZiQxrN`
 - **Verification:** logged in as `bandit12` with this password.
 - **Recording:** `recordings/bandit/L11.cast`
@@ -232,6 +256,8 @@ the key/credential to this client machine and connecting directly to the public 
 4. **Peel layer by layer.** `mv d2.bin d2.bz2 && bzip2 -dc d2.bz2 > d3.bin`, then `mv d3.bin d3.gz && gzip -dc d3.gz > d4.tar`, then `tar -xf d4.tar && tar -tf data5.bin` shows the next archive.
 5. **Keep going.** `tar -xf data5.bin && file -b data6.bin` → `mv data6.bin d6.bz2 && bzip2 -dc d6.bz2 > d7.tar && tar -tf d7.tar` → `tar -xf d7.tar && file -b data8.bin` → `mv data8.bin d8.gz && gzip -dc d8.gz` prints the plaintext password.
 6. **Note the pattern.** Each step is *identify with `file`*, *rename to the real type*, *decompress*. The chain is gzip → bzip2 → gzip → tar → tar → bzip2 → tar → gzip.
+- **Vulnerability class:** layered-format peeling (hexdump → gzip → bzip2 → tar …).
+- **Transferable checklist:** (1) `xxd -r` is the hexdump inverse; `file` decides the decompressor; (2) the loop handles any nesting depth; (3) the same peeling serves firmware, malware payloads, and backup archives: identify, decompress, repeat.
 - **Password for bandit13:** `qQYQiHOBPR8zR61qxYqX45quvihF2uzk`
 - **Verification:** logged in as `bandit13` with this password.
 - **Recording:** `recordings/bandit/L12.cast`
@@ -252,6 +278,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Inspect the key.** The home directory holds `sshkey.private`; `head -1` on the fetched copy shows `-----BEGIN OPENSSH PRIVATE KEY-----`.
 2. **Fetch it to this client.** OTW's backend refuses connections from `localhost`, so the key is read over the authenticated session: `ssh bandit13@... -p 2220 "cat sshkey.private" > key` (mode 600, or ssh refuses to use it).
 3. **Use it against the public host.** `ssh -i key bandit14@bandit.labs.overthewire.org -p 2220 "cat /etc/bandit_pass/bandit14"` — public-key auth proves possession of the identity whose public half is in bandit14's `authorized_keys`.
+- **Vulnerability class:** key-based authentication (a private key as the credential).
+- **Transferable checklist:** (1) a readable private key IS a login; (2) `ssh -i` plus `chmod 600` is the standard client-side use; (3) key access outranks password access — no rotation, no lockout — which is why key hygiene matters more.
 - **Password for bandit14:** `aaWecNkG4FhxJQxz07uiwzVP6bJiYS65`
 - **Verification:** logged in as `bandit14` with this password.
 - **Recording:** `recordings/bandit/L13.cast`
@@ -267,6 +295,8 @@ the key/credential to this client machine and connecting directly to the public 
 ### Step-by-step discovery and crafting (what the recording shows)
 1. **Connect and send the password.** `echo aaWecNkG4FhxJQxz07uiwzVP6bJiYS65 | nc -q 2 localhost 30000` — the daemon reads one line and compares it with bandit14's password.
 2. **Why `-q 2`.** When stdin ends, `nc` would close immediately; `-q 2` keeps the socket open for two more seconds so the daemon's reply can be read.
+- **Vulnerability class:** raw TCP service interaction (nc line protocol).
+- **Transferable checklist:** (1) nc is the universal TCP client; the heredoc form sends one line; (2) port plus host is the whole protocol for line-based services; (3) the same interaction tests SMTP, HTTP, and custom TCP services during recon.
 - **Password for bandit15:** `pbLYuZtTg4MgaqfJx8jbA9gKKGqM68A7`
 - **Verification:** logged in as `bandit15` with this password.
 - **Recording:** `recordings/bandit/L14.cast`
@@ -283,6 +313,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Try the same idea as level 14.** A plain `nc` to port 30001 fails: the daemon expects a TLS handshake first.
 2. **Speak TLS.** `echo pbLYuZtTg4MgaqfJx8jbA9gKKGqM68A7 | openssl s_client -connect localhost:30001 -quiet 2>/dev/null` performs the handshake and writes the password over the encrypted channel.
 3. **Why `-quiet` and `2>/dev/null`.** `-quiet` suppresses the certificate chatter; redirecting stderr drops the remaining handshake diagnostics so the transcript shows only the daemon's reply.
+- **Vulnerability class:** TLS service interaction (openssl s_client).
+- **Transferable checklist:** (1) s_client replaces nc whenever the service speaks TLS; `-quiet` trims certificate noise; (2) the certificate dump is free recon: CN, issuer, validity; (3) the same client tests mail submission and any TLS endpoint.
 - **Password for bandit16:** `kS0Hf0u5HiXFwKMKFqXvPdOTNGGa0X8V`
 - **Verification:** logged in as `bandit16` with this password.
 - **Recording:** `recordings/bandit/L15.cast`
@@ -303,6 +335,8 @@ the key/credential to this client machine and connecting directly to the public 
 2. **Probe the candidates.** Several are decoy echo services that return the input unchanged; the real service is TLS on 31790.
 3. **Submit there.** `echo <bandit16 pw> | openssl s_client -connect localhost:31790 -quiet` answers `Correct!` followed by a PEM private key.
 4. **Use the key.** Save it (mode 600) and `ssh -i key bandit17@bandit.labs.overthewire.org -p 2220 "cat /etc/bandit_pass/bandit17"` — the localhost hop is blocked by OTW, so the key is used from this client.
+- **Vulnerability class:** service discovery (port scan + protocol probe).
+- **Transferable checklist:** (1) `nmap -p range` is the first move against any host; `-sV` fingerprints when the port list is long; (2) plain-echo ports are decoys — probe with the protocol the level hints at; (3) scan, probe, speak the language that answers.
 - **Password for bandit17:** `pWXMAZoxGC8JmDMfmT5MGEsobMM3vnj2`
 - **Verification:** logged in as `bandit17` with this password (and the returned key authenticated as bandit17 before that).
 - **Recording:** `recordings/bandit/L16.cast`
@@ -318,6 +352,8 @@ the key/credential to this client machine and connecting directly to the public 
 ### Step-by-step discovery and crafting (what the recording shows)
 1. **Compare the two files.** `diff passwords.old passwords.new` prints only the differing lines.
 2. **Read the hunk.** The single change is `42c42`, with the old value on the `<` side and the new one on the `>` side — the new value is bandit18's password.
+- **Vulnerability class:** line-diffing (diff grammar).
+- **Transferable checklist:** (1) diff output grammar: c changed, a added, d deleted; left is old, right is new; (2) single-line diffs isolate exactly what changed between snapshots; (3) the same read answers config drift and forensic questions.
 - **Password for bandit18:** `OQxXZjELndr90zuhOTDYBEomI0SZITXI`
 - **Verification:** logged in as `bandit18` with this password.
 - **Recording:** `recordings/bandit/L17.cast`
@@ -333,6 +369,8 @@ the key/credential to this client machine and connecting directly to the public 
 ### Step-by-step discovery and crafting (what the recording shows)
 1. **Observe the symptom.** An interactive login dies immediately: bandit18's shell startup (`.bashrc`) logs the session out before it can accept input.
 2. **Run a command non-interactively.** `ssh bandit18@bandit.labs.overthewire.org -p 2220 "cat readme"` makes ssh execute the command directly and return its output, never starting the interactive shell that would exit.
+- **Vulnerability class:** non-interactive ssh command execution (rc-file bypass).
+- **Transferable checklist:** (1) a poisoned rc file only kills INTERACTIVE sessions; ssh command-mode runs through the shell non-interactively; (2) the same bypass covers banned shells and rc traps; (3) ssh command-mode is also the automation path: no pty, no prompt, pure output.
 - **Password for bandit19:** `KpsOfPkcP7i1FlIExk2QEjyt6dw8dxZI`
 - **Verification:** logged in as `bandit19` with this password.
 - **Recording:** `recordings/bandit/L18.cast`
@@ -350,6 +388,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **List the directory.** `ls -la` shows `bandit20-do` with mode `-rwsr-x---` and owner `bandit20` — a setuid binary.
 2. **Check what it does.** It execs the command given as its arguments with bandit20's effective UID.
 3. **Use it.** `./bandit20-do cat /etc/bandit_pass/bandit20` reads the `0400 bandit20` password file because the `cat` it runs is bandit20.
+- **Vulnerability class:** setuid execution (the helper's argument runs with the owner's identity).
+- **Transferable checklist:** (1) setuid helpers execute arguments with the owner's euid — the argument IS the privilege; (2) find them with `find / -perm -4000`; (3) an unrestricted setuid helper is a full identity loan.
 - **Password for bandit20:** `4pIjcunZ0fK2vmp3IwfG8Vf7VhxD6pOA`
 - **Verification:** logged in as `bandit20` with this password.
 - **Recording:** `recordings/bandit/L19.cast`
@@ -369,6 +409,8 @@ the key/credential to this client machine and connecting directly to the public 
 2. **Understand the protocol.** `suconnect <port>` connects to a TCP port on localhost, sends bandit20's password, and — if it matches — sends back bandit21's password.
 3. **Start the listener.** `(echo 4pIjcunZ0fK2vmp3IwfG8Vf7VhxD6pOA; sleep 3) | nc -l -p 4000 &` listens on port 4000 and feeds the password on stdin.
 4. **Connect the binary.** `sleep 1` gives the listener time to bind, then `./suconnect 4000` performs the exchange. The `sleep 3` in the pipeline is what keeps stdin open long enough for suconnect to read the reply.
+- **Vulnerability class:** inter-process cooperation over TCP (serve the port yourself).
+- **Transferable checklist:** (1) when two programs must exchange secrets, be one of them: serve the port; (2) the brace-group-plus-sleep pattern keeps a listener alive exactly as long as the client needs; (3) the same relay shape solves any token-exchange handshake.
 - **Password for bandit21:** `bW9kBv5WC3P4yoDyf12LSdGuNz5ka6hY`
 - **Verification:** logged in as `bandit21` with this password.
 - **Recording:** `recordings/bandit/L20.cast`
@@ -387,6 +429,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Find the cron job.** `cat /etc/cron.d/cronjob_bandit22` shows it runs every minute as bandit22.
 2. **Read the script.** `cat /usr/bin/cronjob_bandit22.sh` shows it `chmod 644`s a fixed file in `/tmp` and copies `/etc/bandit_pass/bandit22` into it.
 3. **Read the copy.** `cat /tmp/t7O6lds9S0RqQh9aMcz6ShpAoZKF7fgv` prints the password — the script can read it as bandit22, and the `chmod 644` makes the copy readable by us.
+- **Vulnerability class:** scheduled-task recon (cron job output following).
+- **Transferable checklist:** (1) `/etc/cron.d` is the first recon stop: jobs, owners, schedules; (2) follow the script: what it reads, writes, and WHERE; (3) fixed /tmp paths from privileged jobs are pre-dropped loot.
 - **Password for bandit22:** `RYVux2rHEm9tiXHmLFzuR7Vhx6AZQMEz`
 - **Verification:** logged in as `bandit22` with this password.
 - **Recording:** `recordings/bandit/L21.cast`
@@ -407,6 +451,8 @@ the key/credential to this client machine and connecting directly to the public 
 2. **Read the script.** `cat /usr/bin/cronjob_bandit23.sh` computes `myname=$(whoami)` (which is `bandit23` under cron) and `mytarget=$(echo I am user $myname | md5sum | cut -d ' ' -f 1)`, then writes `/etc/bandit_pass/$myname` to `/tmp/$mytarget`.
 3. **Reproduce the name.** `echo I am user bandit23 | md5sum | cut -d ' ' -f 1` gives the same MD5, so the output path is predictable.
 4. **Read it.** `cat /tmp/8ca319486bfbbc3663ea0fbe81326349` prints the password.
+- **Vulnerability class:** derived-path prediction (md5-of-known-string naming).
+- **Transferable checklist:** (1) read the script before guessing its outputs — the derivation is in the source; (2) md5 of a fixed string is a constant: recompute exactly, quoting matters; (3) the same technique predicts cache paths, temp names, and log files derived from user data.
 - **Password for bandit23:** `gKXDTAXnIz3OBxiPjRZ2uqutUlPZrBsw`
 - **Verification:** logged in as `bandit23` with this password.
 - **Recording:** `recordings/bandit/L22.cast`
@@ -432,6 +478,8 @@ the key/credential to this client machine and connecting directly to the public 
 4. **Drop the payload.** `echo 'cat /etc/bandit_pass/bandit24 > /tmp/b23out; chmod 644 /tmp/b23out' > /var/spool/bandit24/foo/grab.sh` writes a script that reads the password and copies it to a world-readable file.
 5. **Make it executable.** `chmod +x /var/spool/bandit24/foo/grab.sh` — the cron job invokes the file directly, so the execute bit matters.
 6. **Wait for cron.** It fires every minute; after ~70 s, `cat /tmp/b23out` prints the password.
+- **Vulnerability class:** writable-job-directory abuse (cron executes directory contents).
+- **Transferable checklist:** (1) a cron that executes directory contents grants code exec to anyone who can write there; (2) the payload writes its loot somewhere you can read — set the output path and mode; (3) wait one schedule cycle; (4) the same abuse covers CI runners, backup hooks, and watchers.
 - **Password for bandit24:** `hVQMk3lJNsmQ7VF3ubyrNNBom7BOgVXv`
 - **Verification:** logged in as `bandit24` with this password.
 - **Recording:** `recordings/bandit/L23.cast`
@@ -452,6 +500,8 @@ the key/credential to this client machine and connecting directly to the public 
 3. **Generate the whole space.** `for i in $(seq -w 0 9999); do echo "hVQMk3lJNsmQ7VF3ubyrNNBom7BOgVXv $i"; done` builds 10,000 candidate lines (`seq -w` zero-pads).
 4. **Send them in one connection.** Pipe that loop into `nc -q 2 localhost 30002`; the daemon reads one line per attempt.
 5. **Drop the failures.** `| grep -v Wrong` leaves the greeting and the success line with the password.
+- **Vulnerability class:** small-keyspace brute force (4-digit pin against a localhost service).
+- **Transferable checklist:** (1) small numeric keyspaces are always enumerable — do the math before treating any pin as a secret; (2) localhost targets have no rate limiter; (3) 10^4 is trivial, 10^12 is not — the math justifies lockout policies.
 - **Password for bandit25:** `SoHfqMOEqIX2IYKVciZxvgpR9a2Djx4P`
 - **Verification:** logged in as `bandit25` with this password.
 - **Recording:** `recordings/bandit/L24.cast`
@@ -476,6 +526,8 @@ the key/credential to this client machine and connecting directly to the public 
 3. **Find the escape.** `more` lets you press `v` to open the file in `vi`; in `vi`, `:set shell=/bin/bash` then `:shell` starts bash as bandit26. The recording shows the `--More--(66%)` prompt, the `v` press, and the vi status line `"~/text.txt" </text.txt> [readonly] 6L, 258B`.
 4. **Force pagination.** `~/text.txt` is 6 lines / 258 bytes, so on a normal terminal `more` prints it and exits before you can press `v`. Running the session on a 60x5 PTY (as the recording does) forces the `--More--` prompt to appear.
 5. **Read the password.** In the escaped shell, `cat /etc/bandit_pass/bandit26` prints it. The recording then logs out and the verification step uses that password on a fresh SSH connection.
+- **Vulnerability class:** pager-to-editor escape (more → v → vi → :shell).
+- **Transferable checklist:** (1) EDITOR and pager escapes are a privilege class: more, less, man, and git all spawn editors; (2) vi's `:set shell=/bin/bash` plus `:shell` is the classic; (3) terminal size matters: pagination is the trigger, so force it; (4) any restricted account whose login path touches a pager is an escape away from a shell.
 - **Password for bandit26:** `jHdv2ELQhT22BkprMNDjybZDAkw1zeBJ`
 - **Verification:** logged in as `bandit26` with this password (the login runs `showtext`, confirming the account).
 - **Recording:** `recordings/bandit/L25.cast`
@@ -493,6 +545,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Reach the shell.** Reuse the level-25 escape (`ssh -i bandit26.sshkey bandit26@…` on a 60x5 PTY, `v`, `:set shell=/bin/bash`, `:shell`). The recording repeats it live rather than assuming a saved session.
 2. **Spot the helper.** `ls -l` in `~` shows `bandit27-do` with the setuid bit and owner bandit27. Anything it runs runs as bandit27.
 3. **Run it.** `./bandit27-do cat /etc/bandit_pass/bandit27` prints the password — a direct `cat /etc/bandit_pass/bandit27` as bandit26 would be permission denied.
+- **Vulnerability class:** chained primitives (pager escape door + setuid helper prize).
+- **Transferable checklist:** (1) chain primitives: the escape is only the door; inventory the account you break into before leaving — helpers, cron, mail; (2) each hop's inventory feeds the next.
 - **Password for bandit27:** `STJLJBRRphMxKB392CT4iOr5CbzPU9ER`
 - **Verification:** logged in as `bandit27` with this password.
 - **Recording:** `recordings/bandit/L26.cast`
@@ -511,6 +565,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Read the goal.** The level page gives the `ssh://…bandit27-git…/home/bandit27-git/repo` URL and states that `bandit27-git` shares bandit27's password.
 2. **Clone the repository.** `git clone ssh://bandit27-git@bandit.labs.overthewire.org:2220/home/bandit27-git/repo` — git's SSH transport, authenticated with bandit27's password via `SSH_ASKPASS`.
 3. **Read the README.** `cat repo/README` prints `The password to the next level is: …` in plain text.
+- **Vulnerability class:** repository access (git over ssh as the data channel).
+- **Transferable checklist:** (1) git over ssh authenticates with the account password; the repo is the data; (2) READMEs, config files, and early commits leak credentials constantly; (3) clone, then read the history too.
 - **Password for bandit28:** `y8Yd2ssKcpHpud7UvOSOxwamRMzIGIeQ`
 - **Verification:** logged in as `bandit28` with this password.
 - **Recording:** `recordings/bandit/L27.cast`
@@ -531,6 +587,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Clone and read.** `git clone …` then `cat README.md` shows `password: xxxxxxxxxx`, and `git --no-pager log --oneline` shows the tip commit titled "fix info leak" above "add missing data" and "initial commit of README.md".
 2. **Look at history.** The redaction is in HEAD only; the parent commit still has the original file.
 3. **Print the parent version.** `git --no-pager show HEAD~1:README.md` prints the previous file, which still contains the real password. Removing a secret from the working tree does not remove it from history.
+- **Vulnerability class:** version-control archaeology (git history holds redacted secrets).
+- **Transferable checklist:** (1) `git log` then `git show HEAD~N:path` is the time machine — every redaction has a parent; (2) the same archaeology recovers deleted secrets and pre-sanitization dumps; (3) secrets committed to git are permanent: history rewrite or key rotation is the only cleanup.
 - **Password for bandit29:** `Em7eGtqaMySwNFjCpwzzHhLhospOcdt0`
 - **Verification:** logged in as `bandit29` with this password.
 - **Recording:** `recordings/bandit/L28.cast`
@@ -551,6 +609,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Clone and read.** `git clone …` then `cat README.md` says `<no passwords in production!>` on `master`.
 2. **List all refs.** `git --no-pager branch -a` shows `remotes/origin/dev` and `remotes/origin/sploits-dev` beside `master`.
 3. **Read that branch's file.** `git --no-pager show origin/dev:README.md` prints the password — it was committed on a branch that was never merged.
+- **Vulnerability class:** branch enumeration (the fix commits live on side branches).
+- **Transferable checklist:** (1) `branch -a` after every clone; (2) `show remote-branch:path` reads without checkout; (3) the same enumeration covers tags and stashes — any ref namespace can hold the unredacted truth.
 - **Password for bandit30:** `jq9Dfg2rXsfYsWMgFuKlXhphjdH7USgX`
 - **Verification:** logged in as `bandit30` with this password.
 - **Recording:** `recordings/bandit/L29.cast`
@@ -571,6 +631,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Clone and read.** `cat README.md` is a decoy ("just an epmty file... muahaha").
 2. **List tags.** `git --no-pager tag` shows a tag named `secret`.
 3. **Show the tag.** `git --no-pager show secret` prints its content — tags are refs that can carry their own objects and messages.
+- **Vulnerability class:** ref-namespace enumeration (tags as the third namespace).
+- **Transferable checklist:** (1) enumerate ALL ref namespaces: branch -a, tag, stash list, notes; (2) `show` on a tag resolves to its object directly; (3) completeness: lists, not guesses.
 - **Password for bandit31:** `82NkymblpGBYmIXG6ZQ8YldBYstHpfUf`
 - **Verification:** logged in as `bandit31` with this password.
 - **Recording:** `recordings/bandit/L30.cast`
@@ -594,6 +656,8 @@ the key/credential to this client machine and connecting directly to the public 
 3. **Defeat the ignore rule.** `git add -f key.txt` (plain `git add` would silently skip it).
 4. **Commit and push.** `git commit -m "key"` then `git push origin master`.
 5. **Read the hook output.** The remote pre-receive hook prints "Well done! Here is the password for the next level:" in its `remote:` lines, then declines the push.
+- **Vulnerability class:** ignore-rule bypass (git add -f against .gitignore).
+- **Transferable checklist:** (1) .gitignore is advisory — `-f` forces any path; (2) server-side hooks often reply with credentials in push output — read the push log; (3) client-side checks are not controls.
 - **Password for bandit32:** `pWuj5jBQ6IgV0NXwiH6g1pXRF8S1YvbT`
 - **Verification:** logged in as `bandit32` with this password (the account presents the uppercase-only shell).
 - **Recording:** `recordings/bandit/L31.cast`
@@ -612,6 +676,8 @@ the key/credential to this client machine and connecting directly to the public 
 1. **Observe the shell.** bandit32's login shell prints "WELCOME TO THE UPPERCASE SHELL" and uppercases every command before executing it.
 2. **Find a case-free command.** `$0` contains no letters, so uppercasing leaves it unchanged; in a POSIX shell `$0` expands to the shell's own name, so it re-executes the shell.
 3. **Use the new shell.** The re-executed shell is a normal shell; `id` prints `uid=11033(bandit33) gid=11032(bandit32)`, and `cat /etc/bandit_pass/bandit33` prints the final password.
+- **Vulnerability class:** input-transformation escape (uppercase shell defeated by $0).
+- **Transferable checklist:** (1) input-transforming filters leak their pass-through characters: punctuation, variables, glob syntax; (2) `$0` is the classic because it needs no letters; (3) find the byte class the filter ignores, then make it execute.
 - **Password for bandit33:** `u4P2CyPOwPGLe94RdD9Uo2FxFwvnFswM`
 - **Verification:** logged in as `bandit33` with this password; `~/README.txt` confirms it is the last level and `getent passwd bandit34` returns nothing.
 - **Recording:** `recordings/bandit/L32.cast`
@@ -629,6 +695,8 @@ the key/credential to this client machine and connecting directly to the public 
 ### Step-by-step discovery and crafting (what the recording shows)
 1. **Read the end marker.** `cat ~/README.txt` says "Congratulations on solving the last level of this game! At this moment, there are no more levels to play."
 2. **Confirm there is no next account.** `getent passwd bandit34 || echo "no bandit34"` prints `no bandit34`, so the game ends at bandit33.
+- **Vulnerability class:** game finale (whole-curriculum summary).
+- **Transferable summary:** files and permissions, filename handling, hidden files, file magic, attribute search, content filtering, dedup and diff, encodings, layered compression, key auth, line protocols over TCP and TLS, service discovery, cron recon and injection, setuid helpers, pager escapes, and git object archaeology — one idea per level.
 - **Password for bandit34:** none — the game ends at bandit33.
 - **Verification:** login as bandit33 succeeds; the README states the game is complete; no bandit34 user exists on the host.
 - **Recording:** `recordings/bandit/L33.cast`
