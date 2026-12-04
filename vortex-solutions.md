@@ -399,3 +399,34 @@
 - **Password for vortex1:** taken from the live service reply and verified by
   an SSH login (not printed here; it is in the recording and in the game JSON).
 - **Recording:** `recordings/vortex/L0.cast`
+## Transferable techniques index (Rule 7 pedagogy bar, 2026-12-04)
+
+One checklist per level - the reusable routine each solve teaches. Full narratives in `narration/vortex/L<n>.txt`.
+
+**L0 - protocol fluency (speak the wire format):** read the spec and pin byte order first; loop recv() until the expected byte count (never trust one call); size the reply buffer for the response, not the request; resolve hostnames with gethostbyname, not inet_pton.
+
+**L1 - state-machine steering:** find the state variable the program trusts; look for comparisons that touch only PART of it (partial checks are steering handles); count the input to walk state onto the checked boundary (261 backslashes here); when a tty layer filters payload bytes, switch the delivery channel (pipe); re-read the trigger condition in disassembly before crafting input.
+
+**L2 - argument injection into privileged helpers:** dump the exact command line the setuid wrapper builds; learn the child tool's options that change what gets read vs written; know the tool's hard rules (tar: no symlink-follow on create, no content writes); test one rule-bending idea at a time; reading and writing the archive are different permissions.
+
+**L3 - format-string leaks:** find the attacker-controlled printf and check for %n filters; dump the stack with %08x chains to find the buffer's argument position; leak by value pattern; encode disallowed characters instead of fighting filters; a leak is only half the exploit - plan where it lands.
+
+**L4 - environment-array exploitation:** map memory with the EXACT invocation shape you will attack with; compute slots from measured bases, verified with a leak first; empty-string argv/env shift later pointers by fixed steps; %hn writes two bytes - plan the half and the pointer; re-measure after ANY argv/env change.
+
+**L5 - unsalted-hash preimage:** get the target hash bytes exactly (endianness, length); replicate the binary's hash function, not an assumed one; drive candidates from wordlists, hash in bulk, compare in memory; feed every prompt-eating read explicitly; re-verify the hit against the binary before moving on.
+
+**L6 - network daemon fmt→GOT:** reverse the protocol first; confirm the unfiltered printf with a probe; %n through the GOT when NX holds; split writes across calls to fit length caps; test against a local copy before the live service.
+
+**L7 - ret2libc (32-bit):** leak libc from GOT/PLT and compute base = leaked - file offset; use the target's libc for system()/"/bin/sh" offsets; chain [func][fake-ret][arg1...]; plant strings in the overflow buffer and reference their addresses; verify the offset with a 0x41414141 crash first.
+
+**L8 - execve shellcode:** argv registers (ebx=path, ecx=argv, edx=envp on x86); push strings in reverse so pointers are cheap; NUL-terminate explicitly; minimize shellcode to the overflow window; test standalone in an RWX mmap harness before embedding.
+
+**L9 - black-box footholds:** list the home fully (dotfiles included); check /var/mail/<user>; read the MOTD; chase every cross-account mention; a level without a binary still has an artifact - the artifact IS the challenge.
+
+**L10 - weak-seed recovery:** confirm the RNG (glibc TYPE_3 rand) and its seed source; collect consecutive outputs to test seeds offline; replicate the exact generator and validate against observed outputs first; shrink the seed space (time windows, PID ranges); in replays, separate run-to-run variables from exploit variables.
+
+**L11 - custom-cipher inversion:** extract constants/operations from disassembly; classify the transformation (substitution/permutation/Feistel) for the standard inversion; patch or preload-trace to dump intermediate state; implement forward first and verify bit-for-bit; use the binary as an oracle for every uncertain step.
+
+**L12 - setuid credential races:** find the window in disassembly (between setresgid and setresuid); the race wins over exec channels, loses in ptys - test both transports; export PATH="$PWD:$PATH" for relative system() calls; waitfor the parked loop's own output token; fingerprint the leaked artifact's owner to date the window.
+
+**L13 - kernel-gated "impossible state" (blocked):** re-derive the gate from disassembly; test every exec path with strace counting stdin reads; audit pre-main execution; enumerate external control against the setuid posture's exact permission rule; when a kernel fix closes the premise, watch the binary md5 and kernel version for the reopen. Full audit trail: `tools/vx/l13/NOTES.md` (eleven evidence cycles).
