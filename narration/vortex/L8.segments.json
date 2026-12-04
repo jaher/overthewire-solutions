@@ -246,6 +246,51 @@
      "role": "cmd"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 28,
+     "role": "cmd"
+    },
+    {
+     "step": 11,
+     "role": "vim"
+    },
+    {
+     "step": 12,
+     "role": "vim"
+    },
+    {
+     "step": 13,
+     "role": "vim"
+    },
+    {
+     "step": 21,
+     "role": "vim"
+    },
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 4,
+     "role": "cmd"
+    },
+    {
+     "step": 23,
+     "role": "note"
+    },
+    {
+     "step": 9,
+     "role": "cmd"
+    }
+   ],
+   "text": "The transferable checklist for execve-argument shellcode: one - the exec syscall needs a pointer array: argv in registers (ebx=path, ecx=argv, edx=envp on x86); two - push the strings in reverse order so the pointers can be pushed cheaply; three - NUL-terminate every string on the stack with an explicit xor or a push of a zero register; four - size the shellcode to the smallest working form - every extra byte is another byte that must fit the overflow window; five - test shellcode standalone (a C harness that mmaps it RWX and calls it) before embedding it in a payload."
   }
  ]
 }

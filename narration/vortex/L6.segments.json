@@ -233,6 +233,35 @@
      "role": "cmd"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 22,
+     "role": "cmd"
+    },
+    {
+     "step": 13,
+     "role": "vim"
+    },
+    {
+     "step": 14,
+     "role": "vim"
+    },
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 16,
+     "role": "cmd"
+    }
+   ],
+   "text": "The transferable checklist for network daemons with format strings: one - reverse the protocol first (lengths, magic values) from the source or disassembly; two - identify which input reaches printf unfiltered and confirm with a probe payload; three - use %n writes through the GOT when the stack is NX: overwrite a function pointer with your shellcode's address; four - keep payloads within the protocol's length caps by splitting writes across calls; five - test each piece against a local copy of the daemon before touching the live service."
   }
  ]
 }

@@ -371,6 +371,36 @@
      "role": "pw"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 31,
+     "role": "cmd"
+    },
+    {
+     "step": 31,
+     "role": "out",
+     "from": 0
+    },
+    {
+     "step": -1,
+     "role": "pw"
+    },
+    {
+     "step": 7,
+     "role": "vim"
+    },
+    {
+     "step": 15,
+     "role": "vim"
+    },
+    {
+     "step": 21,
+     "role": "vim"
+    }
+   ],
+   "text": "The transferable checklist for environment-array overflows: one - map the process memory layout with the exact invocation shape you will use in the attack (env differences move everything); two - compute the target slot from a measured base, not a guessed one, and verify with a %p-style leak first; three - remember the kernel places argv/env ABOVE the stack frame, and empty-string arguments shift every later pointer by fixed steps; four - a %hn write targets two bytes - plan which half of which pointer; five - re-measure after ANY change to argv or env: offsets that were exact are now off by the delta."
   }
  ]
 }

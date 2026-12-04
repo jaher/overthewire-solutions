@@ -307,6 +307,32 @@
      "role": "pw"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 25,
+     "role": "cmd"
+    },
+    {
+     "step": 25,
+     "role": "out",
+     "from": 0
+    },
+    {
+     "step": -1,
+     "role": "pw"
+    },
+    {
+     "step": 7,
+     "role": "vim"
+    },
+    {
+     "step": 15,
+     "role": "vim"
+    }
+   ],
+   "text": "The transferable checklist for format-string leaks: one - find the printf-family call whose format argument is attacker-controlled, and check for a '%n' filter; two - dump the stack with %08x chains to find your buffer's argument position; three - locate the leaked pointer you need (a stack address or libc address) by its value pattern; four - when the format is allowlisted, encode disallowed characters (%c tricks, width fields) instead of fighting the filter; five - a leak is only half the exploit: plan where the leaked address lands before you spend it."
   }
  ]
 }

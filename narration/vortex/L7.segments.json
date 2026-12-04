@@ -262,6 +262,83 @@
      "role": "cmd"
     }
    ]
+  },
+  {
+   "lines": [
+    {
+     "step": 38,
+     "role": "cmd"
+    },
+    {
+     "step": 12,
+     "role": "vim"
+    },
+    {
+     "step": 13,
+     "role": "vim"
+    },
+    {
+     "step": 14,
+     "role": "vim"
+    },
+    {
+     "step": 15,
+     "role": "vim"
+    },
+    {
+     "step": 22,
+     "role": "vim"
+    },
+    {
+     "step": 23,
+     "role": "vim"
+    },
+    {
+     "step": 24,
+     "role": "vim"
+    },
+    {
+     "step": 27,
+     "role": "vim"
+    },
+    {
+     "step": 28,
+     "role": "vim"
+    },
+    {
+     "step": 29,
+     "role": "vim"
+    },
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 17,
+     "role": "cmd"
+    },
+    {
+     "step": 33,
+     "role": "cmd"
+    },
+    {
+     "step": 5,
+     "role": "cmd"
+    },
+    {
+     "step": 18,
+     "role": "cmd"
+    }
+   ],
+   "text": "The transferable checklist for ret2libc on 32-bit: one - leak a libc address from the GOT/PLT and compute the base (leaked - file offset); two - locate system() and a '/bin/sh' string in the target's libc version, not yours; three - build the calling chain: [function][fake-return][arg1...] and account for stack alignment; four - if the first argument must be a pointer you control, plant the string in your overflow buffer and reference its address; five - verify with a controlled crash first (EIP = 0x41414141) so you know the offset before the real chain."
   }
  ]
 }
