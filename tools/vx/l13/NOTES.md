@@ -688,3 +688,16 @@ No service presents encrypted traffic transcripts (> < notation): the vortex14
 
 VERDICT: every port classified, no vortex14 service, no credential-free route.
 Remaining levers: IRC admin reply (monitored), kernel change, or 0-day.
+
+ADDENDUM 8 (2026-12-04 21:10Z): ADMIN REPORT SENT (operator, from host).
+- Email to staff@smashthestack.org fired by the operator from the host at
+  ~21:05-21:10Z: the full vortex13 report (OTW-ADMIN-REPORT-vortex13.md).
+  Container could not deliver it: port-25 egress blocked container-wide
+  (all MXes timeout), submission ports open but credentialless, the
+  smashthestack.org web contact form is decorative (no action, no handler).
+- IRC outreach the same day: 1 channel ask + 3 DMs (eltt0s, stacky) - no
+  reply in ~12 min of windows; channel was live both times.
+- REPLY WATCH: monitor replies to the operator's inbox; any admin response
+  (rebuild offer, status confirmation, request for notes) reopens the vortex
+  queue immediately. If no reply: re-probe via IRC each queue pass, email
+  re-send after ~1 week (2026-12-11) with a short follow-up line.
