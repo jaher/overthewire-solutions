@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "This is a setuid binary exploitation game, and the first level is a warm-up about reading a binary.",
+   "text": "The goal is the behemoth1 password. This game's opener teaches static credential recovery: the password a program compares against lives inside its own binary, and strings dumps every printable run of bytes in the file. The concept in plain terms: a password check needs the reference password in memory at compare time, and if the program does not derive it, the string constant sits in the read-only data section - visible to anyone who can read the file. Strings is the cheapest possible recon tool and the first thing to run against any binary.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "We log in as behemoth zero, whose password is simply the account name, and look at the binary with file: it is a setuid, thirty-two bit Intel executable, not stripped.",
+   "text": "I log in, confirm the target is a setuid executable, and run strings. Among the library names and symbol tables, the interesting zone: four candidate-looking phrases - unixisbetterthanwindows, followthewhiterabbit, pacmanishighoncrack, and one short oddity - then the Password: prompt, the scanf format percent-64-s, and the Access granted and Access denied messages. The four phrases are decoys AND candidates; the check is a strcmp, so exactly one of them is the real password.",
    "lines": [
     {
      "step": 0,
@@ -30,94 +30,64 @@
      "role": "cmd"
     },
     {
-     "step": 1,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    }
-   ]
-  },
-  {
-   "text": "We run strings on it and see the program text, the symbol memfrob, and two short blobs that look like garbage, OK^G and SYBE.",
-   "lines": [
-    {
      "step": 2,
      "role": "cmd"
     },
     {
      "step": 2,
      "role": "out",
-     "from": 12,
-     "to": 12
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 19,
-     "to": 20
+     "from": 22,
+     "to": 28
     }
    ]
   },
   {
-   "text": "memfrob is a glibc function that XORs every byte with forty-two, so those blobs are the password with each byte flipped.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "out",
-     "from": 12,
-     "to": 12
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 19,
-     "to": 20
-    }
-   ]
-  },
-  {
-   "text": "XORing those two blobs with forty-two gives eatm and ysho, the start of the password, eatmyshorts.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "out",
-     "from": 19,
-     "to": 20
-    }
-   ]
-  },
-  {
-   "text": "We feed it to the binary; because the shell it spawns reads from the same input, we send the password first and then the commands after a short pause, so the scanf does not eat them.",
+   "text": "Which one? The honest method is to try them at the live prompt - the program tells you itself. eatmyshorts - the short oddity that does not look like a phrase at all, which is exactly why it is the password: real-looking strings are decoys, planted for people who pattern-match instead of testing. The run pipes the password in, gets Access granted, and the spawned shell runs id - uid behemoth1 over gid behemoth0 - and reads the pass file.",
    "lines": [
     {
      "step": 3,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The program prints access granted and gives us a shell as behemoth one.",
-   "lines": [
+    },
     {
      "step": 3,
      "role": "out",
      "from": 0,
-     "to": 1
+     "to": 2
     }
    ]
   },
   {
-   "text": "The binary prints the password for behemoth one, and the level is solved.",
+   "text": "The transferable checklist for static credential recovery: one - strings first on every binary; the rodata section holds prompts, formats, and secrets. Two - candidate passwords cluster near the prompt strings; the scanf format tells you the input length limit. Three - decoy strings are the norm: the password that does NOT look like a themed phrase is usually the real one, and testing at the live prompt costs one connection. Four - the strcmp import in the symbol table confirms a plain compare - no hashing - which is what makes the string itself the secret. Five - audit rule: any binary holding a plaintext credential is compromised by anyone with read access; the fix is derived keys or external secrets. Six - the same strings pass serves the whole recon: libc imports reveal the program's syscall surface before any disassembly.",
    "lines": [
+    {
+     "step": 2,
+     "role": "out",
+     "from": 22,
+     "to": 22
+    },
     {
      "step": 3,
      "role": "out",
      "from": 2,
      "to": 2
-    },
+    }
+   ]
+  },
+  {
+   "text": "Level zero solved: the behemoth1 password is paAotdjMCj.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
