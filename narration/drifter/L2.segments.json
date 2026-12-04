@@ -1,49 +1,28 @@
 {
  "segments": [
   {
-   "title": "Goal",
-   "text": "Drifter, level 2. We're drifter1 on port 2230, and the target is /drifter/drifter2 - a setuid drifter2 binary that only group drifter1 can execute. The prize is /etc/drifter_pass/drifter2, readable only by euid drifter2. The binary reads a line with gets() into an 80-byte stack buffer, and the box has ASLR off. So the whole level is: turn that gets() into code execution inside the setuid process, and make it read the password file for us.",
+   "text": "Drifter, level two.",
    "lines": [
     {
-     "step": 0,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "cmd"
-    },
-    {
-     "step": 2,
-     "role": "cmd"
-    },
-    {
-     "step": 3,
-     "role": "cmd"
+     "step": -1,
+     "role": "goal"
     }
    ]
   },
   {
-   "title": "Recon: protections and source",
-   "text": "First the lay of the land. ls and file confirm drifter2 is setuid drifter2 and executable by our group. readelf shows GNU_STACK marked RW - NX is on, so no shellcode on the stack - and the type is EXEC with a fixed entry point, no PIE. The full C source sits world-readable in /drifter/drifter2_src: main wipes the environment and calls ptrace(TRACEME) to keep debuggers out, then do_finger does the gets(). The password file denies drifter1 directly - Permission denied - and /proc/sys/kernel/randomize_va_space reads zero: libc lands at the same address every run. ldd anchors the link base.",
+   "text": "The goal is the drifter3 password from a gets-into-96-bytes binary with NX and an anti-debug wipe. The class this level teaches is ret2libc in two stages: leak the library base through the program's own PLT, then build the final chain from resolved libc calls. The concept in plain terms: NX means no injected code runs - but RETURNING into legitimate library functions is always allowed. The attacker needs only the stack control that gets() provides and the addresses of library functions - and with ASLR off, those addresses come from a leak the binary itself performs.",
    "lines": [
     {
-     "step": 4,
-     "role": "cmd"
-    },
+     "step": -1,
+     "role": "goal"
+    }
+   ]
+  },
+  {
+   "text": "The recon establishes the battlefield: GNU_STACK marks NX, the binary is non-PIE, RELRO is partial so the GOT is writable, ASLR is off - libc's base is fixed once known. The source read shows the shape: a wipeenv that clears the environment, a ptrace anti-debug check, the gets into the buffer at ebp minus 0x5c, and a toupper loop over the input - which stops at the first NUL byte, the detail that decides the payload's layout: everything after a NUL survives unmodified, so the payload hides its addresses after an early NUL to dodge the uppercasing.",
+   "lines": [
     {
      "step": 5,
-     "role": "cmd"
-    },
-    {
-     "step": 6,
-     "role": "cmd"
-    },
-    {
-     "step": 7,
-     "role": "cmd"
-    },
-    {
-     "step": 8,
      "role": "cmd"
     },
     {
@@ -51,37 +30,7 @@
      "role": "cmd"
     },
     {
-     "step": 10,
-     "role": "cmd"
-    },
-    {
-     "step": 11,
-     "role": "cmd"
-    },
-    {
-     "step": 13,
-     "role": "cmd"
-    },
-    {
      "step": 14,
-     "role": "cmd"
-    },
-    {
-     "step": 15,
-     "role": "cmd"
-    },
-    {
-     "step": 12,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "title": "Vulnerability analysis: measuring the overflow",
-   "text": "The disassembly gives the numbers. In do_finger, buf lives at ebp minus 0x5c - ninety-two bytes below the saved frame pointer - and gets() has no bound at all. The saved return address sits at buf plus 96: 0x5c for the buffer, 4 for the saved ebp, 4 for the return slot. The probes prove it: a hundred A's crash with a corrupted return, ninety-four stop short of the slot and exit cleanly. One more detail decides the whole exploit shape: do_finger runs a toupper loop over the input byte by byte - but it stops at the first NUL. If we set buf[1] to zero, the loop never sees another byte, and everything from offset 96 on passes through verbatim, NUL bytes included.",
-   "lines": [
-    {
-     "step": 16,
      "role": "cmd"
     },
     {
@@ -89,54 +38,45 @@
      "role": "cmd"
     },
     {
-     "step": 18,
-     "role": "cmd"
-    },
-    {
-     "step": 19,
-     "role": "cmd"
-    },
-    {
      "step": 20,
-     "role": "cmd"
-    },
-    {
-     "step": 21,
-     "role": "cmd"
-    },
-    {
-     "step": 22,
-     "role": "cmd"
-    },
-    {
-     "step": 23,
      "role": "cmd"
     },
     {
      "step": 24,
      "role": "cmd"
+    },
+    {
+     "step": 24,
+     "role": "out",
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "title": "Exploit design: ret2plt leak first",
-   "text": "With NX on and no PIE, the play is return-to-libc, and stage one is a leak. objdump -R prints the GOT and the PLT stubs: puts@plt at 0x08049060, exit@plt at 0x08049070, and the GOT entry for gets at 0x0804c004. Every one of those addresses is toupper-safe by construction - the 0x08 0x04 prefix plus low bytes in the 0x40-to-0x70 range, no lowercase. The leak payload overwrites the return slot with puts@plt, its argument pointing at the GOT's gets entry, then exit@plt. puts prints the raw GOT - nine runtime libc addresses - and exit ends the process cleanly. od decodes the dump: puts resolves to 0xf7debf20; subtract the file offset 0x7ef20 from objdump -T and libc's base is 0xf7d6d000, matching ldd. With ASLR off, that base is good for every later run.",
+   "text": "Stage one is the ret2plt leak: return into puts with the GOT entry of gets as its argument - the program prints the resolved libc address of gets through its own import machinery - followed by a pop-pop-pop ret gadget to clean the argument and a return into exit for a clean shutdown. The leak binary fires and od renders the GOT dump: nine libc addresses. The base arithmetic: the leaked puts address minus puts's file offset from objdump gives libc's load base, and every other function's address is base plus its own offset.",
    "lines": [
     {
-     "step": 25,
-     "role": "cmd"
+     "step": 28,
+     "role": "vim"
     },
     {
-     "step": 26,
-     "role": "cmd"
+     "step": 29,
+     "role": "vim"
     },
     {
-     "step": 31,
+     "step": 30,
      "role": "cmd"
     },
     {
      "step": 32,
      "role": "cmd"
+    },
+    {
+     "step": 32,
+     "role": "out",
+     "from": 0,
+     "to": 0
     },
     {
      "step": 33,
@@ -149,52 +89,7 @@
    ]
   },
   {
-   "title": "The leak builder, in vi",
-   "text": "leak.py, typed in vim on the box. It packs the 96-byte filler - A, then a NUL, then zeros to the return slot - followed by puts@plt, exit@plt, the GOT-gets address as puts's argument, and zero for exit. One write of /tmp/leak.bin, one run of drifter2 with stdin redirected, and the GOT dump comes back through od.",
-   "lines": [
-    {
-     "step": 27,
-     "role": "cmd"
-    },
-    {
-     "step": 28,
-     "role": "vim"
-    },
-    {
-     "step": 29,
-     "role": "vim"
-    },
-    {
-     "step": 30,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "title": "Exploit design: the open/read/write chain",
-   "text": "Stage two turns the leak into the password. The chain needs arg-skipping gadgets: without them, each callee returns into the next function's address sitting in its own argument slot, which is why the first attempts died with return code 125. A byte-scan of libc's text finds pop-two and pop-three-ret sequences - pop;pop;ret at libc+0x2449f and pop;pop;pop;ret at libc+0x2449e, verified against objdump's disassembly before use. The chain: gets@plt reads a second stdin line into .data at 0x0804c024 - the path string /etc/drifter_pass/drifter2; open at libc+0x11db80 opens it read-only, returning fd 3; read fills scratch at 0x0804c200 with 64 bytes; write prints them on stdout; exit cleans up. Every spent argument gets popped and discarded. The whole password is read in-process by euid drifter2 - no shell, no euid drop, nothing for the ptrace check to complain about.",
-   "lines": [
-    {
-     "step": 35,
-     "role": "cmd"
-    },
-    {
-     "step": 41,
-     "role": "cmd"
-    },
-    {
-     "step": 42,
-     "role": "cmd"
-    },
-    {
-     "step": 43,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "title": "The chain builder, in vim",
-   "text": "chain.py, typed in vim. It scans libc for the pop gadgets, then packs the full 204-byte line one: filler, gets, pop2 to eat gets's spent args, open, pop2, read, pop3, write, pop3, exit - with the fd, buffer, and count arguments interleaved. Line two is the path string. Two writes: chain.bin, then the fire with stdin redirected and stdout through od.",
+   "text": "Stage two is the payload chain: pop gadgets from the libc image position the arguments, then the chain calls open on the pass path, read into a stack buffer, and write to standard output - the password lands in-process, no shell needed, no shell detection. The chain builder computes the gadget addresses from the leaked base and the file offsets, assembles the 204-byte payload with the NUL-shield layout, and fires: the od output starts with the password bytes - oet3UAY and the rest in plain hex - read by the chain through the file descriptor the open returned.",
    "lines": [
     {
      "step": 36,
@@ -205,31 +100,34 @@
      "role": "vim"
     },
     {
-     "step": 38,
-     "role": "vim"
-    },
-    {
      "step": 39,
      "role": "vim"
     },
     {
-     "step": 40,
-     "role": "vim"
+     "step": 41,
+     "role": "cmd"
+    },
+    {
+     "step": 41,
+     "role": "out",
+     "from": 0,
+     "to": 4
+    },
+    {
+     "step": 43,
+     "role": "cmd"
+    },
+    {
+     "step": 43,
+     "role": "out",
+     "from": 0,
+     "to": 2
     }
    ]
   },
   {
-   "title": "Verify",
-   "text": "The od dump spells it out in hex: 6f 65 74 33 ... - the password read straight out of /etc/drifter_pass/drifter2 by the setuid process itself. Exit, log back in as drifter2 with that password, and id confirms uid 19002, drifter2. Level 2 solved.",
+   "text": "The verification logs in as drifter2 with the chain's password and reads the pass file directly - uid one-nine-thousand-two confirms the chain worked end to end.",
    "lines": [
-    {
-     "step": 44,
-     "role": "cmd"
-    },
-    {
-     "step": 45,
-     "role": "cmd"
-    },
     {
      "step": 46,
      "role": "cmd"
@@ -242,6 +140,37 @@
      "step": 48,
      "role": "cmd"
     },
+    {
+     "step": 48,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for two-stage ret2libc: one - leak before payload: puts-of-GOT through the binary's own PLT discloses libc's base with no info leak primitive needed. Two - pop gadgets come from the SAME leaked image; find them by file offset plus base. Three - the toupper-NUL detail generalizes: any transform loop that stops at NUL gives you a hiding place after the first NUL byte. Four - open-read-write chains beat shellcode under NX: pure return-address programming with legitimate calls. Five - anti-debug (ptrace) and env wipes change addresses: measure in the execution context you will actually fire in, the recurring driver lesson. Six - the checklist works on any gets-into-fixed-buffer binary with NX and no PIE: leak, resolve, chain, verify.",
+   "lines": [
+    {
+     "step": 48,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level two solved: the drifter3 password is oet3UAY7aERFQiBzTxVCgVbHb5l0tqKR.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
     {
      "step": 49,
      "role": "cmd"
