@@ -472,3 +472,14 @@ single-caller call graph, L13 is closed from first principles, not just empirics
 The macro-level reopen triggers remain: (a) the lab host's kernel dropping below 5.18
 (maintenance/instance-replacement - watched every cycle), (b) a rebuilt /vortex/vortex13
 (md5 watched every cycle), (c) a public bypass of the fix (internet watched every cycle).
+
+## Eleventh cycle (2026-12-04 ~09:50Z): loader-window dumpable re-evaluation
+
+New angle: the L12 precedent showed the kernel re-evaluates dumpable when ruid becomes
+== fsuid. If ld.so or libc init made ANY set*uid call before main, the L13 process
+would become dumpable=1 and ptrace/process_vm would open during the loader window.
+strace -f -e trace=set*uid/set*gid on the live binary: ZERO uid-family syscalls before
+exit (the trace shows only the 32-bit-mode banner and '+++ exited with 1 +++' - the
+gate fires on argc!=0 with no credential transitions). The loader window does not
+re-evaluate dumpable; the uid rule (fsuid 5014 vs our 5013) blocks ptrace at every
+moment of the process's life. Angle closed with fresh trace evidence.
