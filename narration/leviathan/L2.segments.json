@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The setuid binary printfile, owned by leviathan three, prints a file we name, and the goal is to make it print leviathan three's password.",
+   "text": "The goal is the leviathan3 password from a file-printer. The class this level teaches is the access-then-system shell-injection race - the same TOCTOU family as Maze L0, but weaponized through shell metacharacters instead of a symlink swap. The concept in plain terms: the program checks a filename with access - as the invoking user - then builds a command string with snprintf - bin-cat space filename - and hands it to system as the setuid user. Two flaws compose: the access check governs the WRONG identity for the system call, and the filename reaches a shell unquoted, so metacharacters inside it execute.",
    "lines": [
     {
      "step": -1,
@@ -19,31 +19,7 @@
    ]
   },
   {
-   "text": "I log in as leviathan two, on port 2223.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I run strings on printfile and grep for usage, cat, and cant, and the output shows the whole mechanism: a usage line, and a slash bin slash cat format string.",
-   "lines": [
-    {
-     "step": 1,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "out",
-     "from": 0,
-     "to": 1
-    }
-   ]
-  },
-  {
-   "text": "I disassemble main, and the listing shows the order of operations: access checks the name we give it, then snprintf builds slash bin slash cat from that name, then the program switches to leviathan three and runs the command with system.",
+   "text": "The disassembly: access at 0x804924b, snprintf building bin-cat percent-s at 0x804928b, system at 0x80492b6. The strings confirm the template: bin-cat space percent-s. The exploit composes both flaws in one path: a filename containing a space splits into two shell arguments - the first half is cat-ed after passing the access check, and the shell treats the second half as a new command.",
    "lines": [
     {
      "step": 2,
@@ -52,27 +28,13 @@
     {
      "step": 2,
      "role": "out",
-     "from": 36
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 54
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 62
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 67
+     "from": 36,
+     "to": 67
     }
    ]
   },
   {
-   "text": "The check and the use disagree about the name: access sees one path, but the shell splits it on spaces. So I make a directory, link a to the leviathan three password file, and create a real readable file named a space b.",
+   "text": "The setup: a /tmp directory with a symlink named a pointing at the pass file, plus a second file literally named a-space-b. The access check on the full path a-space-b passes - that file exists and is readable by us - then system runs cat on the quoted path: the shell splits at the space, cats the symlink a - the pass file - and tries to cat b, which fails harmlessly. The run shows the password printed first, then the cat error for b - the error message IS the proof the split worked.",
    "lines": [
     {
      "step": 3,
@@ -85,12 +47,7 @@
     {
      "step": 5,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I run printfile on a space b, and the privileged cat prints the password through the symlink, then complains that b is no such file, which proves the argument was split.",
-   "lines": [
+    },
     {
      "step": 6,
      "role": "cmd"
@@ -104,16 +61,31 @@
    ]
   },
   {
-   "text": "The password for leviathan three is printed, and the level is solved.",
+   "text": "The transferable checklist for access-then-shell races: one - access checks answer for the caller but system executes as the file's identity; the mismatch is exploitable on its own. Two - unquoted filenames in command templates are shell injection; a space is the cheapest splitter, semicolon the cheapest second command. Three - compose the flaws: a path that passes access AND splits in the shell delivers both halves of the exploit in one argument. Four - the trailing error from the second half is diagnostic gold: it proves the split point landed where designed. Five - the same class applies to any system, popen, or exec-with-shell call whose argument includes attacker strings; quoting is the only fix.",
    "lines": [
     {
      "step": 6,
      "role": "out",
-     "from": 0
-    },
+     "from": 1,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "text": "Level two solved: the leviathan3 password is PiEpxxknZH.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
