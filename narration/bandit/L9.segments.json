@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The password for bandit ten is hidden inside a binary file, as readable text preceded by several equals signs.",
+   "text": "The goal is the bandit10 password from binary data with a human-readable password inside. The class is printable-string extraction: strings pulls runs of printable characters from binary, and grep isolates the one run that follows the equals-marker the level names.",
    "lines": [
     {
      "step": -1,
@@ -19,46 +19,34 @@
    ]
   },
   {
-   "text": "I log in as bandit9 with ssh bandit9@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Strings extracts the printable character runs from binary data, and I pipe it into grep for three equals signs.",
+   "text": "The pipeline strings data dot txt pipe grep for the equals runs: the marker line prints, and the password follows it among the readable fragments.",
    "lines": [
     {
      "step": 1,
      "role": "cmd"
+    },
+    {
+     "step": 1,
+     "role": "out",
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "Four lines survive: the, password, is, and the password itself.",
+   "text": "The transferable checklist: one - strings before any binary read: credentials, paths, and URLs surface immediately. Two - grep for the level's marker to pinpoint the line. Three - the -a flag on grep reads binary directly when strings is unavailable.",
    "lines": [
     {
      "step": 1,
      "role": "out",
      "from": 0,
-     "to": 3
+     "to": 0
     }
    ]
   },
   {
-   "text": "That last line is the password for bandit ten, and the level is solved.",
+   "text": "Level nine solved: the bandit10 password is B0s2khmbT9u0geKuOoVGW3JZKhndE3BG.",
    "lines": [
-    {
-     "step": 1,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "out",
-     "from": 3
-    },
     {
      "step": -1,
      "role": "pw"

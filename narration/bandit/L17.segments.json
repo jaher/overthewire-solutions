@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "Two files sit in the home directory, passwords dot old and passwords dot new, and the password for bandit eighteen is the single line that changed.",
+   "text": "The goal is the bandit18 password from two password files - one old, one new. The class is line-diffing: diff prints the changed lines with their line numbers, and the password is the new-file side of the only difference.",
    "lines": [
     {
      "step": -1,
@@ -19,46 +19,34 @@
    ]
   },
   {
-   "text": "I log in as bandit17 with ssh bandit17@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Diff compares two files line by line and prints only the differences, so I run diff on the two files.",
+   "text": "diff passwords dot old passwords dot new shows one changed line - 42c42 - and the new line under it: the password.",
    "lines": [
     {
      "step": 1,
      "role": "cmd"
+    },
+    {
+     "step": 1,
+     "role": "out",
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "There is exactly one hunk: line forty-two changed, the old value marked with a less-than sign, the new value with a greater-than sign.",
+   "text": "The transferable checklist: one - diff output grammar: c is changed, a added, d deleted; the left angle is old, right angle is new. Two - single-line diffs isolate exactly what changed between snapshots. Three - the same read answers config drift, package changes, and forensic questions everywhere.",
    "lines": [
     {
      "step": 1,
      "role": "out",
      "from": 0,
-     "to": 2
+     "to": 0
     }
    ]
   },
   {
-   "text": "The new side is the password for bandit eighteen, and the level is solved.",
+   "text": "Level seventeen solved: the bandit18 password is OQxXZjELndr90zuhOTDYBEomI0SZITXI.",
    "lines": [
-    {
-     "step": 1,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "out",
-     "from": 2
-    },
     {
      "step": -1,
      "role": "pw"

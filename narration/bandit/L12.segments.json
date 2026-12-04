@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The data file is a hexdump of a file compressed again and again, each layer in a different format.",
+   "text": "The goal is the bandit13 password from a hexdump that compresses itself repeatedly. The class is layered-format peeling: xxd -r reverses the hexdump into binary, then file identifies each layer, and the loop decompresses - gzip, bzip2, tar - until plain text falls out. The concept: compressed data is an onion; file is the knife that says which layer you are on.",
    "lines": [
     {
      "step": -1,
@@ -19,62 +19,20 @@
    ]
   },
   {
-   "text": "I log in as bandit12 with ssh bandit12@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The home directory is not writable, so I make a scratch directory in temp, move into it, and reverse the hexdump with xxd minus r into data dot bin.",
+   "text": "The work happens in a temp directory: xxd -r turns the hexdump into data dot bin, then the loop runs up to eight rounds - ls the newest data file, file it, and decompress by type - gunzip, bunzip2, or tar -x. The final cat prints The password is - and the password.",
    "lines": [
     {
      "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The plan is to peel one layer at a time, asking file what each layer is: gzip first, then bzip2, then tar.",
-   "lines": [
+    },
     {
      "step": 2,
      "role": "note"
-    }
-   ]
-  },
-  {
-   "text": "The loop runs up to eight rounds.",
-   "lines": [
+    },
     {
      "step": 3,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Each round it checks the current file with file minus b, decompresses with gzip minus d c, bzip2 minus d c, or tar minus x O f as appropriate, and moves the result back to data dot bin; anything else breaks the loop.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I cat data dot bin.",
-   "lines": [
-    {
-     "step": 4,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "It prints the password for bandit thirteen, and the level is solved.",
-   "lines": [
+    },
     {
      "step": 4,
      "role": "cmd"
@@ -82,8 +40,25 @@
     {
      "step": 4,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - xxd -r is the hexdump inverse; file decides the decompressor. Two - the loop handles any nesting depth without manual steps. Three - the same peeling serves firmware, malware payloads, and backup archives: identify, decompress, repeat.",
+   "lines": [
+    {
+     "step": 4,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level twelve solved: the bandit13 password is qQYQiHOBPR8zR61qxYqX45quvihF2uzk.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
