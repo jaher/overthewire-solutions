@@ -1,22 +1,113 @@
-[
+{
+ "segments": [
   {
-    "title": "Goal",
-    "text": "Formula One, level 3. We log in as formulaone3 (uid=20003, L2's password) and face /formulaone/formulaone3 - a setuid binary with no stack canary that reads its command structure from a SysV shared-memory segment. Goal: /etc/formulaone_pass/formulaone3.",
-    "lines": [{"step": 0, "role": "cmd"}, {"step": 1, "role": "out", "from": 0, "to": 0}]
+   "text": "FormulaOne, level three.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ]
   },
   {
-    "title": "The bug: one size checked, another size copied",
-    "text": "The source shows the double-read: the echo structure's sz field is loaded ONCE for the sz <= 0xff sanity check, then loaded AGAIN for the memcpy that copies echo->ptr onto the stack - with a puts() call in between. Because puts can modify memory through arbitrary pointers, the compiler must re-load sz; that re-load is the race window. The shm segment is mapped SHM_EXEC (RWX) and the binary reads its payload straight from it.",
-    "lines": [{"step": 2, "role": "out"}]
+   "text": "The goal is the formulaone3 password from a shared-memory echo program. The class this level teaches is shared-memory-as-code: the program mmaps a System V shared segment with SHM-EXEC and CALLS INTO it indirectly - the echo structure lives in attacker-writable shared memory, and the exploit writes code there. The concept in plain terms: shared memory segments are attacker-mapped executable pages when the flags allow it; writing shellcode into the segment is writing code into the process's address space, with the setuid identity attached.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ]
   },
   {
-    "title": "The attack: own the segment, race the size",
-    "text": "f1l3.c (typed in vi, compiled live) creates the SAME shm segment first - key 0xADC00ADC, 8KB, mode 0777 - so when the setuid binary attaches, it attaches to OUR memory. A toggler flips sz between 10 and 0x400 as fast as it can: when the binary's check reads 10 it passes, and if the re-read just before the memcpy sees 0x400, one kilobyte of our data - 'A' padding with the ret-slot dword at +0x110 - smears over the stack. The second argument, 0xf7fb9000, is the measured address where the executable mapping lands, so the smashed return lands in our shm where the payload waits.",
-    "lines": [{"step": 4, "role": "cmd"}, {"step": 6, "role": "out"}, {"step": 7, "role": "cmd"}]
+   "text": "The source: shmget creates-or-attaches an 8192-byte segment keyed by one of four hardcoded constants selected by the first argument's low bits, shmat maps it executable, and doecho copies echo->ptr into a stack buffer under a size check. The attack shape: attach the same segment first from the attacker's process, fill it with shellcode plus the size field, then run the level - it maps the same segment, and the indirect call path lands in the attacker's bytes. The command line selects the key constant matching the segment the exploit filled - 0xADC00ADC with the measured libc base passed along.",
+   "lines": [
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 2,
+     "role": "out",
+     "from": 9,
+     "to": 24
+    }
+   ]
   },
   {
-    "title": "Solve and verify",
-    "text": "timeout 100 f1l3 0xADC00ADC 0xf7fb9000 piped through a grep for long alphanumeric strings prints O50RB7ijle1PYuGyw595NuU9O8S49b4o, and cat /etc/formulaone_pass/formulaone3 confirms it - the same string the cast used to log in as formulaone3. Level 3 done.",
-    "lines": [{"step": 8, "role": "out"}, {"step": 9, "role": "out"}]
+   "text": "The exploit in vi attaches the matching segment, writes the shellcode - the standard identity-pinning exec stub with the pass-file read - plus the size field, then the timed run executes the level against it. The pass file read confirms the shellcode ran with the elevated identity.",
+   "lines": [
+    {
+     "step": 4,
+     "role": "cmd"
+    },
+    {
+     "step": 5,
+     "role": "cmd"
+    },
+    {
+     "step": 6,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    },
+    {
+     "step": 9,
+     "role": "cmd"
+    },
+    {
+     "step": 9,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for shared-memory code injection: one - SHM-EXEC or PROT-EXEC on attacker-writable shared memory is code execution; audit the map flags before the data flow. Two - the segment key is the rendezvous: hardcoded constants or derivable keys let the attacker attach first. Three - fill-then-trigger: write the payload and size field before the victim maps; ordering replaces any race. Four - the same class covers memfd, /dev/shm mapped executable, and any cross-process executable mapping. Five - audit rule: W-plus-X memory writable by another process is a backdoor by construction.",
+   "lines": [
+    {
+     "step": 2,
+     "role": "out",
+     "from": 20,
+     "to": 20
+    },
+    {
+     "step": 9,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level three solved: the formulaone3 password is O50RB7ijle1PYuGyw595NuU9O8S49b4o. FormulaOne is complete - all four levels.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": 10,
+     "role": "cmd"
+    }
+   ]
   }
-]
+ ]
+}
