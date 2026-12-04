@@ -442,3 +442,19 @@ alternate backend/kernel is reachable for vortex sessions (unlike drifter, which
 documents backend labels - vortex always resolves to the same one). The alternate-host
 angle stays closed; the reopen triggers remain kernel-version, binary-md5, or a new
 public technique.
+
+## Ninth cycle (2026-12-04 ~08:10Z): argc-independent reach through the format string
+
+User-directed re-examination: is there ANY way to reach the printf(buf) primitive without
+passing main's gate?
+
+- Call graph re-verified live TODAY: printf@plt has exactly ONE caller (0x8049262, inside
+  vuln); vuln has exactly ONE caller (0x804937e, main, after the gate); the only other
+  calls are the three exit@plt error paths (0x8049216/0x804924d inside vuln's fgets/
+  allowlist failures, 0x8049299 = the gate's exit). No puts, no other printf site.
+- Indirect-call surface: no function pointers are registered before the gate (no signal
+  handlers, .init_array = frame_dummy only, zero IRELATIVE relocs - prior evidence).
+  Partial RELRO leaves .got.plt writable, but writing it requires the fmt primitive
+  itself - circular.
+- Conclusion: the format-string primitive has NO argc-independent reach. The gate is the
+  sole entry, and the kernel holds it closed. This angle is exhausted with live evidence.
