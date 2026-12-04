@@ -843,4 +843,9 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   manpage4 (19:44-19:50Z) hung past the ssh banner - no password prompt, rc=124 both times with
   the typed lines echoing at the client shell - the same sshd-sickness family as tux/blackbox.
   No rapid retries (gotcha h); re-probe after a quiet period. Manpage L5 park itself unchanged
-  (residue-frame blocker is kernel/glibc-side, not connectivity).
+  (residue-frame blocker is kernel/glibc-side, not connectivity). (h) IRC admin outreach for the
+  vortex13 report: #sts live on irc.smashthestack.org:6667 (plaintext; 6697 refused); stacky (op,
+  smashthestack.org) + eltt0s (founder) present. Asked routing in-channel (x1), DM eltt0s (x1),
+  DM stacky x2 with PONG keepalive - NO reply in ~12 min of windows; the report stays drafted
+  (OTW-ADMIN-REPORT-vortex13.md). Remaining channels: email staff@smashthestack.org / mh@,
+  or a later IRC pass when an admin is responsive.
