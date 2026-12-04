@@ -1,7 +1,7 @@
 {
  "segments": [
   {
-   "text": "Krypton, level seven, the final level.",
+   "text": "Krypton, level seven - the finale.",
    "lines": [
     {
      "step": -1,
@@ -10,53 +10,60 @@
    ]
   },
   {
-   "text": "There is no krypton eight account, so this level is just the end marker.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "I log in as krypton seven with the password from the last level,",
+   "text": "The victory lap: login with the previous password, and the README reads Congratulations on beating Krypton. The directory holds nothing else - the game ends here.",
    "lines": [
     {
      "step": 0,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "and read the README.",
-   "lines": [
+    },
     {
-     "step": 1,
+     "step": 2,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Congratulations on beating Krypton!",
-   "lines": [
+    },
     {
-     "step": 1,
+     "step": 2,
      "role": "out",
      "from": 0,
      "to": 0
     },
     {
+     "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The whole-game summary: base64 recognition, ROT13, chosen-plaintext Caesar, pooled frequency analysis, crib-plus-bigram Vigenere, IC-sweep unknown key length, and LFSR keystream recovery. The classical-cryptography curriculum in seven steps, each one a technique that still applies - to repeating-key XOR, to nonce reuse, to any deterministic mapping that leaks structure.",
+   "lines": [
+    {
+     "step": 2,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Game complete: krypton is finished, all eight levels zero through seven.",
+   "lines": [
+    {
      "step": -1,
      "role": "pw"
     }
    ]
   },
   {
-   "text": "That completes the run, from Base64 and ROT thirteen, through Caesar and substitution ciphers, to Vigenere with unknown key length and finally a weak pseudo-random generator.",
+   "text": "I log out.",
    "lines": [
     {
      "step": -1,
-     "role": "pw"
+     "role": "goal"
     }
    ]
   }
