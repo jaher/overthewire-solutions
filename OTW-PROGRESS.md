@@ -749,3 +749,15 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   restarts don't orphan it again. RULE 7 UPGRADED (same session, commit 1ec51f9): the
   VERY-pedagogic bar - teach the skill not the solve, dead ends included. Every future
   level's transcript must clear it.
+- VORTEX TOP-PRIORITY PASS (2026-12-04 ~07:00Z, user directive): (1) L13 seventh
+  re-derivation - park STANDS on fresh evidence (commit 3d5fb1c: kernel+binary unchanged,
+  5 exec paths re-probed live all exit-1-without-read, controls prove the argc!=0 gate,
+  internet re-search empty). (2) L4 Rule-4b replay item: VERIFIED ALREADY COMPLETE - the
+  README records L4 replay PASS (2026-11-28) and the credential divergence was resolved
+  as gotcha-h throttle (chain passwords vortex4/TlI5kxGd1 + vortex5/uwaRhgNq1 log in
+  live post-quiet); cast/JSON/narration/mp3/sync all shipped. The 'parked on operator
+  credentials' premise was stale; no work remained. (3) L0-L12: all replay PASS per
+  README. (4) PEDAGOGY UPGRADE QUEUE (new): Rule 7's upgraded bar adds dead-ends +
+  transferable checklists to transcripts; the 13 existing vortex narrations (and other
+  games') predate the dead-end/checklist requirements - a retroactive transcript upgrade
+  line is queued behind level solving (never block new solves for it).
