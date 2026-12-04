@@ -483,3 +483,15 @@ exit (the trace shows only the 32-bit-mode banner and '+++ exited with 1 +++' - 
 gate fires on argc!=0 with no credential transitions). The loader window does not
 re-evaluate dumpable; the uid rule (fsuid 5014 vs our 5013) blocks ptrace at every
 moment of the process's life. Angle closed with fresh trace evidence.
+
+## Twelfth cycle (2026-12-04 ~15:00Z, supervisor-directed angle 1): distinct exec paths
+
+The supervisor's highest-priority untested route: the prior probes inferred argc from
+stdin reads; this cycle printed the CHILD's argc DIRECTLY for every distinct kernel exec
+path (argc13.c, 32-bit, on-box gcc): execve(argv={NULL}) = argc=1, execve(argv=NULL) =
+argc=1, raw int-0x80 compat execve with {NULL} = argc=1, raw int-0x80 with NULL = argc=1,
+execveat(memfd, "", AT_EMPTY_PATH) = argc=1, posix_spawn({NULL}) = argc=1.
+ALL SIX yield argc=1: the 5.18+ normalization lives in common exec code (fs/exec.c
+count/bprm), not in any per-path special case. The empty-array-vs-NULL-pointer
+distinction does not exist post-fix. Angle 1 closed with direct child-side evidence;
+the gate remains unreachable by any exec variant.
