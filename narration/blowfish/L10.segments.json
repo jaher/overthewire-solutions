@@ -1,25 +1,26 @@
 {
  "segments": [
   {
-   "text": "Blowfish, level ten. The README is empty - you're on your own. The binary is setuid level eleven.",
+   "text": "Blowfish, level ten.",
    "lines": [
     {
      "step": -1,
      "role": "goal"
-    },
-    {
-     "step": 0,
-     "role": "cmd"
     }
    ]
   },
   {
-   "text": "The disassembly tells the story. The program calls geteuid, passes it to setuid, then calls system with a string from rodata. Then it prints a prompt, reads up to one hundred twenty-seven bytes, sleeps two seconds, takes strlen of the buffer, and compares it against a negative constant that strlen can never return. So the password game itself is unwinnable - the comparison always fails and the program prints Incorrect password and Goodbye. The only code that matters happens before any of that: the system call.",
+   "text": "The goal is the level11 password through a PATH hijack of system-clear. The class is PATH-based command injection: the binary calls setuid of geteuid to KEEP its privilege, then system of clear - and system resolves clear through the PATH environment, which the caller controls. The concept in plain terms: a setuid program that shells out to an unqualified command name delegates the lookup to the attacker's PATH; whoever controls PATH controls what executes with the privilege.",
    "lines": [
     {
-     "step": 1,
-     "role": "cmd"
-    },
+     "step": -1,
+     "role": "goal"
+    }
+   ]
+  },
+  {
+   "text": "The disassembly read: setuid then system in sequence - the call to system with the clear string from rodata. The payload in vi is a six-line shell script named clear that cats the pass file; running the level with PATH prefixed by the script's directory makes system resolve to it: the password prints.",
+   "lines": [
     {
      "step": 2,
      "role": "cmd"
@@ -27,54 +28,73 @@
     {
      "step": 3,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The rodata dump shows what system runs: the string clear, sitting right after a decoy password y zero y zero c zero n g r a seven s. system executes slash bin sh minus c clear - a shell that searches PATH for the first clear executable. And we control PATH.",
-   "lines": [
+    },
     {
-     "step": 4,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The exploit script is tiny. We write a shell script named clear that cats slash pass slash level eleven, make it executable, and run the binary with our directory first on PATH. The child shell that system spawns keeps the elevated effective U I D, so our clear runs as level eleven and reads the password file.",
-   "lines": [
+     "step": 3,
+     "role": "out",
+     "from": 15,
+     "to": 17
+    },
     {
      "step": 5,
      "role": "cmd"
     },
     {
      "step": 6,
-     "role": "vim"
+     "role": "cmd"
     },
     {
      "step": 7,
-     "role": "vim"
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "cmd"
     },
     {
      "step": 9,
      "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "out",
+     "from": 0,
+     "to": 1
     }
    ]
   },
   {
-   "text": "Running it: our clear prints the level eleven password first - p h j three three r underscore t u X - then the game prints its irrelevant Incorrect password and Goodbye.",
+   "text": "The run prints phj33r-tuX followed by the game's incorrect-password text - the hijacked clear ran first.",
    "lines": [
     {
      "step": 10,
-     "role": "cmd"
+     "role": "out",
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "Verified live: logging in as level eleven with p h j three three r underscore t u X succeeds. Level ten solved.",
+   "text": "The transferable checklist for PATH hijacks: one - system, popen, and execlp with unqualified names resolve through the caller's PATH; a setuid caller inherits the attacker's. Two - the payload is a plain script in a directory PATH points to first; no memory corruption involved. Three - the same class covers any privileged program shelling out: cron jobs, installers, wrappers. Four - the modern fix is absolute paths in the privileged code - and the audit is one grep for system calls without a slash.",
    "lines": [
     {
      "step": 10,
-     "role": "cmd"
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level ten solved: the level11 password is phj33r_tuX.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "pw"
     }
    ]
   }
