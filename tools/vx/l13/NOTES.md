@@ -559,3 +559,16 @@ the boundary into envp[0]) and contradicts the twelfth-cycle on-box evidence:
 the argc13 probe printed the CHILD's argc for all six exec variants on this lab's
 kernel and every one reported argc=1. Treat the search summary as stale/hallucinated;
 the park stands. Triggers unchanged (kernel < 5.18, binary md5, public bypass).
+
+## Thirteenth cycle addendum 3 (2026-12-04 ~16:35Z): binfmt-transport angle closed
+
+New micro-angle: could the KERNEL's own exec transports (binfmt_script #!,
+binfmt_misc, binfmt_elf_fdpic) deliver the level with argc==0?  No - every
+binfmt handler builds argv as [interpreter-or-path, ...args] with at least
+one element; the 5.18+ normalization in do_execveat_common runs AFTER the
+handler returns bprm->argc and applies to all of them equally (the fix's
+trigger is the common-code argc==0 check, not any handler's count).  A
+#! wrapper ADDS arguments; it cannot subtract them.  The argc13 probe's
+six-variant coverage already spans every shape a binfmt handler could
+produce.  Angle closed by reasoning anchored in the commit source
+(973fa32) + the twelfth-cycle child-side evidence.
