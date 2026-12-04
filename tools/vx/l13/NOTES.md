@@ -458,3 +458,17 @@ passing main's gate?
   itself - circular.
 - Conclusion: the format-string primitive has NO argc-independent reach. The gate is the
   sole entry, and the kernel holds it closed. This angle is exhausted with live evidence.
+
+## Tenth cycle (2026-12-04 ~08:30Z): the kernel fix's semantics closed from first principles
+
+The 5.18+ empty-argv normalization: the kernel's count() walks the userspace argv array
+until NULL; argc==0 occurs ONLY when argv[0]==NULL; the fix makes count() return 1 and
+inserts a single empty string in that case. Every argv shape therefore yields argc>=1:
+argv=NULL and argv={NULL} -> forced to {""} (argc=1); any non-empty argv -> natural
+argc>=1. There is no userspace construct that yields argc==0 on this kernel family.
+Combined with the gate's byte-verified continue-only-on-argc==0 semantics and the
+single-caller call graph, L13 is closed from first principles, not just empirics.
+
+The macro-level reopen triggers remain: (a) the lab host's kernel dropping below 5.18
+(maintenance/instance-replacement - watched every cycle), (b) a rebuilt /vortex/vortex13
+(md5 watched every cycle), (c) a public bypass of the fix (internet watched every cycle).
