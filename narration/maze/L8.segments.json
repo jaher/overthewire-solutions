@@ -1,27 +1,168 @@
-[
+{
+ "segments": [
   {
-    "title": "Goal",
-    "text": "Maze level 8. We're maze8 and we need maze9's password. /maze/maze8 is a setuid network daemon - it binds a port, forks per connection, and the child drops its privileges to maze9 before talking to us. Whatever we send it, it answers as maze9. That's the privilege boundary we're crossing.",
-    "lines": [{"step": 0, "role": "cmd"}, {"step": 1, "role": "out", "from": 0, "to": 0}, {"step": 2, "role": "out"}]
+   "text": "Maze, level eight.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ]
   },
   {
-    "title": "Vulnerability: the input IS the format string",
-    "text": "Disassembling the child path: after recv'ing 0x1ff bytes into a stack buffer and failing the strcmp against 'god' (a troll), the mismatch path calls snprintf(errbuf, 0x200, buf) - our buffer is passed as the FORMAT STRING, with no fourth argument. Then strlen(errbuf) is called, and strlen's GOT entry at 0x0804b288 is writable (partial RELRO). libc is at 0xf7d6d000 with ASLR off, so system sits at 0xf7dc0ce0. The plan: overwrite strlen@GOT with system; then strlen(errbuf) becomes system(errbuf), and errbuf starts with whatever we typed - because snprintf prints the literal text first, the first line of our format string IS the command.",
-    "lines": [{"step": 5, "role": "out"}, {"step": 6, "role": "out"}, {"step": 7, "role": "out"}, {"step": 8, "role": "out"}, {"step": 9, "role": "out"}]
+   "text": "The goal is the maze9 password from a network password daemon. The class this level teaches is the format-string vulnerability in its full modern form: not just reading memory with percent-x, but WRITING through percent-n into a chosen GOT slot, with every constraint that makes the write survive. The concept in plain terms: printf-family functions treat a format string as a program - percent-x pops stack slots, percent-n writes the count of characters printed SO FAR into an address taken from a stack slot. When user input IS the format string, the input controls both the program and, if pointers can be planted in the same buffer, the write targets.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ]
   },
   {
-    "title": "Write mechanics: measured, not guessed",
-    "text": "Two numbers had to be measured, not guessed. First the vararg mapping: probe.py sends AAAA followed by %1$x %2$x ... and the reply shows 0x41414141 at slot 1 - our buffer sits at the start of the vararg window, and a pointer placed at buf offset o is vararg N = 134 + o/4. Second, the write plan: 4 x %hhn writes the four bytes of system()'s address one byte at a time. The printed-character counts are mod-256 deltas, sorted by (byte minus running total) mod 256, and the running total must include the literal command text. snprintf's %n counts are virtual - they keep counting past the 512-byte truncation - and the payload cap is the recv size, 511 bytes.",
-    "lines": [{"step": 11, "role": "cmd"}, {"step": 13, "role": "out"}, {"step": 14, "role": "out"}]
+   "text": "The vulnerable call's shape is the giveaway: snprintf takes a destination, a size, and a format - but the format IS the user's network input, with no further arguments. After snprintf the code calls strlen on the same buffer. That strlen is the write's DELIVERY: strlen goes through its PLT and jumps through strlen's GOT entry at 0x804b288 - partial RELRO, writable. Overwrite strlen's GOT with system's libc address and the subsequent strlen-of-buffer call becomes system-of-buffer - and the buffer starts with my command text, since the literal prefix of a format string is printed verbatim. The command runs with the daemon's privileges - the child setreuids to euid before the call, so it executes as maze9.",
+   "lines": [
+    {
+     "step": 6,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "out",
+     "from": 3,
+     "to": 4
+    },
+    {
+     "step": 8,
+     "role": "cmd"
+    },
+    {
+     "step": 9,
+     "role": "cmd"
+    }
+   ]
   },
   {
-    "title": "The exploit: typed, built, fired",
-    "text": "exp.py ties it together: spawn /maze/maze8 on port 31337, connect, send the payload built by build_payload - command text first, then the %c padding and %hhn writes, then the four GOT pointers at offsets 152 and up, NUL-padded. The child's system() runs our command with maze9's euid and writes the password into /tmp/o9. One honest detail: rm -f /tmp/o9 fails - the file is owned by maze9 from an earlier run - but maze9's own shell redirect overwrites it just the same.",
-    "lines": [{"step": 15, "role": "cmd"}, {"step": 17, "role": "out"}, {"step": 19, "role": "out"}, {"step": 20, "role": "out"}]
+   "text": "First the reconnaissance that every format-string exploit needs: WHICH stack slot addresses WHICH buffer offset. The probe sends a marker - AAAA - followed by forty numbered percent-x fields, and the reply shows slot one returning 41414141: the marker itself is the first vararg. Scanning outward from a second marker at a known offset fixes the mapping: argument N addresses buf plus 4N minus 536, so a pointer placed at buffer offset o is vararg 134 plus o over 4. That one line of arithmetic is the anchor for every write that follows - and it is measured ON the child's live stack, not assumed.",
+   "lines": [
+    {
+     "step": 11,
+     "role": "cmd"
+    },
+    {
+     "step": 12,
+     "role": "cmd"
+    },
+    {
+     "step": 13,
+     "role": "cmd"
+    },
+    {
+     "step": 14,
+     "role": "cmd"
+    },
+    {
+     "step": 14,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
   },
   {
-    "title": "Solve and verify",
-    "text": "The payload fires, cat /tmp/o9 prints bmMHy7DM3E. The verify: ssh as maze9, id shows uid=15009(maze9), and cat /etc/maze_pass/maze9 confirms bmMHy7DM3E. Level 8 done.",
-    "lines": [{"step": 20, "role": "out"}, {"step": 22, "role": "cmd"}, {"step": 23, "role": "out"}, {"step": 24, "role": "out"}]
+   "text": "The write mechanics are the hard part, and the three traps define the design. Trap one: snprintf truncates output at its size argument, but percent-n counts VIRTUAL characters - past the truncation - so the character-count padding still works, but nothing after the size limit ever reaches the wire. Trap two: the payload cap is the recv size, 511 bytes - so four percent-hhn writes, one byte of the system address each, with mod-256 deltas sorted by byte minus running total, and the running total must INCLUDE the literal command prefix. Trap three: the pointers to write THROUGH must sit in the buffer itself - planted at offsets mapped to their varargs by the measured arithmetic - and the command must not corrupt them; leading newlines keep the literal text on its own line, harmless to the pointer dwords.",
+   "lines": [
+    {
+     "step": 15,
+     "role": "cmd"
+    },
+    {
+     "step": 16,
+     "role": "cmd"
+    },
+    {
+     "step": 17,
+     "role": "cmd"
+    }
+   ]
+  },
+  {
+   "text": "Firing it: the exploit script connects, sends the built payload, and the result file appears - cat /tmp/o9 shows the maze9 password, written by the system call that used to be strlen, running as maze9 inside the daemon's child. The level is solved without ever corrupting a return address: the GOT was the only pivot needed, and strlen itself delivered the execution.",
+   "lines": [
+    {
+     "step": 18,
+     "role": "cmd"
+    },
+    {
+     "step": 19,
+     "role": "cmd"
+    },
+    {
+     "step": 20,
+     "role": "cmd"
+    },
+    {
+     "step": 20,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "I verify with a fresh maze9 login and read the pass file directly.",
+   "lines": [
+    {
+     "step": 22,
+     "role": "cmd"
+    },
+    {
+     "step": 24,
+     "role": "cmd"
+    },
+    {
+     "step": 24,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for format-string GOT overwrites: one - confirm the input is the FORMAT argument itself, with no intervening arguments; the vararg slots then read your own buffer. Two - measure the slot-to-offset mapping with a marker probe; never assume the standard order. Three - pick the delivery call: whatever libc function runs next through a writable GOT slot is your system() surrogate - match its argument to your command prefix. Four - use percent-hhn one byte at a time; sort writes by mod-256 delta and include literal text in the running count. Five - respect BOTH the truncation semantics (virtual counting) and the input cap (recv size). Six - full RELRO kills this class at the root; when you audit, check relocation hardening first.",
+   "lines": [
+    {
+     "step": 20,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    },
+    {
+     "step": 21,
+     "role": "cmd"
+    }
+   ]
+  },
+  {
+   "text": "Level eight solved: the maze9 password is bmMHy7DM3E.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": 25,
+     "role": "cmd"
+    }
+   ]
   }
-]
+ ]
+}
