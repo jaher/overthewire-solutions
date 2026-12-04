@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "This level is a lesson about git history: the current README has the password replaced with a row of x characters.",
+   "text": "The goal is the bandit29 password hidden in git HISTORY. The class is version-control archaeology: the current README is redacted, but git keeps every revision, and show of the previous commit's file version prints what the redaction replaced. The concept: deleting data from the working tree does not delete it from the object database.",
    "lines": [
     {
      "step": -1,
@@ -19,46 +19,12 @@
    ]
   },
   {
-   "text": "I log in as bandit28 with ssh bandit28@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The lab blocks the localhost ssh hop, so I clone from this client.",
-   "lines": [
-    {
-     "step": 1,
-     "role": "note"
-    }
-   ]
-  },
-  {
-   "text": "I clone the repo.",
+   "text": "The session clones the repo, cats the README - the password line is redacted - then walks the log one commit back and shows the previous revision of the README: the original line with the real password.",
    "lines": [
     {
      "step": 2,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Git pulls nine objects and checks out the working tree.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "out",
-     "from": 0,
-     "to": 6
-    }
-   ]
-  },
-  {
-   "text": "I open the README, and the password is redacted to x's.",
-   "lines": [
+    },
     {
      "step": 3,
      "role": "cmd"
@@ -67,13 +33,8 @@
      "step": 3,
      "role": "out",
      "from": 0,
-     "to": 6
-    }
-   ]
-  },
-  {
-   "text": "But git keeps every previous version: the log shows three commits, and the latest is titled fix info leak.",
-   "lines": [
+     "to": 0
+    },
     {
      "step": 4,
      "role": "cmd"
@@ -82,22 +43,8 @@
      "step": 4,
      "role": "out",
      "from": 0,
-     "to": 2
-    }
-   ]
-  },
-  {
-   "text": "The parent of the redaction still holds the real password, so I ask git to show that older version of the README.",
-   "lines": [
-    {
-     "step": 5,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "There it is: the password for bandit twenty-nine, and the level is solved.",
-   "lines": [
+     "to": 0
+    },
     {
      "step": 5,
      "role": "cmd"
@@ -106,8 +53,24 @@
      "step": 5,
      "role": "out",
      "from": 0,
-     "to": 6
-    },
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - git log then git show HEAD~N:path is the time machine; every redaction has a parent. Two - the same archaeology recovers deleted secrets, old keys, and pre-sanitization dumps. Three - audit rule: secrets committed to git are permanent; history rewrite or key rotation is the only cleanup.",
+   "lines": [
+    {
+     "step": 5,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level twenty-eight solved: the bandit29 password is Em7eGtqaMySwNFjCpwzzHhLhospOcdt0.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"

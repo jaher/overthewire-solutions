@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "Logging in as bandit thirty-two drops us into a strange restricted shell: it uppercases every command before running it.",
+   "text": "The goal is the bandit33 password from a login shell that UPPERCASES every command. The class is shell transformation escape: the wrapper uppercases the input line, so no lowercase command works - but dollar-zero, the shell's own name reference, survives uppercasing (it is punctuation), and executing it spawns a fresh, unfiltered shell. The concept: any character the transformer passes through can carry the escape; shell variables are evaluated by the inner shell, not the filter.",
    "lines": [
     {
      "step": -1,
@@ -19,44 +19,16 @@
    ]
   },
   {
-   "text": "I log in as bandit32 with ssh bandit32@bandit.labs.overthewire.org -p 2220.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The note states the trap: the login shell uppercases every command before running it, so ordinary commands become garbage.",
+   "text": "The session types dollar-zero at the uppercase prompt: the spawned shell runs unfiltered, id confirms the real identity, and the pass file cat delivers the password. Exiting the nested shell needs Ctrl-D because exit itself gets uppercased into EXIT.",
    "lines": [
     {
      "step": 1,
      "role": "note"
-    }
-   ]
-  },
-  {
-   "text": "The trick is to use something uppercasing cannot change: dollar zero has no letters, so it survives, and in a shell it expands to the shell itself.",
-   "lines": [
+    },
     {
      "step": 2,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Running it starts a fresh normal shell.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "From there I run id, which reports uid eleven thousand and thirty-three, bandit thirty-three.",
-   "lines": [
+    },
     {
      "step": 3,
      "role": "cmd"
@@ -64,22 +36,9 @@
     {
      "step": 3,
      "role": "out",
-     "from": 0
-    }
-   ]
-  },
-  {
-   "text": "Then I cat bandit thirty-three's password file.",
-   "lines": [
-    {
-     "step": 4,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "It prints the password for bandit thirty-three, and the level is solved.",
-   "lines": [
+     "from": 0,
+     "to": 0
+    },
     {
      "step": 4,
      "role": "cmd"
@@ -87,8 +46,25 @@
     {
      "step": 4,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - input-transforming filters leak their pass-through characters: punctuation, variables, glob syntax. Two - dollar-zero is the classic because it needs no letters. Three - the same reasoning defeats case-normalizing wrappers, keyword bans, and prefix filters: find the byte class the filter ignores, then make it execute.",
+   "lines": [
+    {
+     "step": 3,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level thirty-two solved: the bandit33 password is u4P2CyPOwPGLe94RdD9Uo2FxFwvnFswM.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
