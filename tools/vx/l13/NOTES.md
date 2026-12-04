@@ -434,3 +434,11 @@ objdump on the live /vortex/vortex13 (as vortex13): 804928f `cmpl $0x0,(%eax)`
 0x804c040, then argv via [eax+4] through the ecx-thunk). Byte-exact confirmation that
 continue-on-argc==0 is the ONLY path to the zeroing loops and vuln(). The gate's
 semantics are exactly as the park states; no alternate reading exists.
+
+## Eighth cycle close (2026-12-04 ~08:00Z): backend enumeration
+
+Two spaced vortex13 logins: both land on gibson-0 with kernel 7.0.0-1014-aws. No
+alternate backend/kernel is reachable for vortex sessions (unlike drifter, which
+documents backend labels - vortex always resolves to the same one). The alternate-host
+angle stays closed; the reopen triggers remain kernel-version, binary-md5, or a new
+public technique.
