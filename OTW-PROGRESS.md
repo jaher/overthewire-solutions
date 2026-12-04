@@ -829,3 +829,14 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   segments validated), every narration AND every write-up in the repo now meets the
   2026-12-04 user bar: a learner can reproduce each exploit development from
   scratch, including the dead ends.
+- QUEUE PASS RE-PROBES (2026-12-04 ~19:30Z, post-vortex-window): (a) Drifter L3 park STANDS -
+  /drifter/drifter3 still -r-xr-x--- drifter3:drifter2 (no setuid), no daemon running. (b) Blowfish
+  2224 still "No route to host" (per-port firewall). (c) Tux 2226: kex_exchange_identification reset -
+  the sshd-sickness family (not an auth denial; pfwd/pfwd untestable until a banner survives).
+  (d) Amateria 2229: sshd banner OK but level1/level1 now DENIED (2 denials + publickey,password
+  failure) - the S2S credential rotation has SPREAD to amateria (was live-verified working on
+  2026-12-01's hardening pass). (e) Blackbox 2225: TCP now completes (window-7 state change) but
+  banner still resets - kex-reset sickness, not a revert; paramiko auth impossible until a banner
+  survives. (f) Logic 2227: banner OK (old OpenSSH 4.3); credentials remain rotated (recovery path =
+  IRC #logic only). Vortex L13/vortex14: park + full port-classification evidence committed
+  (2f1749b); levers = IRC admin, kernel change, 0-day.
