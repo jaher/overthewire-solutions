@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The goal is to find the password for leviathan one, hidden somewhere in leviathan zero's home directory.",
+   "text": "The goal is the leviathan1 password. This game's opener teaches secret-hygiene failure: credentials leaked into files the user can read. The concept in plain terms: anything a previous user saved on a shared machine - bookmarks, notes, dotfiles, history - belongs to the attack surface. The method is the cheapest one in the curriculum: enumerate what you can read and grep it for the word password.",
    "lines": [
     {
      "step": -1,
@@ -19,31 +19,16 @@
    ]
   },
   {
-   "text": "I log in as leviathan zero, on port 2223.",
+   "text": "The session: the home directory holds a .backup directory, group-readable by our account, containing a bookmarks.html file. A case-insensitive grep for password finds it immediately: an old bookmark entry whose annotation reads the password for leviathan1 is - and the password in plain text, saved by whoever exported their browser bookmarks on this box.",
    "lines": [
     {
      "step": 0,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I list the hidden dot backup directory, and it holds a single file, bookmarks dot html, a hundred and thirty-three kilobyte export from a web browser.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
     },
-    {
-     "step": 1,
-     "role": "out",
-     "from": 3
-    }
-   ]
-  },
-  {
-   "text": "I search the file for the word password, and one entry matches, with the password for leviathan one written right into its link text.",
-   "lines": [
     {
      "step": 2,
      "role": "cmd"
@@ -51,21 +36,37 @@
     {
      "step": 2,
      "role": "out",
-     "from": 0
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "That entry gives the leviathan one password, and the level is solved.",
+   "text": "The transferable checklist for secret-hygiene recon: one - enumerate readable files before touching binaries: dotfiles, backups, mail, history, caches. Two - grep for password, pass, secret, key case-insensitively across everything readable. Three - exported browser data is a classic leak: bookmarks carry annotations, history carries URLs with embedded credentials. Four - check group permissions: a directory group-readable by your account exists because SOMEONE shares it with you. Five - the same recon applies to every later game: read what you can before exploiting what you cannot.",
    "lines": [
     {
-     "step": 2,
+     "step": 1,
      "role": "out",
-     "from": 0
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level zero solved: the leviathan1 password is PiXaSWQqHq.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
