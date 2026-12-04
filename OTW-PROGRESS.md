@@ -778,3 +778,9 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   segments.json (source of truth) so transcripts are correct; audio rebuild is queued
   behind the TTS gap. L13 remains the only unsolved vortex level; nine evidence cycles
   stand; reopen triggers = kernel < 5.18, binary md5 change, or a new public bypass.
+- VORTEX SHIPPED-STATE AUDIT (2026-12-04 ~08:45Z): all 14 levels have cast + JSON steps +
+  narration segments + txt; mp3 present for L0-L12; missing = L12.sync.json (never built -
+  the Nov-22 build predates the sync format) and L13.mp3+sync (TTS gap since Nov 28).
+  Both are hard-blocked on /opt/hatch/bin/tts (still absent from the container); the
+  upgraded segments' anchor refs changed today so ALL audio rebuilds queue behind TTS.
+  The site renders transcripts from segments.json (correct now for all 14 levels).
