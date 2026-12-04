@@ -468,3 +468,8 @@ terminal screen, it does not belong in `out` — no matter how useful it is.
 See RECORDING-STANDARD.md for the full v2 standard; this file adds the
 character-exact fidelity and vi-everywhere rules (user, 2026-11-25) and the
 vortex-quality step-by-step + post-solve verbatim rules (user, 2026-11-26).
+- (t) ptyrun2 @wait/@line ate the backslash-n inside byte literals typed through the
+  transport (vortex L13 net probes: b"\n" and b"\r\n" in python -c payloads became
+  SyntaxErrors on the wire - the transport stripped the backslashes). Send control
+  bytes as byte-VALUE literals instead: bytes([10]) for LF, bytes([13,10]) for CRLF,
+  or wrap the whole script in base64 and decode on-box (the robust path).
