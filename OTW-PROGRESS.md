@@ -799,3 +799,6 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   runs the host-side push (standing arrangement), OR (b) a fresh deploy key is provisioned
   to ~/.ssh/id_ed25519_overthewire-dgx1 in this container. Every subsequent commit
   accumulates; nothing is lost. Re-attempt push each cycle in case credentials reappear.
+- PUSH RESOLUTION (2026-12-04, supervisor note): the supervisor pushes from the host
+  every cycle - the agent must NOT re-attempt git push (no deploy key in the container,
+  by design). Keep committing locally only.
