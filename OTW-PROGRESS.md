@@ -820,3 +820,12 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   L14+ all sit behind L13's argc==0 gate (vortex14's password keys the whole upper chain;
   nothing readable names vortex14 outside the account DBs). A kernel drop or binary rebuild
   reopens a 13-level recording queue. Recorded in tools/vx/l13/NOTES.md + README.
+- RULE-7 WRITE-UP BAR COMPLETE (2026-12-04 ~16:50Z): all 10 <game>-solutions.md files
+  now carry the pedagogy bar - per-level vulnerability-class naming + transferable
+  checklists (finale levels carry whole-game curriculum summaries). Files: maze
+  (38b5519), narnia/utumno/behemoth/leviathan/krypton (3aef4d4), bandit 34 levels
+  (9ef7bd9), natas 34 levels (6b0d0b9), manpage (d1eda13); vortex already held its
+  Transferable Techniques Index. Combined with the earlier transcript pass (162/162
+  segments validated), every narration AND every write-up in the repo now meets the
+  2026-12-04 user bar: a learner can reproduce each exploit development from
+  scratch, including the dead ends.
