@@ -10,20 +10,16 @@
    ]
   },
   {
-   "text": "We log in as behemoth two and look at the binary.",
+   "text": "The goal is the behemoth3 password from a file-toucher. The class this level teaches is the predicted-name race: a privileged program that creates a file whose NAME the attacker can predict. The concept in plain terms: files created in shared directories with predictable names are attacker-ownable before the privileged program ever opens them - the attacker creates or replaces the name first, and the privileged open follows the attacker's inode. The variant here uses the process's own PID as the name, and PIDs are readable from /proc.",
    "lines": [
     {
-     "step": 0,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "cmd"
+     "step": -1,
+     "role": "goal"
     }
    ]
   },
   {
-   "text": "We run strings and grep for touch, cat and sleep: the program builds a touch command and a cat command, and it sleeps.",
+   "text": "The recon: strings on the binary shows the behavior - sleep, touch percent-d, and cat - the program touches a file named after its own PID, sleeps, then cats it. The disassembly confirms the sequence. The race: between the touch and the cat there is a window; replace the touched file with a symlink to the pass file in that window, and the privileged cat reads the pass file through the symlink into the attacker-named file.",
    "lines": [
     {
      "step": 2,
@@ -38,96 +34,12 @@
    ]
   },
   {
-   "text": "We disassemble main with objdump: it calls getpid and formats a touch command with the process id, then checks the file with lstat and removes it.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "cmd"
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 12,
-     "to": 12
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 22,
-     "to": 22
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 28,
-     "to": 28
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 35,
-     "to": 35
-    }
-   ]
-  },
-  {
-   "text": "Then it raises its effective uid to behemoth three with setreuid and runs the touch command.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "out",
-     "from": 43,
-     "to": 43
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 48,
-     "to": 48
-    }
-   ]
-  },
-  {
-   "text": "Then it sleeps for two thousand seconds, builds a cat command for the same file, raises its uid again, and runs that.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "out",
-     "from": 51,
-     "to": 52
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 58,
-     "to": 58
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 67,
-     "to": 67
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 72,
-     "to": 72
-    }
-   ]
-  },
-  {
-   "text": "That is the opening: if we start the program in a directory we own, we can wait for the numeric file to appear, delete it, and replace it with a symbolic link to the behemoth three password file.",
+   "text": "The exploit: work in a dedicated /tmp directory, read the child PID the moment it spawns - the exploit script forks the binary and reads the PID - replace the PID-named file with a symlink to /etc/behemoth_pass/behemoth3, and keep the process alive while the privileged cat runs through the link. The alive lines are the exploit's heartbeat while the window passes, and the password arrives at the end - the cat's output delivered through the attacker-controlled link.",
    "lines": [
     {
      "step": 4,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The exploit starts the program in its own work directory, waits for the file named forty-five to appear, and replaces it with the link.",
-   "lines": [
+    },
     {
      "step": 4,
      "role": "out",
@@ -137,39 +49,37 @@
    ]
   },
   {
-   "text": "The wait is the hard part: two thousand seconds is about thirty-three minutes, and the lab drops idle sessions, so the exploit prints a heartbeat every thirty seconds to keep the session alive.",
+   "text": "The transferable checklist for predicted-name races: one - strings for touch, fopen, mktemp patterns; a format-string with percent-d near a file operation smells like a PID name. Two - predict the name: PID, timestamp, fixed strings are all readable or guessable. Three - the race window is between the create and the next use; symlinking in that window redirects the privileged read. Four - keep the target process alive while the swap lands; a heartbeat loop makes the timing deterministic. Five - work in a directory you control; the sticky bit on /tmp protects YOUR files from others but does not protect the program's predictable name from you. Six - audit rule: any privileged file creation in a shared, predictable location is a race; mkstemp or O-excl-create with unguessable names is the only fix.",
    "lines": [
+    {
+     "step": 2,
+     "role": "out",
+     "from": 1,
+     "to": 1
+    },
     {
      "step": 4,
      "role": "out",
      "from": 4,
-     "to": 70
+     "to": 4
     }
    ]
   },
   {
-   "text": "At the end, the password appears.",
+   "text": "Level two solved: the behemoth3 password is 3gr7EdpaSr.",
    "lines": [
-    {
-     "step": 4,
-     "role": "out",
-     "from": 71,
-     "to": 72
-    }
-   ]
-  },
-  {
-   "text": "The lesson is that a program that later operates on a file whose name it created earlier, in a directory the attacker controls, gives the attacker a window to swap that file, and the level is solved.",
-   "lines": [
-    {
-     "step": 4,
-     "role": "out",
-     "from": 71,
-     "to": 71
-    },
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
