@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The page shows almost nothing, just a one pixel image.",
+   "text": "The goal is the natas3 password from a directory listing. The class is directory indexing: the page references an image in a files subdirectory, and visiting that path directly returns Apache's auto-index - which lists everything in the directory, including the users.txt the site never linked.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "I fetch the page with curl and grep for the image tag, and it points at files slash pixel dot png, which tells us there is a files directory.",
+   "text": "The session curls the page, spots the img tag pointing at files/pixel.png, fetches the files directory itself - the auto-index shows users.txt - and fetches that: a username-password pair with the natas3 credential.",
    "lines": [
     {
      "step": 0,
@@ -30,32 +30,17 @@
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "The web server has directory indexing turned on for that folder, so requesting the directory itself returns an Apache listing instead of a forbidden page.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The listing shows the pixel image and a file called users dot txt.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "out",
      "from": 0,
-     "to": 6
-    }
-   ]
-  },
-  {
-   "text": "I fetch users dot txt and grep for natas three, and the line gives the password for the next level.",
-   "lines": [
+     "to": 0
+    },
     {
      "step": 2,
      "role": "cmd"
@@ -69,7 +54,18 @@
    ]
   },
   {
-   "text": "The lesson is that unlinked paths can still be found, and open directory indexes expose whatever is sitting there, and the level is solved.",
+   "text": "The transferable checklist for directory indexing: one - every referenced asset path is a directory to visit directly; auto-index is the default on many Apache setups. Two - linked resources leak their parent directories. Three - the fix is Options -Indexes; the audit is fetching every referenced path without a filename.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level two solved: the natas3 password is K30JrSRHzjxq3paUQuwozY4MNvmNFyhI.",
    "lines": [
     {
      "step": -1,

@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The page tells us the password for the next level is on this page, but right clicking has been blocked.",
+   "text": "The goal is the natas2 password, again in an HTML comment - but this page disables right-click with JavaScript. The class is the same information disclosure with a speed bump: client-side protections affect the BROWSER's UI, not the wire; curl fetches the source directly and the comment is there.",
    "lines": [
     {
      "step": -1,
@@ -19,41 +19,34 @@
    ]
   },
   {
-   "text": "That block is a small piece of JavaScript attached to the body element, and it only stops a browser's context menu.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "It does not change what the server sends, and the password is again in an HTML comment.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "So the trick from the previous level still works: fetch the page with curl and search the raw HTML for the natas two line.",
+   "text": "The session curls the page source: the natas2 password in the comment. The JS anti-right-click never had a chance - it guards the context menu, not the content.",
    "lines": [
     {
      "step": 0,
      "role": "cmd"
+    },
+    {
+     "step": 0,
+     "role": "out",
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "The comment prints, and the password for natas two is right there, and the level is solved.",
+   "text": "The transferable note: every client-side protection is a UI convenience; fetch the raw bytes and they vanish. The same lesson covers JS obfuscation, CSS hiding, and DOM checks.",
    "lines": [
     {
      "step": 0,
      "role": "out",
      "from": 0,
      "to": 0
-    },
+    }
+   ]
+  },
+  {
+   "text": "Level one solved: the natas2 password is vsDOxoXyq3wckCP1ZmTZ71ngIA606odB.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"

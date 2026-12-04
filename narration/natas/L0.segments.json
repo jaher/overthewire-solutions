@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "Natas is the web wargame: every level is a website protected by HTTP basic authentication, and the password for one level is the login for the next.",
+   "text": "The goal is the natas1 password. Natas is the web-security game, and its opener teaches the first rule: view the page source. The class is information disclosure in HTML comments - the concept: anything shipped to the browser is visible to the browser, including comments the developer assumed were private.",
    "lines": [
     {
      "step": -1,
@@ -19,50 +19,34 @@
    ]
   },
   {
-   "text": "At level zero we log in as natas zero with the password natas zero, which the game gives us.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "The page says the password for the next level is on this page, but you cannot see it in the rendered text.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "It is sitting in an HTML comment, the kind of note meant for humans reading the source, but still sent to every browser.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "So instead of looking at the page visually, we fetch the raw response with curl, authenticating as natas zero, and grep for the line mentioning natas one.",
+   "text": "The session curls the page with basic auth and the HTML source contains the password in a comment: The password for natas1 is - right there.",
    "lines": [
     {
      "step": 0,
      "role": "cmd"
+    },
+    {
+     "step": 0,
+     "role": "out",
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "The comment prints, and the password for natas one is right there, and the level is solved.",
+   "text": "The transferable checklist for client-visible secrets: one - curl -s and READ the source; comments, hidden fields, and JS variables all count. Two - basic auth on the URL or with -u; the level's own credential authenticates each fetch. Three - the same rule scales: source maps, API responses, and error pages leak constantly.",
    "lines": [
     {
      "step": 0,
      "role": "out",
      "from": 0,
      "to": 0
-    },
+    }
+   ]
+  },
+  {
+   "text": "Level zero solved: the natas1 password is scfWG6qNEIdzqVyfRwEGXyNUfFZkZeQ7.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
