@@ -495,3 +495,14 @@ ALL SIX yield argc=1: the 5.18+ normalization lives in common exec code (fs/exec
 count/bprm), not in any per-path special case. The empty-array-vs-NULL-pointer
 distinction does not exist post-fix. Angle 1 closed with direct child-side evidence;
 the gate remains unreachable by any exec variant.
+
+## Twelfth cycle addendum (supervisor angle 2): the fix commit read from source
+
+Commit dcd46d897adb ("exec: Force single empty string when argv is empty", Kees Cook,
+v5.18, motivated by CVE-2021-4034/PwnKit): the insertion triggers on `bprm->argc == 0`
+inside do_execveat_common() - COMMON code shared by execve/execveat/fexecve/compat
+execve; `count()` returns 0 for BOTH argv==NULL and an empty non-NULL list, so no
+pointer-shape distinction exists (matches the argc13 probe: all six variants -> argc=1).
+kernel_execve() (kernel threads) now rejects argc==0 with -EINVAL. bprm_stack_limits()
+accounts for the extra string. There is NO exec variant that escapes the fix, and no
+kernel-side argc==0 either. Angle 2 closed at source level.
