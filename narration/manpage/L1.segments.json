@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The goal is the manpage2 password, from /manpage/manpage1: the same strcpy overflow into a 256-byte buffer, but this time a length check fires.",
+   "text": "The goal is the manpage2 password from an overflow with a length check AFTER the copy. The class this level teaches is check-after-use: the strcpy runs first, THEN the length test compares strlen of the buffer against its size and raises SIGTERM if too long. The concept in plain terms: the overflow already happened by the time the check runs - the return address is already overwritten. The check kills the process before the function RETURNS, so the exploit needs the signal to arrive without erasing the win - and SIGTERM's default handler exits the process without unwinding the smashed frame. The trick: the check reads strlen of the buffer, which stops at the first NUL - a payload whose first bytes end in a NUL passes the strlen check while the overflow bytes already sit past the buffer.",
    "lines": [
     {
      "step": -1,
@@ -19,43 +19,78 @@
    ]
   },
   {
-   "text": "If the copy reaches 255 bytes the program raises SIGTERM after the copy, killing the process before the return.",
+   "text": "The source: strcpy then the strlen-raise guard, no other logic. The payload therefore leads with a short NUL-terminated string - strlen sees a short buffer, the guard passes - and the overflow bytes ride AFTER the NUL, already copied into the frame. The gdb disassembly confirms the ret distance; the exploit measures and fires.",
    "lines": [
     {
-     "step": 0,
+     "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The solve is the same shellcode with the signal disarmed: the exploit child blocks SIGTERM with pthread_sigmask before the exec, so the pending raise never delivers and the corrupted return still wins. One quirk: the spawned shell dies after its first command, so each run sends exactly one.",
-   "lines": [
+    },
+    {
+     "step": 1,
+     "role": "out",
+     "from": 7,
+     "to": 8
+    },
     {
      "step": 2,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Then the overflow runs: setresuid seventeen thousand two re-asserts manpage two, execve of slash bin slash slash sh, NOP sled first and the return address swept around 0xffffd9e8 - the hit lands at 0xffffd5e0.",
-   "lines": [
+    },
+    {
+     "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 4,
+     "role": "cmd"
+    },
+    {
+     "step": 5,
+     "role": "cmd"
+    },
     {
      "step": 6,
      "role": "cmd"
+    },
+    {
+     "step": 9,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "out",
+     "from": 0,
+     "to": 2
     }
    ]
   },
   {
-   "text": "I log in as manpage one, read the source, probe the offset in gdb - the SIGTERM kill there shows the unblocked case - then type the nasm stub and the exploit in vi, assemble with nasm, and run the sweep.",
+   "text": "The run lands: uid manpage2, the pass file read gives the password.",
    "lines": [
     {
-     "step": 2,
-     "role": "cmd"
+     "step": 10,
+     "role": "out",
+     "from": 1,
+     "to": 2
     }
    ]
   },
   {
-   "text": "The shell comes up as manpage two, and the password file reads back m two u P l t j q C J.",
+   "text": "The transferable checklist for check-after-copy bypasses: one - a length check that runs after an unbounded copy is decorative; the overflow precedes it. Two - strlen-based checks stop at the first NUL: lead with a short NUL-terminated string to pass the check while the overflow lives past it. Three - SIGTERM raises kill the process before the ret - the exploit needs the check SATISFIED, not survived. Four - read the guard's exact semantics before designing the payload; every guard has a bypass shape. Five - the same class covers post-copy validation of every kind: bounds checks after writes are tautologies for the attacker.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 8,
+     "to": 8
+    }
+   ]
+  },
+  {
+   "text": "Level one solved: the manpage2 password is m2uPltjqCJ.",
    "lines": [
     {
      "step": -1,
@@ -64,20 +99,11 @@
    ]
   },
   {
-   "text": "The level is solved.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
    "text": "I log out.",
    "lines": [
     {
-     "step": -1,
-     "role": "goal"
+     "step": 11,
+     "role": "cmd"
     }
    ]
   }

@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The goal is the manpage1 password, from /manpage/manpage0: a setuid manpage1 binary that calls setuid getuid, then strcpy's argv one into a 256-byte stack buffer.",
+   "text": "The goal is the manpage1 password from a strcpy-overflow warmup. The class this level teaches is the classic stack smash with one twist worth teaching up front: the program calls setuid of getuid BEFORE the overflow - the standard hardening that drops the setuid privilege before user input is processed. The concept in plain terms: setuid-getuid demotes the effective identity to the real one, which would normally neutralize the exploit - but the DEMOTION only affects the effective uid; a return-to-shellcode that re-elevates, or the shell's own setuid recovery, restores the privilege. The lesson: hardening calls are themselves attack surface when they run before the vulnerable code.",
    "lines": [
     {
      "step": -1,
@@ -19,72 +19,82 @@
    ]
   },
   {
-   "text": "The setuid getuid call drops the effective uid to manpage zero, but the saved set-user-id still holds manpage one, so a setresuid of seventeen thousand one regains the privilege.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "The solve is a stack overflow with a shellcode.",
-   "lines": [
-    {
-     "step": 0,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I log in as manpage zero.",
+   "text": "The source is ten lines: a 256-byte buffer, the setuid drop, then an unbounded strcpy of argv one. The gdb disassembly fixes the frame: the buffer's offset and the return address's distance. The shellcode in vi is the standard exec stub; the exploit measures the return address in the execution environment - the recurring lesson - and fires.",
    "lines": [
     {
      "step": 2,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I read the source, cat /manpage/manpage0.c.",
-   "lines": [
+    },
     {
      "step": 2,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I measure the offset in gdb: the disassembly shows buf at e b p minus 0x100, so the saved EIP sits 260 bytes into the payload - two probes confirm it: 264 A's crash at 41414141, 260 A's plus BBBB crash at 42424242. gdb also shifts the stack, so the real address gets swept at run time.",
-   "lines": [
+     "role": "out",
+     "from": 6,
+     "to": 8
+    },
     {
-     "step": 0,
+     "step": 3,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The shellcode goes in vi first: twenty-four lines of nasm, setresuid of seventeen thousand one across all three uids, then execve of slash bin slash slash sh - assembled with nasm, forty-one bytes, no zero bytes. The exploit script follows in vi: NOP sled first, shellcode last, then the little-endian return address, swept around 0xffffd9e8 because the stack shifts with the environment.",
-   "lines": [
+    },
     {
-     "step": 2,
+     "step": 4,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "Running the exploit sweeps candidate return addresses until the shellcode answers; the hit lands at 0xffffd5e0 and the spawned shell reads back the password file.",
-   "lines": [
+    },
     {
-     "step": 2,
-     "role": "cmd",
+     "step": 5,
+     "role": "cmd"
+    },
+    {
+     "step": 6,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "cmd"
+    },
+    {
+     "step": 11,
+     "role": "cmd"
+    },
+    {
+     "step": 11,
+     "role": "out",
      "from": 0,
-     "to": 0
+     "to": 2
     }
    ]
   },
   {
-   "text": "id confirms uid seventeen thousand one, manpage one.",
+   "text": "The run lands the return, the shell spawns with uid manpage1 over gid manpage0, and the pass file read gives the password.",
+   "lines": [
+    {
+     "step": 11,
+     "role": "out",
+     "from": 1,
+     "to": 2
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist: one - setuid-getuid before the vulnerable code is neutralizable when the exploit regains euid through the spawned process's own setuid machinery. Two - strcpy argv overflows are frame arithmetic; measure the ret distance once. Three - the shellcode stays NUL-free for the argv transport. Four - measure addresses in the real execution environment, not the debugger's. Five - the same shape scales to every later manpage level; the frame math is the reusable part.",
+   "lines": [
+    {
+     "step": 2,
+     "role": "out",
+     "from": 8,
+     "to": 8
+    }
+   ]
+  },
+  {
+   "text": "Level zero solved: the manpage1 password is Mu8GvMudHb.",
    "lines": [
     {
      "step": -1,
@@ -93,29 +103,11 @@
    ]
   },
   {
-   "text": "And the password file reads back Mu eight G v M u d H b.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "The level is solved.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
    "text": "I log out.",
    "lines": [
     {
-     "step": -1,
-     "role": "goal"
+     "step": 12,
+     "role": "cmd"
     }
    ]
   }

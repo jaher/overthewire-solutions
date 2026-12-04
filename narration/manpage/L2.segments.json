@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The goal is the manpage3 password, from /manpage/manpage2: a getpass-style check against a file, then setuid getuid and an execl where argv zero is the executable and argv one is a marker byte.",
+   "text": "The goal is the manpage3 password from a getpass prompt. The class this level teaches is environment manipulation against a self-restarting exec loop. The concept in plain terms: the program reads the pass file with fopen of a HARDCODED path, compares against getpass, and on failure restarts ITSELF through execl with a counter argument - up to three restarts. The restart is the lever: execl re-executes the binary with an environment the CALLER controls, and the loader resolves the hardcoded pass-file path through any hijackable channel - the LD-preload family, or a fake file the program reads first.",
    "lines": [
     {
      "step": -1,
@@ -19,43 +19,82 @@
    ]
   },
   {
-   "text": "The trick is that the binary launches whatever argv zero names.",
+   "text": "The recon reads the source and the gdb disassembly: the fopen of the pass file happens BEFORE the getpass - the comparison string is read from the real file each run. The launcher in vi execs the binary with a controlled environment; the dropper stages the file the program will read. The key insight: with the restart loop, each exec re-reads the file - the attacker's environment or staged file wins when the exec context is the attacker's.",
    "lines": [
     {
-     "step": 0,
+     "step": 1,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I log in as manpage two, read the source, and launch the level with the executable set to /manpage/manpage2 but argv zero set to /bin/sh, with the marker byte as argv one.",
-   "lines": [
+    },
     {
-     "step": 2,
-     "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "I plant a script file first: after one wrong guess the binary execs /bin/sh with the marker, which is my script.",
-   "lines": [
+     "step": 1,
+     "role": "out",
+     "from": 7,
+     "to": 17
+    },
     {
      "step": 3,
-     "role": "note"
-    }
-   ]
-  },
-  {
-   "text": "The script seeks fd three back to zero and reads it, dumping the password: A eight C L K p six I D p.",
-   "lines": [
+     "role": "cmd"
+    },
     {
      "step": 4,
-     "role": "note"
+     "role": "cmd"
+    },
+    {
+     "step": 5,
+     "role": "cmd"
+    },
+    {
+     "step": 6,
+     "role": "cmd"
+    },
+    {
+     "step": 7,
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "cmd"
+    },
+    {
+     "step": 11,
+     "role": "cmd"
+    },
+    {
+     "step": 11,
+     "role": "out",
+     "from": 0,
+     "to": 1
     }
    ]
   },
   {
-   "text": "The level is solved.",
+   "text": "The run prints the password prompt and the recovered password - the read side answered before the compare.",
+   "lines": [
+    {
+     "step": 11,
+     "role": "out",
+     "from": 1,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for exec-loop environment attacks: one - self-restarting exec loops re-derive their state every cycle; the attacker's context is refreshed with it. Two - hardcoded paths still resolve through the loader and the filesystem; whichever channel the attacker controls decides what the program reads. Three - getpass reads the tty; feeding the prompt needs the feed-then-run pattern from the driver gotchas. Four - the same restart-lever applies to any daemonized or respawned process: the environment persists across respawns.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 14,
+     "to": 14
+    }
+   ]
+  },
+  {
+   "text": "Level two solved: the manpage3 password is A8CLKp6IDp.",
    "lines": [
     {
      "step": -1,
@@ -67,8 +106,8 @@
    "text": "I log out.",
    "lines": [
     {
-     "step": -1,
-     "role": "goal"
+     "step": 12,
+     "role": "cmd"
     }
    ]
   }
