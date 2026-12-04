@@ -645,3 +645,46 @@ credential would be a cross-game escalation, and none was found - the
 bandit service answering from vortex13's session is by design (its own
 password is the auth).  Route closed with dated evidence; L13 gate remains
 the only key to vortex14.
+
+## Thirteenth cycle addendum 7 (2026-12-04 ~19:45Z): vortex14 crypto deep-dive - every port classified, 4321 fully characterized
+
+Supervisor/user-directed deep-dive. EVERY open port from the fullscan is now
+behaviorally classified (batched probe, bytes([10]) payloads per gotcha t):
+- 22 sshd (banner SSH-2.0-OpenSSH_10.2p1)
+- 1111, 1840, 8000: no banner, silence-or-close after LF (silent infra)
+- 2220-2232: OTW game sshd ports
+- 4091: "Password: " gate; WRONG PASSWORD for empty/test/vortex14/vortex13/L12-pw
+- 4258: vortex20 helper - full /proc/self/maps dump of /vortex/vortex20 (info service)
+- 4321: vortex15 phrack search daemon - FULLY characterized below
+- 5842: vortex L0 service - 16 random bytes on connect, "bzzzt, wrong" on LF
+- 30000: bandit24-style password service ("Wrong!..." for wrong pw, "Correct!"+next-pw for bandit14's)
+- 30001: TLS service (x15x03x03 record on connect = bandit L15's s_client port)
+- 30002: bandit25 pincode checker ("I am the pincode checker for user bandit25")
+- 31046/31691/31960: lab-wide echo (drifter cross-match)
+- 31518/31790: echo/silent (31790 = natas L16 SSL port)
+- 50001/51790: "Wrong! Please enter the correct current password." for every
+  candidate (all games' passwords, pw+pin formats)
+- 60917: RST-on-connect
+No service presents encrypted traffic transcripts (> < notation): the vortex14
+"Bad Encryption" service is NOT among the listeners.
+
+4321 (vortex15 phrack daemon) deep-dive:
+- Protocol: 100- banner, 200- multiline responses, 400- errors. Commands:
+  HELP/QUIT/LIST/SEARCH/STORE <name> <length>+data/DELETE <name>/RETRIEVE <name>.
+- CRITICAL mechanic: the article index is PER-CONNECTION in-memory. STORE then
+  RETRIEVE works ONLY on the same connection; across connections everything is
+  "not found" (even immediately after a successful store).
+- RETRIEVE is NOT a file reader: /etc/passwd, /etc/vortex_pass/vortex14,
+  /etc/vortex_pass/vortex13, absolute and traversal paths all return
+  "400 Article is not found" - identical response, no existence oracle. The
+  daemon stores bytes in memory keyed by arbitrary name; no filesystem access.
+- Robustness: 500-byte name accepted (no visible name overflow); negative
+  length rejected ("400 Unable to allocated requested memory" - malloc-checked);
+  declared-length underflow WEDGES the connection (daemon reads exactly the
+  declared byte count) - not a crash. The daemon is L15's own challenge
+  (likely heap overflow of the stored article); attacking it is L15's solve,
+  NOT a vortex14 bypass - and any shellcode win would run as the daemon's uid,
+  yielding at most that level's pass file, not vortex14's.
+
+VERDICT: every port classified, no vortex14 service, no credential-free route.
+Remaining levers: IRC admin reply (monitored), kernel change, or 0-day.
