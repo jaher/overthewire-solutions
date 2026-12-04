@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The program reads up to twenty-four characters into a twenty-byte buffer with scanf, next to a long called val set to 0x41414141 \u2014 four bytes too many, and val sits right after the buffer.",
+   "text": "The goal is the narnia1 password, and the game's opener teaches the smallest complete exploit in the curriculum: a variable overwrite through a strcpy. The vulnerability class is the classic stack buffer overflow in its most controlled form - the concept in plain terms: two variables sit adjacent on the stack, a buffer and a named integer, and a copy into the buffer without a bound writes past the buffer's end into whatever comes next in memory. The stack on x86 grows downward: the buffer's bytes climb toward higher addresses, and the next variable sits directly above it. Overflow is not about crashing - it is about choosing which adjacent memory the extra bytes land on.",
    "lines": [
     {
      "step": -1,
@@ -19,17 +19,21 @@
    ]
   },
   {
-   "text": "I log in as narnia zero.",
+   "text": "The target binary asks for input into a buffer and then compares a variable against 0xdeadbeef - a magic value the program never sets itself. The check can only pass if WE set the variable, and the only write we control is the copy into the buffer. That is the entire vulnerability: no memory-corruption expertise needed yet, just the frame arithmetic. Twenty buffer bytes plus four bytes of the magic value, little-endian - the deadbeef dword arrives as ef be ad de because x86 stores the least significant byte first.",
    "lines": [
     {
-     "step": 0,
-     "role": "cmd"
+     "step": -1,
+     "role": "goal"
     }
    ]
   },
   {
-   "text": "I pipe twenty A bytes, then the four bytes ef, be, ad, de \u2014 0xdeadbeef in little-endian \u2014 and the program confirms the flip: correct val's value from 0x41414141 to 0xdeadbeef, and val prints as 0xdeadbeef.",
+   "text": "I log in, then pipe the payload: twenty A's followed by the four magic bytes and a newline, straight into the binary through Python's raw byte output - the payload must be exact bytes, not text, so print would not do. The program confirms the overwrite: val's value went from 0x41414141 - the A's that previously leaked into it - to 0xdeadbeef, and it drops the elevated shell.",
    "lines": [
+    {
+     "step": 0,
+     "role": "cmd"
+    },
     {
      "step": 1,
      "role": "cmd"
@@ -43,7 +47,7 @@
    ]
   },
   {
-   "text": "But the pipe carries only the payload line, so the shell the program spawns hits end of file at once and exits \u2014 the password read runs as narnia zero again, and fails with permission denied.",
+   "text": "One verification subtlety that this level teaches: reading the pass file from the ORIGINAL shell fails with permission denied - the copy ran in the binary's own process with its elevated identity. The shell the binary spawned holds the privilege; the pass file read belongs inside that shell, after the payload lands.",
    "lines": [
     {
      "step": 2,
@@ -58,11 +62,31 @@
    ]
   },
   {
-   "text": "The password shown comes from the level record: in the interactive session the recording shows, the shell stays up, id prints uid 14001, narnia one, and the password is verified by logging in as narnia one.",
+   "text": "The transferable checklist for adjacent-variable overwrites: one - draw the frame: buffer size, and what sits immediately above it; the overflow distance is the buffer size, the target is whatever follows. Two - multi-byte constants arrive little-endian; deadbeef is ef be ad de on the wire. Three - raw bytes need a byte-exact writer; Python's stdout-dot-buffer is the reliable pipe. Four - privileges live in the SPAWNED process: read the pass file inside the elevated shell the exploit creates, not from the parent. Five - this same geometry - buffer plus adjacent target - scales all the way up: adjacent saved registers, adjacent frame pointers, adjacent return addresses. Learn it small here and every later level is the same picture with a different target.",
+   "lines": [
+    {
+     "step": 1,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level zero solved: the narnia1 password is O8dJypubLr.",
    "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
