@@ -10,47 +10,16 @@
    ]
   },
   {
-   "text": "We log in as behemoth four and look at the binary.",
+   "text": "The goal is the behemoth5 password from another predicted-name program, this time with a timing structure. The class is the predicted-name race again, but the lesson is in the DISCOVERY: the name is not printed, it is constructed - getpid fed into sprintf-style formatting - and the recon must recover the construction from the disassembly: a getpid call at 0x8049202, an fopen at 0x804922d taking the formatted name, then a sleep and a character-by-character fgetc read of the file it opened.",
    "lines": [
     {
-     "step": 0,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "cmd"
+     "step": -1,
+     "role": "goal"
     }
    ]
   },
   {
-   "text": "strings shows the file name pattern slash tmp slash percent d, and the calls fopen, sleep and putchar.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "cmd"
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 4,
-     "to": 4
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 7,
-     "to": 8
-    },
-    {
-     "step": 2,
-     "role": "out",
-     "from": 19,
-     "to": 19
-    }
-   ]
-  },
-  {
-   "text": "The disassembly shows it calls getpid, formats the file name, opens the file, sleeps for a second, and then prints it byte by byte.",
+   "text": "The structure defines the race window: the program creates and re-opens the PID-named file around its sleep, so the attacker's symlink swap has a generous window - plant /tmp slash PID as a symlink to the pass file before the program's second open, and the fgetc loop reads the pass file through the attacker's link.",
    "lines": [
     {
      "step": 3,
@@ -60,83 +29,57 @@
      "step": 3,
      "role": "out",
      "from": 11,
-     "to": 11
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 18,
-     "to": 18
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 24,
-     "to": 24
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 36,
-     "to": 36
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 45,
-     "to": 45
-    },
-    {
-     "step": 3,
-     "role": "out",
-     "from": 49,
      "to": 49
     }
    ]
   },
   {
-   "text": "The interesting part is that the process id is not a secret: if we fork first, the parent learns the child's process id before the child does anything else.",
+   "text": "The exploit plants the symlink for the predicted PID, lets the program finish sleeping, and the fgetced contents - the pass file - appear. The run shows the planted link, the Finished-sleeping marker, and the password.",
    "lines": [
     {
      "step": 4,
      "role": "cmd"
-    }
-   ]
-  },
-  {
-   "text": "The child then executes behemoth four, and while it is still starting up and loading libraries, the parent creates a symbolic link at that exact path pointing to the behemoth five password file.",
-   "lines": [
-    {
-     "step": 4,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    }
-   ]
-  },
-  {
-   "text": "Here the window is only milliseconds, but because we predict the process id exactly, the race is deterministic, unlike the earlier level where the program created its own file and slept for half an hour.",
-   "lines": [
-    {
-     "step": 4,
-     "role": "out",
-     "from": 0,
-     "to": 0
-    }
-   ]
-  },
-  {
-   "text": "By the time the program opens the file the link is there, and it prints the password, and the level is solved.",
-   "lines": [
-    {
-     "step": 4,
-     "role": "out",
-     "from": 1,
-     "to": 2
     },
+    {
+     "step": 4,
+     "role": "out",
+     "from": 0,
+     "to": 2
+    }
+   ]
+  },
+  {
+   "text": "The transferable checklist for constructed-name races: one - recover the name CONSTRUCTION from the disassembly (getpid, time, sprintf formats), never assume from strings alone. Two - map the program's file lifecycle: create, sleep, reopen - each transition is a race window; sleeps are generous windows. Three - plant the symlink before the reopen; the create-before-use pattern means the attacker's inode wins. Four - fgetc loops read whatever the name resolves to at each character - no fd caching across the link swap. Five - the same discovery applies to time-based names: date-format strings in the disassembly reveal the exact naming scheme. Six - audit rule: any privileged file whose name derives from getpid is racy by construction; the fix is O-excl creation or names outside shared directories.",
+   "lines": [
+    {
+     "step": 3,
+     "role": "out",
+     "from": 11,
+     "to": 11
+    },
+    {
+     "step": 4,
+     "role": "out",
+     "from": 2,
+     "to": 2
+    }
+   ]
+  },
+  {
+   "text": "Level four solved: the behemoth5 password is UCEVVD7tz3.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
+    }
+   ]
+  },
+  {
+   "text": "I log out.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
     }
    ]
   }
