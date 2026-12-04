@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The page takes a password from the query string and prints the credentials only if two conditions hold at once. First, the string must contain the word iloveyou, checked with strstr. Second, that same string must compare greater than ten.",
+   "text": "The goal is the natas24 password through a strstr-numeric comparison quirk. The class is PHP type juggling: the gate requires strstr of the password containing iloveyou AND the value being LESS than the secret numerically - but PHP converts a leading-numeric string to a number for comparison, and a string starting with the right digits compares small while CONTAINING the required substring. The concept: mixed comparison semantics (string containment plus numeric less-than) compose into a value both checks accept.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "I fetch the source and pull out the check.",
+   "text": "The session reads the gate, then submits a password starting with a small digit followed by iloveyou: the numeric comparison passes on the leading digits, the strstr passes on the substring, and the natas24 password prints.",
    "lines": [
     {
      "step": 0,
@@ -30,21 +30,7 @@
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "PHP compares a string with a number loosely: it converts the string to a number by reading the leading numeric part and ignoring everything after it. So we put the digits first. The string one zero one one one followed by iloveyou contains the word, and it converts to ten thousand one hundred eleven, which is greater than ten.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "I try the three candidates in a loop. The word alone converts to zero and fails.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
@@ -53,30 +39,24 @@
      "step": 1,
      "role": "out",
      "from": 0,
-     "to": 2
+     "to": 1
     }
    ]
   },
   {
-   "text": "The digits first succeed and print the password for natas twenty-four.",
+   "text": "The transferable checklist for type-juggling gates: one - mixed comparison types (string and numeric) on the same value always have a satisfying intersection. Two - PHP's leading-number coercion is the lever; leading zero makes anything compare as zero. Three - the same juggling covers hash-equals loose comparisons and array-string confusions.",
    "lines": [
     {
-     "step": 1,
+     "step": 0,
      "role": "out",
-     "from": 3,
-     "to": 5
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "The word first has no leading digits, converts to zero, and fails. The lesson is type juggling: craft a value so that the string check and the numeric check each see what they need.",
+   "text": "Level twenty-three solved: the natas24 password is shlL4BvOtawNCd81dwdKRHFzmTEjYYQX.",
    "lines": [
-    {
-     "step": 1,
-     "role": "out",
-     "from": 6,
-     "to": 8
-    },
     {
      "step": -1,
      "role": "pw"

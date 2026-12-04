@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The main page checks a session variable called admin and prints the credentials when it equals one. The page notes that it is colocated with an experimenter site that shares the same session storage.",
+   "text": "The goal is the natas22 password through shared session state across experimental pages. The class is session-store sharing: the experimental page on the same host writes ARBITRARY variables into its session - and the main page trusts the admin flag from the SAME store. The concept: sessions shared across applications inherit each other's trust; a variable the experimental page lets you set is a variable the main page believes.",
    "lines": [
     {
      "step": -1,
@@ -19,14 +19,30 @@
    ]
   },
   {
-   "text": "Reading the experimenter's source reveals the flaw: when it receives a submit request, it copies every request parameter directly into the session, so the key and value we send become session variables.",
+   "text": "The session reads the experimental page's source - it writes any submitted key-value into the session - then the script in vi submits admin-equals-one there, collects the session cookie, and presents it to the main page: admin granted, the natas22 password.",
    "lines": [
     {
      "step": 0,
      "role": "cmd"
     },
     {
-     "step": 0,
+     "step": 1,
+     "role": "cmd"
+    },
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 4,
+     "role": "cmd"
+    },
+    {
+     "step": 4,
      "role": "out",
      "from": 0,
      "to": 0
@@ -34,67 +50,19 @@
    ]
   },
   {
-   "text": "Because the two sites share the session store, we can post admin equals one to the experimenter, and that value is written into the shared session. The experimenter returns a session identifier cookie. We then take that same identifier to the main site, which loads the shared session and sees admin equals one.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "So I open vim and write the session transfer:",
-   "lines": [
-    {
-     "step": 1,
-     "role": "vimcmd"
-    },
-    {
-     "step": 1,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The first chunk sets up the imports, the basic auth header, the two site URLs, and the form data: submit one, admin one, and the colour settings. The form data also sets the background colour to white, the alignment to left, and the font size to one hundred percent.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The second chunk posts that data to the experimenter with a ten second timeout, then loops over the set cookie headers, splits the session id out on the semicolon, and prints it. Then it requests the main site with the same identifier and a ten second timeout, reading the reply as text.",
-   "lines": [
-    {
-     "step": 3,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The last chunk finds the credentials block and prints whether we are an admin and the block itself.",
+   "text": "The transferable checklist for cross-app session trust: one - inventory every page on the host that writes session state; the weakest writer defines the trust. Two - the same session ID carries the forged variable across pages. Three - the fix is per-application session isolation.",
    "lines": [
     {
      "step": 4,
-     "role": "vim"
+     "role": "out",
+     "from": 0,
+     "to": 0
     }
    ]
   },
   {
-   "text": "I run it, and the main site sees admin equals one and prints the password for natas twenty-two, and the level is solved. The lesson is that sharing sessions between applications is dangerous when one of them lets clients write arbitrary session keys.",
+   "text": "Level twenty-one solved: the natas22 password is 964laB0r7TuDqJj5b3HFtwsQoc0GhjBF.",
    "lines": [
-    {
-     "step": 5,
-     "role": "text"
-    },
-    {
-     "step": 5,
-     "role": "out",
-     "from": 0,
-     "to": 3
-    },
     {
      "step": -1,
      "role": "pw"

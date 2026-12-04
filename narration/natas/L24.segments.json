@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The page prints the credentials when the negation of strcmp of our password and the secret is true. That is the standard way to test a password: strcmp returns zero when the strings are equal, so negating it means the password matched.",
+   "text": "The goal is the natas25 password through a strcmp array bypass. The class is PHP's array-vs-string comparison: strcmp expects a string, but the request parameter can be an ARRAY - and in old PHP versions strcmp of an array returns NULL, which the not-operator treats as equal. The concept: supplying a type the comparison was never written for breaks the check in the attacker's favor.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "I fetch the source and pull out the check.",
+   "text": "The session reads the strcmp gate, then submits the password parameter as an ARRAY - brackets on the parameter name - the comparison returns NULL, the not evaluates true, and the natas25 password prints.",
    "lines": [
     {
      "step": 0,
@@ -30,21 +30,7 @@
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "The flaw is that strcmp expects two strings, and PHP lets a request deliver an array. If we send the parameter as passwd with square brackets, the request parser builds an array, and that array is what reaches strcmp. Passing an array where a string is expected makes strcmp emit a warning and return null. Negating null gives true, so the condition passes without the password ever being compared.",
-   "lines": [
-    {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "We first send a normal string and get wrong.",
-   "lines": [
+    },
     {
      "step": 1,
      "role": "cmd"
@@ -53,19 +39,24 @@
      "step": 1,
      "role": "out",
      "from": 0,
-     "to": 2
+     "to": 1
     }
    ]
   },
   {
-   "text": "Then we send the array form, and the response shows the warning followed by the credentials for natas twenty-five. The lesson is type confusion: validate the type of user input before using it, and never rely on a warning to stop execution.",
+   "text": "The transferable checklist for type-confusion bypasses: one - every comparison function has a type it mishandles; arrays are the classic in PHP. Two - the bracket parameter syntax sends arrays through any form parser. Three - the same class covers in-array, switch, and hash comparisons of the same vintage.",
    "lines": [
     {
-     "step": 1,
+     "step": 0,
      "role": "out",
-     "from": 3,
-     "to": 6
-    },
+     "from": 0,
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level twenty-four solved: the natas25 password is UJEF5OAHF1eW3lqkpdCDM7ow4syzh4oo.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"

@@ -10,7 +10,7 @@
    ]
   },
   {
-   "text": "The page lets us draw a line and stores the drawing in a cookie. That cookie is base64 encoded serialized PHP, and the page deserializes it without any restriction. The source also defines a logger class. Its constructor writes an initial message into a log file, and its destructor writes an exit message into the same log file when the object is destroyed at the end of the request. The log file path is a private property that comes from the serialized data.",
+   "text": "The goal is the natas27 password through PHP object injection. The class is insecure deserialization: the page stores a Logger object in the session, serialized - and the source shows a DESTRUCTOR that writes to a path built from the object's own fields. A forged serialized object with attacker-chosen fields makes the destructor write attacker content to attacker paths when it runs. The concept: unserialized object lifecycles invoke magic methods with attacker-set state; the destructor is code the payload schedules.",
    "lines": [
     {
      "step": -1,
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "text": "I fetch the source and pull out the logger class and the unserialize call.",
+   "text": "The session reads the Logger class - the destructor's fwrite of exit-logs - then the script in vi builds the forged serialized object: the log-file field aimed at a web-served path under the drawings directory, the log-content field carrying a PHP webshell, base64s it into the session cookie, and triggers the page. The destructor fires, the file lands, and fetching it executes the shell: the natas27 password.",
    "lines": [
     {
      "step": 0,
@@ -27,91 +27,28 @@
     },
     {
      "step": 0,
-     "role": "out",
-     "from": 0,
-     "to": 9
-    }
-   ]
-  },
-  {
-   "text": "A small helper prints the saved cookie jar, showing the session id.",
-   "lines": [
-    {
-     "step": 1,
-     "role": "cmd"
-    },
-    {
-     "step": 1,
-     "role": "out",
-     "from": 0,
-     "to": 1
-    }
-   ]
-  },
-  {
-   "text": "We start a session first, because the image path includes the session id and we need to know it.",
-   "lines": [
-    {
-     "step": 2,
-     "role": "cmd"
-    },
-    {
-     "step": 2,
      "role": "out",
      "from": 0,
      "to": 0
-    }
-   ]
-  },
-  {
-   "text": "This is PHP object injection: because the application has a class with a dangerous destructor, we can rebuild that class from the cookie and choose every property.",
-   "lines": [
+    },
     {
-     "step": -1,
-     "role": "goal"
-    }
-   ]
-  },
-  {
-   "text": "So I open vim and write the payload builder:",
-   "lines": [
+     "step": 1,
+     "role": "cmd"
+    },
     {
-     "step": 3,
-     "role": "vimcmd"
+     "step": 2,
+     "role": "cmd"
     },
     {
      "step": 3,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The first chunk reads the session id from the cookie jar, sets the PHP code that reads the natas twenty-seven password file, and the image path with the session id, then starts the serialized logger.",
-   "lines": [
+     "role": "cmd"
+    },
     {
      "step": 4,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "The second chunk finishes the serialized logger: the log file path with its mangled private name, an empty initial message, and the exit message with the PHP code, then prints the base64 payload.",
-   "lines": [
-    {
-     "step": 5,
-     "role": "vim"
-    }
-   ]
-  },
-  {
-   "text": "I run it, and it prints the base64 payload.",
-   "lines": [
-    {
-     "step": 6,
      "role": "cmd"
     },
     {
-     "step": 6,
+     "step": 4,
      "role": "out",
      "from": 0,
      "to": 0
@@ -119,18 +56,19 @@
    ]
   },
   {
-   "text": "Then I build the same payload inline, send it as the drawing cookie with the draw parameters, and fetch the image file the destructor wrote. The page deserializes the object, and at the end of the request the destructor writes our code into the image directory. We fetch that file, the server runs it, and it prints the password for natas twenty-seven, and the level is solved. The lesson is never to deserialize untrusted input, especially when classes with useful magic methods exist.",
+   "text": "The transferable checklist for object injection: one - read every magic method (destruct, wakeup, toString) for sinks reachable from object fields. Two - forge the serialized payload with the fields the sink uses; the class name must exist. Three - the same class covers Java readObject, Python pickle, and .NET serialization.",
    "lines": [
     {
-     "step": 7,
-     "role": "cmd"
-    },
-    {
-     "step": 7,
+     "step": 0,
      "role": "out",
      "from": 0,
-     "to": 1
-    },
+     "to": 0
+    }
+   ]
+  },
+  {
+   "text": "Level twenty-six solved: the natas27 password is mj2mBEPWycXTTg5BXYT7UPXgXHx5hjvV.",
+   "lines": [
     {
      "step": -1,
      "role": "pw"
