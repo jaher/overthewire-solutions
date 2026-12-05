@@ -849,3 +849,13 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   DM stacky x2 with PONG keepalive - NO reply in ~12 min of windows; the report stays drafted
   (OTW-ADMIN-REPORT-vortex13.md). Remaining channels: email staff@smashthestack.org / mh@,
   or a later IRC pass when an admin is responsive.
+- S2S WINDOW 7 COMPLETE (2026-12-05 05:20Z): 12/12 probes CONNECTED (18:20Z-05:20Z) - the
+  TCP-complete port state on blackbox :2225 has held for 12h. But the post-window banner
+  test still produced EMPTY-CLOSE (connection accepted, no SSH banner, close) - the
+  kex-reset/empty-banner sickness persists at protocol level; no auth test possible,
+  REVERT not confirmed. State: TCP layer fixed since 2026-12-04 ~18Z, banner layer still
+  sick. Window 8 (hourly CONNECTED + banner-check) continues the watch; the revert
+  trigger remains a surviving "SSH-2.0-..." banner -> immediate paramiko auth test
+  (level1/level1) -> on success fire the blackbox L3 sweep + L2/L4 casts + tux L0 queue.
+  Same-day: vortex13 admin report sent from the operator's host (~21:05Z, addendum 8);
+  reply watch with the operator; no admin response logged yet.
