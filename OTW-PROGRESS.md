@@ -859,3 +859,9 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   (level1/level1) -> on success fire the blackbox L3 sweep + L2/L4 casts + tux L0 queue.
   Same-day: vortex13 admin report sent from the operator's host (~21:05Z, addendum 8);
   reply watch with the operator; no admin response logged yet.
+- S2S WINDOW 8 COMPLETE (2026-12-05 16:20Z): 12/12 probes EMPTY-CLOSE (05:20Z-16:20Z) -
+  TCP completes but no SSH banner (kex-reset sickness persists, no auth possible all day).
+  State unchanged from window 7's end. Window 9 watch continues; revert trigger remains a
+  surviving "SSH-2.0-..." banner -> paramiko auth test -> blackbox L3 sweep + L2/L4 casts
+  + tux L0 queue on success. Meanwhile the VORTEX upper chain opened (L14/L15 solved live,
+  L16 brute in progress) - see tools/vx/l13b/WRITEUP-HUNT.md.
