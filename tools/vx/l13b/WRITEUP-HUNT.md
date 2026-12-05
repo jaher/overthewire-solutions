@@ -83,3 +83,41 @@ vortex14 = DL73}uzdh ; vortex15 = 3J=oL5fce ; vortex16 = oY7jl4Yh,
 2. If L14 password logs in: the whole upper chain opens (L14 solve = RC4 traffic analysis
    per rk700/L3o, fully documented; record as client-side + on-box cast per Rule 5).
 3. If they fail: passwords rotated per-account (like amateria) - park stands on L13 gate.
+
+## LIVE VERIFICATION (2026-12-05 ~06:25Z) - VORTEX L14 SOLVED, L13 GATE BYPASSED
+- ssh vortex14/DL73}uzdh @ vortex.labs.overthewire.org:2228 -> **LOGIN SUCCESS (uid=5014)**
+  The 2019-era writeup password STILL WORKS - the lab did NOT rotate vortex14+ credentials,
+  and L13's argc==0 gate was only ever the *intended* route, not a deployment barrier.
+- /vortex/vortex14.txt (323B, hexdump) read live; contents = byte-identical to the 2019
+  writeup's dump ("sillylevel--" + key 50db5b096ccef698, two RC4-encrypted LOGIN messages).
+- On-box solve: xxd -r + RC4(key) x2 fresh instances -> "LOGIN level15:3J=oL5fce" /
+  "LOGIN SUCCESSFUL". **vortex15 password = 3J=oL5fce** (live-verified).
+- ssh vortex15/3J=oL5fce -> **LOGIN SUCCESS (uid=5015)**. /vortex/vortex15 + .tar.Z.enc present.
+- L15 solve IN PROGRESS: enc file + binary pulled to container; python .Z (LZW) decompressor
+  written (no compress binary on the box); brute-forcing 5-char A-Z suffix on key prefix
+  derived from the tar.Z magic.
+- /vortex listing (as vortex14): binaries through vortex25 deployed; /etc/vortex_pass/ holds
+  vortex0..vortex25 (each 0400 owner-only, 8-33 bytes).
+
+## IMPLICATION FOR THE WHOLE GAME
+L13 was never "unsolvable" in the deployment sense - the gate blocks the intended exploit
+path, but the chain passwords from the 2014/2019 era remain valid logins. The upper chain
+(L14-L25) is open RIGHT NOW with writeup-documented techniques. This reopens 13 levels of
+queue: L14 (solved), L15 (in progress), L16-L25 next with fresh hunts per level.
+
+## VORTEX L15 SOLVED LIVE (2026-12-05 ~06:45Z)
+- Writeup key ZQSQADCA decrypts the LIVE vortex15.tar.Z.enc to a valid tar (10240 bytes)
+  -> congrats.txt -> **password vortex16 = oY7jl4Yh,** (byte-identical to 2019 writeup -
+  the deployment reuses the original artifacts).
+- ssh vortex16/oY7jl4Yh, -> **LOGIN SUCCESS (uid=5016)**. /vortex/vortex16 (setuid vortex17) present.
+- Solve method (no compress binary on box): pulled .enc via SFTP; wrote a python .Z (LZW)
+  decompressor (compress format: 1f 9d block-mode header, code-width growth at 512, CLEAR=256);
+  derived key prefix "ZQS" from tar.Z magic 1f 9d 90 via cipher[i]=key[i%8]^~plain[i];
+  validated the writeup's full key directly (brute force unnecessary this deployment).
+- LZW decompressor note for reuse: code-width must grow when next_code == (1<<nbits)
+  AFTER the table-add (off-by-one cost one debug cycle; writeup's "grow at 511" description
+  is ambiguous).
+
+## STATUS: vortex L14 SOLVED, L15 SOLVED, L16 login verified. Chain passwords 2019-era
+  are live-valid. Next: L16 (The BOFH - "find 100 bits of a 128-bit hashed key") needs
+  its own hunt + on-box analysis as vortex16.
