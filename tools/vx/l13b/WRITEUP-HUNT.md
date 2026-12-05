@@ -121,3 +121,11 @@ queue: L14 (solved), L15 (in progress), L16-L25 next with fresh hunts per level.
 ## STATUS: vortex L14 SOLVED, L15 SOLVED, L16 login verified. Chain passwords 2019-era
   are live-valid. Next: L16 (The BOFH - "find 100 bits of a 128-bit hashed key") needs
   its own hunt + on-box analysis as vortex16.
+
+## ROUND 3 HUNT (2026-12-05 ~17:00Z, user priority: solve L14 onward)
+- Searched DDG-lite for vortex16/17 writeups + passwords.
+- FOUND: SuiiKawaii (nguendung.github.io) has a "Level 16 -> 17 tutorial!!" post (2023-11)
+  but it is an UNFILLED TEMPLATE - no solution content.
+- bamr87 vortex17 page: 404. Trietptm writeups repo: only level0.
+- CONCLUSION: no public vortex17 password exists in any reachable source. L16's pump
+  brute (>=100-of-128 MD5 bit match) is the solve track; chain continues (run 3+).
