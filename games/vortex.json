@@ -6915,13 +6915,7 @@
           ]
         },
         {
-          "cmd": "i",
-          "out": [
-            ""
-          ]
-        },
-        {
-          "cmd": "",
+          "cmd": "vim /tmp/solve14.py",
           "out": [
             "import sys",
             "",
@@ -6939,7 +6933,12 @@
             "        i = (i + 1) % 256; j = (j + S[i]) % 256",
             "        S[i], S[j] = S[j], S[i]",
             "        out.append(b ^ S[(S[i] + S[j]) % 256])",
-            "    return bytes(out)",
+            "    return bytes(out)"
+          ]
+        },
+        {
+          "cmd": "vim /tmp/solve14.py",
+          "out": [
             "",
             "# direction framing: '>' = server->client, '<' = client->server",
             "dirs = ['S->C' if f[:1] == b'>' else 'C->S' for f in frames]",
@@ -6960,12 +6959,7 @@
             "p1 = rc4(key, m2)",
             "p2 = rc4(key, m3)",
             "print('PLAIN1:', p1.decode())",
-            "print('PLAIN2:', p2.decode())"
-          ]
-        },
-        {
-          "cmd": ":wq",
-          "out": [
+            "print('PLAIN2:', p2.decode())",
             "\"/tmp/solve14.py\" [New] 33L, 1322B written"
           ]
         },
