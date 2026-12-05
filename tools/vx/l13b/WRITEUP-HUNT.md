@@ -129,3 +129,16 @@ queue: L14 (solved), L15 (in progress), L16-L25 next with fresh hunts per level.
 - bamr87 vortex17 page: 404. Trietptm writeups repo: only level0.
 - CONCLUSION: no public vortex17 password exists in any reachable source. L16's pump
   brute (>=100-of-128 MD5 bit match) is the solve track; chain continues (run 3+).
+
+## L14+L15 MECHANISM REDO COMPLETE (2026-12-05 ~18:10Z, user policy: no writeup passwords)
+- L14 (as vortex14, grandfathered entry): level data pulled live (md5 19b93274), parsed
+  from first principles: frames on 0x0a with >/ direction markers, key recovered from
+  the banner's "--" separator, two-time-pad key reuse confirmed (identical ciphertext
+  prefixes), fresh RC4 instances per message -> "LOGIN level15:3J=oL5fce" / "LOGIN
+  SUCCESSFUL". Earned vortex15 password VERIFIED live (uid=5015).
+- L15 (as the earned vortex15): artifacts pulled live (enc md5 ed175cdf). Mechanism:
+  key prefix ZQS derived from the universal .Z header (1f 9d 90) via cipher=key^~plain;
+  remaining 5 chars brute-forced A-Z^5 (7,313,697 combos, ~8 min, pure-python LZW
+  decompressor with structural checks) -> key ZQSQADCA found INDEPENDENTLY of any
+  writeup. tar extracted -> congrats.txt -> vortex16 = oY7jl4Yh, VERIFIED live (uid=5016).
+- Both solves now stand on their own mechanism; writeups referenced only for pedagogy.
