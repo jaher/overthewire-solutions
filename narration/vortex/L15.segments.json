@@ -1,0 +1,147 @@
+{
+ "segments": [
+  {
+   "text": "Vortex, level fifteen.",
+   "lines": [
+    {
+     "step": -1,
+     "role": "goal"
+    }
+   ]
+  },
+  {
+   "text": "Two artifacts: /vortex/vortex15.tar.Z.enc, an encrypted compress-format archive, and /vortex/vortex15, the encryptor binary. The page tells us the password is eight bytes, characters A through Z. The goal: recover that key, decrypt the archive, and read the password for vortex16 from the payload.",
+   "lines": [
+    {
+     "step": 0,
+     "role": "cmd"
+    },
+    {
+     "step": 1,
+     "role": "cmd"
+    },
+    {
+     "step": 1,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    },
+    {
+     "step": 2,
+     "role": "cmd"
+    },
+    {
+     "step": 2,
+     "role": "out",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "step": 3,
+     "role": "cmd"
+    },
+    {
+     "step": 3,
+     "role": "out",
+     "from": 0,
+     "to": 1
+    },
+    {
+     "step": 4,
+     "role": "cmd"
+    },
+    {
+     "step": 4,
+     "role": "out",
+     "from": 0,
+     "to": 2
+    }
+   ]
+  },
+  {
+   "text": "The vulnerability class: repeating-key XOR over a file whose format gives free known plaintext. The cipher XORs each plaintext byte - after complementing it - with key byte i mod eight. Complement then XOR, complement then XOR: the operation is its own inverse, so decryption is the same expression as encryption. Eight-byte key, A to Z: twenty-six to the eighth is two hundred billion - too much to brute. The attack is to shrink that space using what we know the plaintext must look like.",
+   "lines": [
+    {
+     "step": 4,
+     "role": "out",
+     "from": 0,
+     "to": 2
+    }
+   ]
+  },
+  {
+   "text": "The known plaintext: every compress-format file starts with the same three bytes - hex one-f, nine-d, ninety: the LZW magic plus the block-mode flags byte. Those bytes are certain before we decrypt anything. Complementing the magic gives e-zero, six-two, six-f, and XORing with the ciphertext's first three bytes yields the key's first three characters directly: Z, Q, S. Three of eight key bytes fall to file-format invariants alone - the search drops from twenty-six to the eighth to twenty-six to the fifth, about eleven point nine million.",
+   "lines": [
+    {
+     "step": 5,
+     "role": "vimcmd"
+    },
+    {
+     "step": 6,
+     "role": "vim"
+    }
+   ]
+  },
+  {
+   "text": "The rest of the script, still in vi. A pure-python LZW decompressor - the lab has no compress binary, and we need a validator we control. The algorithm: nine-bit initial codes, the table grows as codes are seen, the code width increases when the next code would exceed the current width's range, and in block mode code two-fifty-six resets the table. One subtlety cost a debug cycle: the width grows when the next code index reaches two to the n-bits AFTER the table add - the classic off-by-one. Validation: decrypt with a candidate key, run the LZW check, and accept a key only if decompression completes into a plausible tar.",
+   "lines": [
+    {
+     "step": 6,
+     "role": "vim"
+    },
+    {
+     "step": 7,
+     "role": "vim"
+    }
+   ]
+  },
+  {
+   "text": "The save marker: seventy-six lines, three thousand seven bytes. Running the brute: the prefix ZQS derives instantly, then seven million three hundred thirteen thousand six hundred ninety-seven combinations later - about eight minutes on the lab's second core - KEY FOUND: Z-Q-S-Q-A-D-C-A. The decrypted archive is a tar containing congrats dot text, and it reads: the password is o-Y-seven-j-l-four-Y-h-comma. Earned by mechanism - the key came from the format's own invariants plus a search we validated end to end.",
+   "lines": [
+    {
+     "step": 7,
+     "role": "vim"
+    },
+    {
+     "step": 8,
+     "role": "cmd"
+    },
+    {
+     "step": 8,
+     "role": "out",
+     "from": 0,
+     "to": 10
+    }
+   ]
+  },
+  {
+   "text": "Verification: fresh login as vortex16 with the earned password - uid five-zero-one-six, and the pass file reads the same value. The transferable lesson: file-format magics are free known plaintext - always derive the key prefix before brute-forcing; complement-XOR ciphers are self-inverse; write the format's decoder yourself when the platform lacks the tool, because it doubles as your brute-force validator; and validate candidates with cheap structural checks first - header bytes and initial-code validity prune the space before full decompression runs.",
+   "lines": [
+    {
+     "step": 9,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "cmd"
+    },
+    {
+     "step": 10,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    },
+    {
+     "step": 11,
+     "role": "cmd"
+    },
+    {
+     "step": 11,
+     "role": "out",
+     "from": 0,
+     "to": 0
+    }
+   ]
+  }
+ ]
+}
