@@ -865,3 +865,13 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   surviving "SSH-2.0-..." banner -> paramiko auth test -> blackbox L3 sweep + L2/L4 casts
   + tux L0 queue on success. Meanwhile the VORTEX upper chain opened (L14/L15 solved live,
   L16 brute in progress) - see tools/vx/l13b/WRITEUP-HUNT.md.
+- VORTEX L14+L15 FULL PACKAGE COMPLETE (2026-12-05 ~21:30Z): both levels re-solved by
+  MECHANISM per the no-writeup-password policy (L14: RC4 traffic decrypt derived from
+  the capture's own structure; L15: .Z-magic key prefix + 7.3M-combo A-Z^5 LZW brute),
+  casts recorded (vim sessions, byte-matched :wq markers, live brutes, earned-password
+  verifications uid=5015/5016), games/vortex.json mirrors the casts 1:1 (staged vim
+  screens per gotcha g - vim only, never vi), narrations validated (8+7 segments, zero
+  unanchored warnings, pedagogy bar met), Rule-4b verbatim replays PASS on both
+  (byte-identical buffers on open, same outputs, same earned passwords). Site data
+  synced (README L0-L15, vortex-solutions.md sections). Queue: 8 commits push-ready
+  (container has no GitHub credentials - push happens host-side).
