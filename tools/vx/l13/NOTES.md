@@ -701,3 +701,12 @@ ADDENDUM 8 (2026-12-04 21:10Z): ADMIN REPORT SENT (operator, from host).
   (rebuild offer, status confirmation, request for notes) reopens the vortex
   queue immediately. If no reply: re-probe via IRC each queue pass, email
   re-send after ~1 week (2026-12-11) with a short follow-up line.
+
+ADDENDUM 9 (2026-12-05 23:55Z): LAB HOST REBOOTED ~23:21Z (uptime 30min at 23:52).
+Supervisor-reported + live-verified. Reopen triggers re-checked post-reboot, ALL
+UNCHANGED: kernel 7.0.0-1014-aws; vortex13 size 15200 / mtime Oct 25 (readable perms
+from vortex16 deny md5, stat confirms no touch); vortex16 md5 28a3d851 unchanged;
+OTW page still "27 levels", no redeploy notice. Verdict: infrastructure maintenance,
+NOT the 27-level redeploy; L13 park stands. The L16 pump chain lost its in-run
+progress (3 workers + /tmp/pw logs wiped by the reboot); pump_loop self-relaunched
+- grinding continues.
