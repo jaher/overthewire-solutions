@@ -889,3 +889,14 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   accepting TCP connections entirely around 12:00Z (was: TCP completes + banner resets).
   36h+ of banner sickness followed by full connection refusal. Window 11 continues;
   a return of EMPTY-CLOSE or a surviving banner both reopen the auth test.
+- S2S WATCHING STOPPED - USER DIRECTIVE (2026-12-06 20:58Z): "Stop smashthestack and focus
+  on vortex." All S2S monitors killed (window-11 watch script + its revert-trigger monitor
+  task); no further smashthestack probing from this session. FINAL STATE for a future
+  resume (one step: relaunch /tmp/s2s_revert_watch8.sh + monitor): windows 7-10 logged
+  (36h+ EMPTY-CLOSE banner sickness on blackbox :2225 surviving the Dec-5 reboot), window
+  10's last 3 probes (12:21Z-14:22Z Dec 6) CONN-FAIL/timeout - blackbox :2225 FULLY CLOSED
+  since ~12:00Z Dec 6; window 11 probe 1 (14:22Z) CONN-FAIL; amateria/tux/logic credential
+  rotation state unchanged from the 2026-12-04 pass. Reopen triggers unchanged: a surviving
+  "SSH-2.0-..." banner -> paramiko auth -> blackbox L3 sweep + L2/L4 casts + tux L0.
+  THE ACTIVE MISSION IS NOW VORTEX ONLY: L16 pump chain (run 12) grinds until WIN; on win,
+  L17+ mechanism chain per Rules 1-9.
