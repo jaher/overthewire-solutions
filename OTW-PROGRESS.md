@@ -881,3 +881,11 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   trigger remains a surviving "SSH-2.0-..." banner -> paramiko auth -> blackbox L3 sweep
   + L2/L4 casts + tux L0. Note: the lab host REBOOTED ~23:21Z (see L13 addendum 9) - the
   sshd sickness survived the reboot, so it is not a transient boot-state issue.
+- S2S WINDOW 10 COMPLETE (2026-12-06 15:20Z): 12/12 probes EMPTY-CLOSE (03:20Z-15:20Z) -
+  36h+ of continuous banner-layer sickness on blackbox :2225 (windows 7-10, surviving the
+  Dec-5 reboot). Window 11 continues; revert trigger unchanged.
+- S2S WINDOW 10 COMPLETE (2026-12-06 15:20Z): probes 1-9 EMPTY-CLOSE (03:20Z-11:20Z),
+  probes 10-12 CONN-FAIL/Timeout (12:21Z-14:22Z) - STATE CHANGE: blackbox :2225 stopped
+  accepting TCP connections entirely around 12:00Z (was: TCP completes + banner resets).
+  36h+ of banner sickness followed by full connection refusal. Window 11 continues;
+  a return of EMPTY-CLOSE or a surviving banner both reopen the auth test.
