@@ -875,3 +875,9 @@ Games registered in games/manifest.json + games/{tux,logic,blackbox,blowfish,ama
   (byte-identical buffers on open, same outputs, same earned passwords). Site data
   synced (README L0-L15, vortex-solutions.md sections). Queue: 8 commits push-ready
   (container has no GitHub credentials - push happens host-side).
+- S2S WINDOW 9 COMPLETE (2026-12-06 03:21Z): 12/12 probes EMPTY-CLOSE (16:20Z-03:21Z) -
+  24h+ of continuous banner-layer sickness on blackbox :2225 (windows 7-9: TCP completes,
+  no SSH banner). No auth possible; no revert. Window 10 continues the watch; the revert
+  trigger remains a surviving "SSH-2.0-..." banner -> paramiko auth -> blackbox L3 sweep
+  + L2/L4 casts + tux L0. Note: the lab host REBOOTED ~23:21Z (see L13 addendum 9) - the
+  sshd sickness survived the reboot, so it is not a transient boot-state issue.
