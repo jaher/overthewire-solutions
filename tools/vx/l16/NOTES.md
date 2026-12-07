@@ -52,3 +52,11 @@ Infrastructure lessons from this round (lab-behavior class, generalizes):
 - Auth lockout (gotcha h) confirmed at TCP level: after several failed/hung sessions
   the host can stop accepting connections entirely (socket connect() timeout, no SSH
   banner). Quiet periods of 10-15 min clear both the auth-level and the TCP-level form.
+
+## 2026-12-07 08:30Z: lab host TCP outage
+vortex.labs.overthewire.org:2228 stopped accepting TCP connections (~08:00Z; socket
+connect() times out, no SSH banner). Survives a 15-min quiet window - external host
+state, not a lockout (last auth was a SUCCESS at ~07:52Z; no failed auths since).
+Probe armed: raw-TCP check every 5 min; grinder relaunch is automatic via one_shot.py
+once the port returns. This matches the earlier blackbox outage pattern (commit
+9f43e92: "stopped accepting TCP ~12:00Z" for 24h+).
