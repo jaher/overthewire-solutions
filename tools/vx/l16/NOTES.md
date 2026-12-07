@@ -60,3 +60,18 @@ state, not a lockout (last auth was a SUCCESS at ~07:52Z; no failed auths since)
 Probe armed: raw-TCP check every 5 min; grinder relaunch is automatic via one_shot.py
 once the port returns. This matches the earlier blackbox outage pattern (commit
 9f43e92: "stopped accepting TCP ~12:00Z" for 24h+).
+
+## 2026-12-07 15:15Z: /tmp exec bit removed - grind blocked (external change)
+After the Dec-7 reboot (sshd 9.x -> 10.2p1, new host keys era), the lab hardened
+/tmp: mode is now drwxrwx-wt (others lost the EXECUTE bit; it was drwxrwxrwt
+before). Consequences, all verified live:
+- gcc can no longer link into /tmp: "cannot open output file /tmp/g16: Operation
+  not permitted" (the ld path itself is intact, exec/traversal semantics changed).
+- /dev/shm and /var/tmp are drwx------ root (were usable before), $HOME is
+  read-only for vortex16. No writable+executable location remains for the account.
+The grinder mechanism is UNCHANGED and correct (v6 proved 110k g/s aggregate with
+the blocking-wait channel shape); only the filesystem moved under it.
+Recovery triggers (re-probe on every queue pass): /tmp mode regains o+x (check
+`ls -ld /tmp`), or /dev/shm reopens, or $HOME becomes writable. keeper7-style
+relaunch (patient reconnect loop + blocking grind channel + wipe-tolerant
+re-upload) is the ready-to-go runner once any trigger fires.
