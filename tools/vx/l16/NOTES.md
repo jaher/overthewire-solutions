@@ -29,3 +29,26 @@ guesses yield distinct counts (64/72/54) - the comparison path works; no pump bu
 - miss: fprintf(stderr,"you have %d bits out of 128 (target: 100)"); write(1,&count,4);
   loop to read (same key).
 git add tools/vx/l16/NOTES.md && git commit -m "L16 clever-alternatives evaluated: none apply (secret target hash, urandom seeds, no observable outputs, non-directional oracle); pump is the mechanism; live sanity check confirms oracle works. Mechanics documented. Co-Authored-By: Claude Code <noreply@anthropic.com>" && git log --oneline -1
+
+## Re-earn round (2026-12-07): the first win was never processed
+The 2026-12-06 01:24Z win (~guess 15850752, 327s, /tmp/l16/WIN.txt) died in a backend
+hang before the password was read; the ~23:21Z lab reboot wiped /tmp, so pw1-3.log are
+gone. The vortex17 password must be re-earned: the pump is re-running (g16 grinder).
+Infrastructure lessons from this round (lab-behavior class, generalizes):
+- /tmp on the vortex host is wiped periodically AND on reboot; user processes die when
+  their SSH channel closes. Anything stateful must live under one persistent connection
+  (exec channel + wait) - setsid/nohup do NOT survive session teardown.
+- gcc on-box: TMPDIR must be exported AND cwd must be /tmp (`cd /tmp && TMPDIR=/tmp gcc
+  ...`); otherwise "Cannot create temporary file in ./: Permission denied" (RC=134).
+- The grinder (g16.c): pipe pair + fork/execl /vortex/vortex16, guesses drawn from a
+  NUL/newline/metachar-free byte pool (0x80-0xff + 0x01-0x08) so the post-win shell
+  consumes inert "not found" noise before the planted command block; child stderr ->
+  /dev/null (the per-miss "you have N bits" line dominates pipe bandwidth otherwise);
+  win shell saves id + /etc/vortex_pass/vortex17 to a file (pump stdout filter drops
+  the password line itself).
+- Foreground sanity: the grinder prints NOTHING until its 300s progress line; empty
+  logs at <300s are normal, not a launch failure. Verify with `timeout 6 ./g16; echo
+  EXIT=$?` -> 124 (survived), and a 5.5-min single-channel run for the real log.
+- Auth lockout (gotcha h) confirmed at TCP level: after several failed/hung sessions
+  the host can stop accepting connections entirely (socket connect() timeout, no SSH
+  banner). Quiet periods of 10-15 min clear both the auth-level and the TCP-level form.
