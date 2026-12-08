@@ -138,3 +138,18 @@ the first 300s progress line). Poll cadence: every ~20-30 min, check
    the same launch shape, and the win step is verified by the ALREADY-EARNED
    password's live validity (uid=5017) - document this deviation explicitly
    in the commit message if a full re-win is infeasible in the replay window.
+
+## 2026-12-08 18:2xZ: CORRECTED acceptance math + live telemetry (grind 2)
+The earlier "E[guesses] ~ 2^30.8 ~ 1.8e9" figure in the Dec-6 section is WRONG
+(it matches a ~97-bit threshold). The true per-guess win probability is
+P(Bin(128,0.5)>=100) = 5.48e-11 = 2^-34.09 (6.36 sigma above the mean of 64).
+Corrected numbers:
+- E[guesses] per ticket = 1.83e10 (~2^34.1)
+- 4 parallel tickets at measured 47-50k/s each (~191k/s aggregate):
+  E[time to first win] ~ 6.7 h, MEDIAN ~ 4.6 h (exponential approximation).
+- Live rate proof (first 300s heartbeat, all four grinders):
+  gx1 49731/s, gx2 46500/s, gx3 47933/s, gx4 47406/s — mechanism works on-box.
+The 14400s (4h) @waitlong gate will likely expire BEFORE the median win; on
+expiry the session tears down and the RUNNING grinders die, but /run/user/5016
+persists per-boot: g16.c and the g16x BINARY survive — relaunch is cheap
+(re-login, re-launch 4 grinders + watcher, no retype, no rebuild).
