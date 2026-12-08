@@ -153,3 +153,13 @@ The 14400s (4h) @waitlong gate will likely expire BEFORE the median win; on
 expiry the session tears down and the RUNNING grinders die, but /run/user/5016
 persists per-boot: g16.c and the g16x BINARY survive — relaunch is cheap
 (re-login, re-launch 4 grinders + watcher, no retype, no rebuild).
+
+## Standing state (updated 2026-12-08 ~18:30Z, for session continuity)
+- Grind 2 LIVE (4 tickets, ~191k/s agg, started ~17:35Z): median win ~21:45Z.
+- Session teardown gate: ~21:35Z. Both endpoints monitored.
+- On WIN: password appears as uid=5017 id-line + double cat in the session log;
+  next actions per the ship plan above (verify login -> cast -> JSON -> narration
+  -> replay -> audit -> commit).
+- On EXPIRY-without-win: relaunch session (g16.c + g16x PERSIST in
+  /run/user/5016; just re-launch 4 grinders + watcher; NO retype).
+- Do NOT fire parallel lab sessions on this host (one live pty per host).
