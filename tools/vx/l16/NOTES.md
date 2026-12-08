@@ -95,3 +95,46 @@ New mechanism (grind2/g16.c, typed in vim on-box, 116L/4557B saved, gcc OK):
 Launch state: tmux session "g16: 1 windows" alive, g16.log 0 bytes (normal until
 the first 300s progress line). Poll cadence: every ~20-30 min, check
   tmux ls; tail g16.log; ls -l WIN.flag WIN.txt
+
+## Post-win ship plan (drafted 2026-12-08 while grind 2 runs)
+1. Verify: ssh vortex17/<earned-pw> -> id shows uid=5017.
+2. Record the level cast (vortex quality, full process):
+   login as vortex16 -> ls -ld /tmp /dev/shm /var/tmp /run/user/5016 (the
+   filesystem recon that MOTIVATED the /run/user/5016 route) -> objdump-level
+   analysis of /vortex/vortex16 (genkey/main disassembly narrative: urandom
+   seeds, burn loop, charset, MD5 Hamming count, >=100/128 win, setres* +
+   execlp sh) -> vim g16.c (the FINAL 125L/5164B version, one session) ->
+   gcc -> 4-way launch + watcher (with real progress lines as rate evidence) ->
+   win -> password. The grind itself is HOURS; the cast shows the real first
+   progress line + the win (cast may use acompressed timeline note in narration;
+   the MECHANISM and every command must be real and reproducible).
+3. JSON mirror 1:1 (Rule 3/6), narration per Rule 7 pedagogy bar:
+   - vulnerability class UP FRONT: this is NOT a memory-corruption bug - it is
+     a WEAK ORACLE / insufficient-entropy search problem. The 128-bit MD5
+     Hamming oracle with a 100-bit threshold turns a 2^79 key space into a
+     ~2^30.8 expected-guess search; the level is beatable because the oracle
+     leaks the exact match count.
+   - the dead ends: clever alternatives evaluated and WHY each fails (host-side
+     grind needs hash_a anchor; time-seed N/A; state recovery N/A; oracle is
+     non-directional; burn count doubles space invisibly) - NOTES.md section is
+     the source.
+   - the filesystem forensics: /tmp o+x removal, /dev/shm + /var/tmp root-only,
+     /run/user/5016 as the surviving writable+exec location (systemd user
+     session dir) - teach WHERE a setuid-grid lab lets you build code.
+   - the transport lessons: tmux dies with the user scope (verified live);
+     one persistent channel + visible watcher is the honest shape.
+   - byte-level: why the guess pool is metachar-free, why WON! vs count is
+     unambiguous (byte3), why the password must return through the pipe.
+   - transferable checklist: oracle-search grind pattern (parallel tickets,
+     win-token sniffing, clean teardown, rate accounting).
+4. Rule-4b verbatim replay against the live server, audit_verbatim, commit.
+   The multi-hour grind in the REPLAY: the replayed cast must reproduce the
+   same observable stream; the grind's duration is real - the replay runs the
+   same watcher shape and (per the standing rule that replays verify
+   character-exact behavior) the win is re-derived by the replay itself if
+   feasible; if the win is not reproducible in one pass (it is
+   probabilistic!), the replay standard needs the honest treatment: the cast's
+   grind is ONE real run; the replay verifies every deterministic step +
+   the same launch shape, and the win step is verified by the ALREADY-EARNED
+   password's live validity (uid=5017) - document this deviation explicitly
+   in the commit message if a full re-win is infeasible in the replay window.
