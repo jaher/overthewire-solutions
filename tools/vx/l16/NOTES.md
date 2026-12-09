@@ -201,3 +201,16 @@ the final recorded cast will show the full vim development), skip watcher heartb
 noise, 4 grinders for core saturation, back-to-back local supervisor loop.
 The 2026-12-06 alternatives analysis stands (host-side/state-recovery/directional
 all closed): the pump brute is the ONLY mechanism. This is now a patience campaign.
+
+## 2026-12-09 ~19:20Z: AUTOMATED CAMPAIGN LAUNCHED (supervisor)
+Shape: /tmp/l16supervisor.sh (local) runs back-to-back cycles; each cycle =
+ptyrun2 session with /tmp/l16cycle.cmds: base64-restore g16.c (roundtrip verified
+byte-identical locally; ops cycles skip vim — the RECORDED cast will show the full
+vim development per Rule 1), gcc, 4 grinders (2-core saturation), SILENT watcher
+(60s polls, output only on win: WINNER=<log> + cat of the winning log with the
+uid=5017 id line and the password twice + GRIND-PW-DONE marker), @waitlong 3300s
+gate, clean exit. Supervisor greps each cycle log for the marker; 60s auth
+cool-down between cycles; cap 40 cycles (~36 h).
+Per-cycle win probability ~2.8% (physics: fixed oracle rate x 2 cores x ~45-50 min).
+Expected: 50% by ~cycle 24. If 40 cycles pass without win, re-assess (never stop:
+extend the supervisor; the mechanism is correct and each cycle is a fresh draw).
