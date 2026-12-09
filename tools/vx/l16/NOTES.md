@@ -214,3 +214,18 @@ cool-down between cycles; cap 40 cycles (~36 h).
 Per-cycle win probability ~2.8% (physics: fixed oracle rate x 2 cores x ~45-50 min).
 Expected: 50% by ~cycle 24. If 40 cycles pass without win, re-assess (never stop:
 extend the supervisor; the mechanism is correct and each cycle is a fresh draw).
+
+## 2026-12-09 ~09:0xZ: campaign round 2 (supervisor fix after false-positive)
+Cycle 1 result: NO win. Two findings:
+1. FALSE POSITIVE: the supervisor grepped cycle logs for 'GRIND-PW-DONE', which
+   appears in the TYPED watcher command echo (the marker string is part of the
+   typed line) - cycle 1 was misreported as a win. Fix: grep for 'WINNER=gx'
+   (only real win output contains it).
+2. Session lifetime: the 3600s local timeout FIRED (rc=124) - the session
+   SURVIVED the full hour (no remote cut this time; the Dec-8 53-min cut was
+   not a fixed policy). Grinders ran ~48 min (setup ~12 min), all 4 terminated
+   by the local timeout SIGHUP. Cycle trimmed: supervisor timeout 3450s to
+   match the 3300s @waitlong gate.
+Campaign relaunched with the fixed supervisor (40 cycles). Per-cycle win ~2.8%;
+the grind time per cycle is ~48 min, so per-cycle probability is a bit better
+than the earlier 45-min estimate (~3.0%).
