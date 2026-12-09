@@ -163,3 +163,28 @@ persists per-boot: g16.c and the g16x BINARY survive — relaunch is cheap
 - On EXPIRY-without-win: relaunch session (g16.c + g16x PERSIST in
   /run/user/5016; just re-launch 4 grinders + watcher; NO retype).
 - Do NOT fire parallel lab sessions on this host (one live pty per host).
+
+## 2026-12-09 ~19:00Z: session containerization CONFIRMED (relay CLOSED); cycle math
+The Dec-8 18:28Z connection cut (53 min, no win, ~672M aggregate) was followed by a
+decisive relay experiment (sessions A2/B2/C):
+- B2 logged in SIMULTANEOUSLY with A2 fine (one extra auth is not lockout).
+- B2 could SEE A2's file in /run/user/5016 WHILE BOTH LIVED... wait, no: B2 saw the
+  marker during overlap because the SECOND test showed the truth: after A2 was killed
+  WITH B2 STILL HOLDING, session C found /run/user/5016 EMPTY (total 0, mark2.txt
+  gone). The earlier "B saw A's file" observation was WRONG-BUT-MISLEADING: each
+  session gets a SEPARATE MOUNT+PID NAMESPACE (a per-connection container). B's
+  view of the file during overlap was B's OWN copy... correction: B saw the file
+  because BOTH sessions share the same container instance while the uid's session
+  count >= 1? NO — the C test is decisive: the mount does NOT persist across the
+  death of the session that created it, even with another session live. And B could
+  not see A's sleep process (separate PID namespaces).
+- VERDICT: NO relay, NO file persistence, NO process persistence. Each ssh session
+  is a fresh container. The Dec-8 "files persist per-boot" assumption is WRONG.
+REVISED CYCLE MATH (the honest campaign cost):
+- p(win)/guess = 2^-34.09; observed ~50k/s per grinder; connection lifetime ~53 min
+  (remote-cut, policy), so ~45 min of grinding per cycle after ~8-12 min setup.
+- 4 grinders: wins/cycle ~ 0.03 -> 50% at ~23 cycles (~23 h), 95% at ~75 cycles.
+- The CHILD (vortex16 binary) is the throughput bottleneck; more grinders = more
+  child processes = linear scale, bounded by the box's CPU allowance.
+- NEXT: measure nproc/load in-cycle; if the box permits 16-32 grinders, per-cycle
+  win probability rises to ~15-30% and the campaign collapses to hours.
