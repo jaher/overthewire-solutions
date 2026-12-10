@@ -280,3 +280,16 @@ campaign with a ~1-2 day median. The supervisor cap (40 cycles) is now the
 wrong unit under heavy cutting (12 cycles/h) - the loop must be extended past
 40 cycles as cuts shorten them; the cap is a re-assessment checkpoint, not an
 endpoint (never-stop rule).
+
+## 2026-12-10 ~10:35Z: steady-state churn measured (7 completed cycles)
+Grind windows (min): 8, 2, 9, 1, 4, 1, 2 - every session cut, watchdog
+recovers each within ~30s, 60s cool-down, relaunch. The loop is fully
+autonomous. Measured steady state:
+- duty fraction (grinding / wall-clock): ~0.61
+- effective wins/hour: 0.61 x 3600 x 1.06e-5 = 0.0233 -> 50% at ~1.24 days
+- cumulative grind after 7 cycles: 0.43h -> expected wins 0.016 (a win was
+  never likely in this window; the mechanism is working, the draw just hasn't
+  landed)
+Supervisor status accounting is the honest metric: track cumulative
+GRIND-SECONDS, not cycle count. A win stops the loop with evidence in
+/tmp/l16camp/WIN/.
