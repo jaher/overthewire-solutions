@@ -61,6 +61,7 @@ touch "$CAMP/state.txt"
 
 START=$(cat "$CAMP/state.txt" 2>/dev/null || echo 0)
 START=${1:-$START}
+case "$START" in ''|*[!0-9]*) START=0 ;; esac
 MAX=${2:-40}
 
 echo "[sup] L16 campaign supervisor start $(date -u +%FT%TZ) from cycle $((START+1)) cap $MAX"
