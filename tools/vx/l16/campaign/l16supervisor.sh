@@ -76,11 +76,34 @@ while [ "$N" -lt "$MAX" ]; do
   # ONE cycle = one ptyrun2 session. PTYRUN2_SSH_OPTS="" = modern default
   # options (gibson-0's ssh rejects the legacy +ssh-rsa adds; gotcha b of
   # the driver-hardening rule).
+  # CUT WATCHDOG: when the lab cuts the session mid-gate, the local ssh dies
+  # but ptyrun2's waitlong loop keeps spinning on the dead pty until the
+  # 3450s timeout - wasting the whole gate window on nothing. The watchdog
+  # greps the log for the cut fingerprint every 30s and kills the cycle
+  # early so the supervisor can relaunch immediately.
   PTYRUN2_SSH_OPTS="" timeout "$GATE_TIMEOUT" \
     python3 /home/claude/tools/ptyrun2.py \
     "$HOST" "$PORT" "$USER16" "$PW16" "$CMD" \
-    > "$LOG" 2>&1
+    > "$LOG" 2>&1 &
+  CYCPID=$!
+  (
+    while kill -0 "$CYCPID" 2>/dev/null; do
+      if grep -aq 'closed by remote host\|Connection to vortex.labs.overthewire.org closed' "$LOG" 2>/dev/null; then
+        sleep 5   # let the teardown marker appear if this is the clean end-of-cycle exit
+        if ! grep -aq 'CYCLE-TEARDOWN' "$LOG" 2>/dev/null; then
+          echo "[sup] $(date -u +%FT%TZ) watchdog: session CUT detected - killing cycle early"
+          kill "$CYCPID" 2>/dev/null
+          break
+        fi
+      fi
+      sleep 30
+    done
+  ) &
+  WATCHPID=$!
+  wait "$CYCPID" 2>/dev/null
   RC=$?
+  kill "$WATCHPID" 2>/dev/null
+  wait "$WATCHPID" 2>/dev/null
   echo "[sup] $(date -u +%FT%TZ) cycle $N ended rc=$RC ($(wc -c < "$LOG") bytes)"
 
   echo "$N" > "$CAMP/state.txt"
