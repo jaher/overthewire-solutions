@@ -259,3 +259,24 @@ Dry-run hardening (live-proven lessons, all fixed before relaunch):
    session window (probe: pgrep count 4 after a 90s silent gate).
 Relaunched 09:04:53Z from cycle 1, cap 40. Setup ~60s/cycle (58 prompt-synced
 @line chunks). Backend/CCR verified E2E before launch (gateway serving the model).
+
+## 2026-12-10 ~10:05Z: round-3 cut regime measured + honest campaign math
+Cut-watchdog added (commit fbccec0): a mid-gate cut leaves ptyrun2 spinning on
+the dead pty until the 3450s timeout - cycle 1 was cut at ~100s and would have
+burned 55 min. The watchdog greps each cycle log every 30s for the cut
+fingerprint and kills the cycle early unless CYCLE-TEARDOWN is present; the
+supervisor then relaunches after the 60s cool-down.
+Observed grind windows today: cycle 1 ~40s (cut ~100s in), cycle 2 ~7-8 min,
+cycle 3 ~2-3 min. Aggressive cutting vs round 2's full hour - but the RELAUNCH
+LOOP compensates with cycle frequency; the physics rate is what it is:
+  wins/grind-second = 5.48e-11 x 1.94e5 = 1.06e-5  (fixed oracle x 2 cores)
+  expected grind-time to win = 26.1 h; median 18.1 h
+  P(win)/cycle: 100s window 1.1e-3; 8min 5.1e-3; 30min 1.9e-2; 55min 3.4e-2
+  Campaign 50%: worst-case 2-min-cut regime ~1.9 days; 8-min regime ~1 day;
+  full-window regime ~0.8 days. The regime only trades cycles/hour for
+  P(win)/cycle - the product (wins/hour) barely moves (1.5e-2 .. 3.6e-2).
+CONCLUSION: the campaign is sound under ANY cut regime; it is a patience
+campaign with a ~1-2 day median. The supervisor cap (40 cycles) is now the
+wrong unit under heavy cutting (12 cycles/h) - the loop must be extended past
+40 cycles as cuts shorten them; the cap is a re-assessment checkpoint, not an
+endpoint (never-stop rule).
