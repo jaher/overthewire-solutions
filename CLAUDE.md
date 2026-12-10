@@ -473,3 +473,18 @@ vortex-quality step-by-step + post-solve verbatim rules (user, 2026-11-26).
   SyntaxErrors on the wire - the transport stripped the backslashes). Send control
   bytes as byte-VALUE literals instead: bytes([10]) for LF, bytes([13,10]) for CRLF,
   or wrap the whole script in base64 and decode on-box (the robust path).
+- (u) Multi-line payload transport and marker hygiene (vortex L16 campaign rounds 1-3,
+  2026-12-10): (a) @literal chunks carry NO trailing newline - consecutive @literal
+  lines CONCATENATE into one shell line (a base64 restore built this way decodes a
+  corrupted file silently). Multi-line payloads go as per-line @line chunks (each
+  prompt-synced, \r-terminated) or one base64 blob; verify the on-box md5 against
+  the source md5 in the same session. (b) A @waitfor/@waitlong token that appears
+  in any TYPED text (the marker string inside a typed command echo) fires on the
+  typed line instantly - round 1's GRIND-PW-DONE and round 2's 'WINNER=' both did.
+  Pick a token that exists ONLY in the awaited OUTPUT (e.g. the win line 'WON!';
+  the typed echo contains 'WON' without the bang). The supervisor-side grep needs
+  the same discipline. (c) ptyrun2 drops only '#cmd'-prefixed cmdfile lines -
+  plain '#' comment lines are typed as commands. (d) Lab session lifetimes are
+  NON-DETERMINISTIC (identical cycles: one cut at ~150s, the next survived 240s+;
+  round 2 survived a full hour) - treat a cut as a short failed draw in a retry
+  loop with a per-cycle fingerprint, never as a mechanism failure to debug blind.
