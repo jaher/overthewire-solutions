@@ -229,3 +229,33 @@ Cycle 1 result: NO win. Two findings:
 Campaign relaunched with the fixed supervisor (40 cycles). Per-cycle win ~2.8%;
 the grind time per cycle is ~48 min, so per-cycle probability is a bit better
 than the earlier 45-min estimate (~3.0%).
+
+## 2026-12-10 ~09:05Z: campaign round 3 (supervisor RECONSTRUCTED in-repo, relaunched)
+Backend container restart wiped /tmp (supervisor + cycle files gone). Reconstruction
+from NOTES.md + g16.c, now COMMITTED to the repo so it survives restarts:
+- tools/vx/l16/campaign/gen_cycle_cmds.sh regenerates /tmp/l16cycle.cmds from
+  tools/vx/l16/grind/g16.c (embeds md5 + base64 payload).
+- tools/vx/l16/campaign/l16supervisor.sh runs the back-to-back loop (3450s cycle
+  timeout, 60s cool-down, 40-cycle cap, state in /tmp/l16camp/state.txt).
+Dry-run hardening (live-proven lessons, all fixed before relaunch):
+1. TRANSPORT: @literal chunks CONCATENATE (no trailing \r) - the first
+   reconstruction's base64 restore chained all 58 chunks into ONE shell line and
+   decoded a corrupted 7244-byte g16.c. Base64 restore MUST use per-line @line
+   chunks (each terminated by \r, prompt-synced): on-box md5 then matches the
+   source md5 byte-for-byte (c7c11f1f... -> 5164 g16.c, BUILD-OK, 4 grinders).
+2. GATE TOKEN: the @waitlong token 'WINNER=' fires INSTANTLY on the TYPED
+   watcher echo (same false-positive class as round 1's GRIND-PW-DONE). The
+   token must be a string that exists ONLY in real win output: 'WON!' (the
+   typed watcher echo has 'WON' without the bang; the source travels
+   base64-encoded so no plaintext leaks). Supervisor win-grep likewise keys on
+   the real win line 'WON! after'.
+3. cmdfile comments must use the '#cmd' prefix - plain '#' comment lines are
+   TYPED as commands (ptyrun2 drops only '#cmd').
+4. Session cuts are NON-DETERMINISTIC: identical dry cycles died mid-gate at
+   ~150s in one run and survived 240s+ end-to-end in the next (round 2
+   measured a full hour). A cut is a short failed draw, not a mechanism
+   failure: the supervisor logs the CUT fingerprint (no CYCLE-TEARDOWN in the
+   cycle log) and relaunches. Grinders verifiably stay alive for the whole
+   session window (probe: pgrep count 4 after a 90s silent gate).
+Relaunched 09:04:53Z from cycle 1, cap 40. Setup ~60s/cycle (58 prompt-synced
+@line chunks). Backend/CCR verified E2E before launch (gateway serving the model).
