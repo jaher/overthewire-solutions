@@ -360,3 +360,16 @@ Honest verdict, grounded in the mechanism:
   immediately per the post-win ship plan (verify -> cast -> commit the password),
   because a wipe before processing loses the earned password (the 2026-12-06 win
   was lost exactly this way). The grind math itself is wipe-immune (memoryless).
+## 2026-12-17 ~13:00Z: 200-cycle run assessed + cap crash-loop fixed (cycle 201+)
+State at 13:00Z: state.txt=200, no win. The 194 cycles from 03:17 to 12:16 ran
+lifetimes 35-348 s (mean 104 s): session life 5.63 h of 9.0 h wall; setup ~14 s/cycle
+(0.75 h); grind ~4.82 h = ~3.3e9 guesses = P(win so far) ~16.5% - NO WIN IS CONSISTENT
+WITH THE PHYSICS (median ~18 h at full rate, ~26 h mean), not a mechanism fault.
+The 60 s cooldown ate 3.37 h (37% of wall): an A/B at L16_COOLDOWN=20 (cycles 202-208)
+gave mean life 95 s vs 104 s baseline (same within variance, no auth errors), so the
+cut regime is cooldown-independent and 20 s raises duty ~54% -> ~70%. Keep 20 s.
+CRASH-LOOP BUG: the keepalive relaunched the supervisor with no args after the cap
+-> MAX=40 <= state=200 -> instant exit, ~40 s crash-loop 12:55-13:01Z with zero
+cycles. Fix (commit 6ef147e): default MAX = START+200, clamped if MAX<=START.
+Keepalive now passes an explicit cap and warns if a relaunch makes no progress.
+Supervisor running from cycle 202, cap 401, L16_COOLDOWN=20 (via keepalive).
