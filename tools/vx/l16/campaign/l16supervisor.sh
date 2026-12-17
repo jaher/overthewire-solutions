@@ -54,7 +54,7 @@ PORT=2228
 USER16=vortex16
 PW16='oY7jl4Yh,'          # L15's output (credential-derivation rule, gotcha j)
 GATE_TIMEOUT=3450          # local timeout, matches the 3300s @waitlong gate
-COOLDOWN=60                # auth cool-down between cycles
+COOLDOWN=${L16_COOLDOWN:-60}   # auth cool-down between cycles (env override: a longer quiet period after a run of shrinking session lifetimes)
 
 mkdir -p "$CAMP"
 touch "$CAMP/state.txt"
