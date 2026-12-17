@@ -316,3 +316,12 @@ The repo generator emits unescaped "$l" - cycle 6 verified correct on the wire.
 The @waitlong gate token 'WON!' is printed by the grinder only through the
 watcher's cat (grinder stdout is redirected to gx*.log), so the watcher MUST be
 correct for a win to end the cycle early.
+Quiet-period relaunch (2026-12-17 ~03:04Z): the 6 cycles' session lifetimes shrank
+(185, 335, 215, 155, 95, 95 s) with 60s cooldowns - the gotcha-h signature (rapid
+re-auths feeding a throttle). Supervisor paused 03:02:13Z; 15 min quiet; relaunch
+03:17Z with L16_COOLDOWN=300 (env override added to l16supervisor.sh) and the fast
+cmdfile. Static RE cross-check from tools/vx/l16/rea/vortex16 (capstone, md5
+28a3d851...): genkey urandom->srandom->burn (seed&0x4f) random() calls->16 chars of
+91-char charset[random()%91]; main MD5(key), read(16), MD5(guess), popcount-equal
+over 128 bits, win at count>99 (cmp 0x63/jle) -> write "WON!" -> setresgid/setresuid
+-> execlp("sh","/bin/sh"); miss prints "you have %d bits out of 128 (target: 100)".
