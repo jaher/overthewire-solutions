@@ -20,7 +20,14 @@ OUT="${1:-/tmp/l16cycle.cmds}"
 [ -f "$SRC" ] || { echo "missing $SRC" >&2; exit 1; }
 
 MD5=$(md5sum "$SRC" | cut -d' ' -f1)
-B64=$(base64 -w 120 "$SRC")
+# FAST RESTORE (2026-12-17): the 58-chunk prompt-synced restore cost ~150s of
+# each cycle (each @line drains 0.6s idle + remote round-trip); under the
+# 3-5 min cut regime that was most of the session. Two @line chunks of ~3.3k
+# base64 chars each fit under the remote pty canonical line limit (4096) and
+# arm the grinders in ~12s (measured cycle 5: 02:57:41 -> 02:57:53).
+B64=$(base64 -w 0 "$SRC")
+C1="${B64:0:3300}"
+C2="${B64:3300}"
 
 {
   echo "#cmd l16 campaign cycle - ops launch (base64 restore via @line chunks, no vim; the RECORDED cast shows full vim development per Rule 1)"
@@ -28,9 +35,8 @@ B64=$(base64 -w 120 "$SRC")
   echo "@line cd /run/user/5016"
   echo "@line rm -rf b64 g16.c g16x gx*.log WIN.txt WIN.flag watch16.log"
   echo "@line mkdir -p b64"
-  while IFS= read -r l; do
-    echo "@line echo $l >> b64/g.b64"
-  done <<< "$B64"
+  echo "@line echo '$C1' >> b64/g.b64"
+  echo "@line echo '$C2' >> b64/g.b64"
   echo "@line base64 -d b64/g.b64 > g16.c && wc -c g16.c && md5sum g16.c"
   echo "@line TMPDIR=/run/user/5016 gcc -O2 -o g16x g16.c -lpthread && echo BUILD-OK"
   echo "@line for i in 1 2 3 4; do (./g16x > gx\$i.log 2>&1 &) ; done; sleep 2; pgrep -c g16x"
