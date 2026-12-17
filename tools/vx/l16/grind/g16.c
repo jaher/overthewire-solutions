@@ -6,8 +6,10 @@
  * pool: 0x01-0x08 + 0x80-0xff, no NUL/newline/space;<>|&;$`"'\ ) while a
  * drain thread eats the count replies and sniffs for "WON!". On win, the child
  * IS a vortex17 shell on our pipe: we type the command block
- *   id > /run/user/5016/WIN.txt 2>&1; cat /etc/vortex_pass/vortex17 >> /run/user/5016/WIN.txt
- * and then touch a flag file. Progress line every 300s.
+ *   id; cat /etc/vortex_pass/vortex17; cat /etc/vortex_pass/vortex17; echo GRIND-PW-DONE
+ * and pump the shell's stdout to our own stdout (the pty). No file redirects:
+ * the vortex17 shell cannot write anywhere vortex16 can read back. Progress
+ * line every 300s.
  */
 #include <stdio.h>
 #include <stdlib.h>
