@@ -293,3 +293,15 @@ autonomous. Measured steady state:
 Supervisor status accounting is the honest metric: track cumulative
 GRIND-SECONDS, not cycle count. A win stops the loop with evidence in
 /tmp/l16camp/WIN/.
+
+## 2026-12-17 ~02:40Z: campaign relaunched after the 6-day backend outage (container restore)
+State verified live before relaunch: TCP+SSH to vortex.labs.overthewire.org:2228 OK;
+vortex16 login (L15 output oY7jl4Yh,) -> uid=5016; /run/user/5016 present (drwx------,
+owned by vortex16); /vortex/vortex16 = -r-sr-x--- vortex17:vortex16. Container /tmp was
+wiped by the restore: cmdfile regenerated with gen_cycle_cmds.sh (g16.c md5
+c7c11f1f...), supervisor restarted at 02:38:49Z with cap 60 (never-stop: cap is a
+checkpoint). Cycle 1: BUILD-OK, 4 grinders up (pgrep -c = 4), watcher armed, then
+remote cut at 02:41:54Z (~3 min). Cycle 2: same, cut at 02:48:29Z (~5.5 min). Both
+short draws under the non-deterministic cut regime (gotcha u(d)); the relaunch loop
+is the mechanism. Reminder: each ssh session is a fresh container (no file/process
+persistence - NOTES 2026-12-09), so every cycle starts the grind from zero.
