@@ -62,7 +62,14 @@ touch "$CAMP/state.txt"
 START=$(cat "$CAMP/state.txt" 2>/dev/null || echo 0)
 START=${1:-$START}
 case "$START" in ''|*[!0-9]*) START=0 ;; esac
-MAX=${2:-40}
+# Default cap is relative to the resume point (START+200), never an absolute
+# 40: after the 200-cycle cap the keepalive relaunched with no args, MAX=40
+# <= state=200 -> the supervisor exited instantly and the relaunch became a
+# crash-loop with zero new cycles (2026-12-17 12:55-13:01Z). A cap that is
+# already behind the state is clamped to START+200 so a bare relaunch always
+# makes progress; the cap is a checkpoint, not an endpoint.
+MAX=${2:-$((START + 200))}
+[ "$MAX" -le "$START" ] && MAX=$((START + 200))
 
 echo "[sup] L16 campaign supervisor start $(date -u +%FT%TZ) from cycle $((START+1)) cap $MAX"
 echo "[sup] cycle cmdfile: $CMD ($(wc -l < "$CMD" 2>/dev/null || echo '?') lines)"
