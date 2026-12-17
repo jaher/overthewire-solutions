@@ -338,3 +338,25 @@ watchdog (/tmp/l16keepalive.sh, not in repo) relaunches the supervisor from
 state.txt when it exits past its cap, so the campaign persists across the 200-cycle
 cap; it stops on 'WON! after'. Supervisor pid 3739 (started cycle 7 cap 200), keepalive
 pid 6181, win watcher b18g6upjd running.
+
+## 2026-12-17 ~03:45Z: checkpoint analysis (user question) + campaign tooling now fully in repo
+User asked whether the brute force can be checkpointed if anything gets cancelled.
+Honest verdict, grounded in the mechanism:
+- THE GRIND ITSELF IS NOT CHECKPOINTABLE, and needs no checkpoint: the oracle key
+  is fresh urandom per /vortex/vortex16 process, and every ssh session is a fresh
+  container (NOTES 2026-12-09) - so each cycle is an independent memoryless draw.
+  The guess stream is deterministic in the counter, but the key is independent of
+  guess history, so resuming a saved counter against a new key has ZERO expected
+  value. A cut loses only that draw's in-flight guesses; the next draw starts clean.
+  Expected time-to-win is a function of cumulative GRIND-SECONDS, which the
+  supervisor+keepalive accumulate across draws. There is no search progress to save.
+- WHAT IS CHECKPOINTED (the campaign, not the grind): supervisor + cmdfile generator
+  were already in repo; the keepalive (l16keepalive.sh) and win watcher (l16watch.sh)
+  lived only in container /tmp. COMMITTED BOTH to tools/vx/l16/campaign/ so a
+  container wipe no longer loses the campaign's operating procedure - restore =
+  regenerate cmdfile, restart supervisor from state.txt, relaunch keepalive+watch.
+- REMAINING EPHEMERAL RISK: win evidence (/tmp/l16camp/WIN/, cycle logs) and the
+  cycle counter (state.txt) live in container /tmp. A win MUST be processed
+  immediately per the post-win ship plan (verify -> cast -> commit the password),
+  because a wipe before processing loses the earned password (the 2026-12-06 win
+  was lost exactly this way). The grind math itself is wipe-immune (memoryless).
