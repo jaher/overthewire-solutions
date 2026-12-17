@@ -330,3 +330,11 @@ cmdfile, 300s cooldown) STILL got cut at ~2 min (armed 03:17:14, cut 03:19:05, z
 cycles/hour (~12/h at ~2 min lifetime). Supervisor restarted 03:19:34Z (cycle 8, cap
 200, default 60s cooldown). Under a 2-min-cut regime: P(win)/cycle ~1.25e-3 at
 ~190k/s; ~0.015 wins/h; median ~46h. The loop keeps drawing.
+Loop steady-state (2026-12-17 ~03:43Z): cycles 7-13 measured grind windows ~1-5.5 min
+(cycle 12: 5.5 min; cycle 13: 5 min; most ~1.5-3 min). NOTE: the grinder's 300s
+heartbeat goes to gx$i.log (stdout is redirected at launch), NOT to the pty - the
+cycle log shows nothing until a win (watcher cats the winning log). A keepalive
+watchdog (/tmp/l16keepalive.sh, not in repo) relaunches the supervisor from
+state.txt when it exits past its cap, so the campaign persists across the 200-cycle
+cap; it stops on 'WON! after'. Supervisor pid 3739 (started cycle 7 cap 200), keepalive
+pid 6181, win watcher b18g6upjd running.
