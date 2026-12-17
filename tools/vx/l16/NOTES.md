@@ -373,3 +373,11 @@ CRASH-LOOP BUG: the keepalive relaunched the supervisor with no args after the c
 cycles. Fix (commit 6ef147e): default MAX = START+200, clamped if MAX<=START.
 Keepalive now passes an explicit cap and warns if a relaunch makes no progress.
 Supervisor running from cycle 202, cap 401, L16_COOLDOWN=20 (via keepalive).
+## 2026-12-17 ~18:52Z: cap 401 rollover worked automatically; cycle 430, cap 601
+The keepalive rolled the campaign over at 18:07:45Z (cap 401 reached 18:07:17Z ->
+relaunch 402 cap 601, no crash-loop). Cycles 202-428 under L16_COOLDOWN=20:
+mean session life 71 s (the cut regime is shorter than the 104 s baseline, so the
+lower cooldown matters more). Cumulative grind through cycle 428 ~8.4 h (~5.75e9
+guesses, P(win so far) ~27%) - no win, still consistent with the physics (median
+~18 h at full rate). Supervisor 488105 (401 601), keepalive 206466, win watcher
+2726. At cap 601 the keepalive will roll over to 801 automatically.
