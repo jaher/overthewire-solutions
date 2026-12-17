@@ -4,9 +4,10 @@ S0 goal: Vortex level sixteen, "The BOFH". Name the class UP FRONT: this is not 
   16-char key, MD5s it, and lets us submit 16-byte guesses, telling each time
   how many of the 128 hash BITS match. 100 bits right -> it drops to a vortex17
   shell. Teach the math: a 128-bit hash with a 100-bit acceptance threshold is
-  NOT a 2^128 search - the expected number of guesses is about 2^30.8, roughly
-  1.8 billion, because any guess independently matches each bit with probability
-  one half and the threshold sits about 3.4 sigma above the mean of 64.
+  NOT a 2^128 search - the expected number of guesses is about 2^34.09, roughly
+  18.3 billion (P(Bin(128,0.5)>=100)=5.48e-11, 6.36 sigma above the mean of 64),
+  because any guess independently matches each bit with probability one half;
+  at ~190k guesses/s aggregate that is ~18.5 h median.
 S1 recon: the filesystem forensics. ls -ld of /tmp, /dev/shm, /var/tmp, $HOME,
   /run/user/5016 - read the permission strings aloud: /tmp lost its o+X in the
   Dec-7 hardening (drwxrwx-wt: we can create... no - w without x cannot even
