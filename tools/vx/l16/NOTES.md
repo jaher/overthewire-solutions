@@ -28,7 +28,6 @@ guesses yield distinct counts (64/72/54) - the comparison path works; no pump bu
   win when count >= 100: write(1,"WON!",4); setresgid/setresuid(e,e,e); execlp("sh","/bin/sh").
 - miss: fprintf(stderr,"you have %d bits out of 128 (target: 100)"); write(1,&count,4);
   loop to read (same key).
-git add tools/vx/l16/NOTES.md && git commit -m "L16 clever-alternatives evaluated: none apply (secret target hash, urandom seeds, no observable outputs, non-directional oracle); pump is the mechanism; live sanity check confirms oracle works. Mechanics documented. Co-Authored-By: Claude Code <noreply@anthropic.com>" && git log --oneline -1
 
 ## Re-earn round (2026-12-07): the first win was never processed
 The 2026-12-06 01:24Z win (~guess 15850752, 327s, /tmp/l16/WIN.txt) died in a backend
