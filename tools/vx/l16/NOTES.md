@@ -324,3 +324,9 @@ cmdfile. Static RE cross-check from tools/vx/l16/rea/vortex16 (capstone, md5
 91-char charset[random()%91]; main MD5(key), read(16), MD5(guess), popcount-equal
 over 128 bits, win at count>99 (cmp 0x63/jle) -> write "WON!" -> setresgid/setresuid
 -> execlp("sh","/bin/sh"); miss prints "you have %d bits out of 128 (target: 100)".
+Cooldown verdict (2026-12-17 ~03:19Z): after the 15-min quiet period, cycle 7 (fast
+cmdfile, 300s cooldown) STILL got cut at ~2 min (armed 03:17:14, cut 03:19:05, zero
+300s heartbeats). So the cut regime is not cooldown-driven; 60s cooldown maximizes
+cycles/hour (~12/h at ~2 min lifetime). Supervisor restarted 03:19:34Z (cycle 8, cap
+200, default 60s cooldown). Under a 2-min-cut regime: P(win)/cycle ~1.25e-3 at
+~190k/s; ~0.015 wins/h; median ~46h. The loop keeps drawing.
