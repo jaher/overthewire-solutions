@@ -305,3 +305,14 @@ remote cut at 02:41:54Z (~3 min). Cycle 2: same, cut at 02:48:29Z (~5.5 min). Bo
 short draws under the non-deterministic cut regime (gotcha u(d)); the relaunch loop
 is the mechanism. Reminder: each ssh session is a fresh container (no file/process
 persistence - NOTES 2026-12-09), so every cycle starts the grind from zero.
+Fast restore + watcher escaping (2026-12-17 ~03:00Z): under today's 1.5-5 min cut
+regime the 58-chunk restore (~150s) ate the whole window. gen_cycle_cmds.sh now
+emits TWO @line chunks of ~3.3k base64 chars (under the 4096 pty canonical line
+limit): measured cycle 5/6 setup 12-14s (was ~150s). Local roundtrip verified
+md5 c7c11f1f. CAUGHT: a hand-made fast cmdfile had escaped \$l inside the
+watcher's single-quoted sh -c, which makes the inner sh print literal $l
+(no expansion -> the watcher never finds a winning log; cycle 5 ran with it).
+The repo generator emits unescaped "$l" - cycle 6 verified correct on the wire.
+The @waitlong gate token 'WON!' is printed by the grinder only through the
+watcher's cat (grinder stdout is redirected to gx*.log), so the watcher MUST be
+correct for a win to end the cycle early.
